@@ -1,0 +1,15 @@
+{
+  "title": "Turn Meeting Transcripts Into Tasks Automatically with AI",
+  "script": "The biggest productivity leak in your workday isn’t the meeting—it’s what happens right after it ends. Most teams record their calls, generate an AI transcript, and still end up manually typing action items into Notion, Asana, or ClickUp. Instead, connect those steps with a simple no-code automation. Using a tool like Zapier or Make, set a trigger that watches a shared folder for new meeting transcripts. When a file appears, pass the text to an AI step with one strict instruction: ignore all small talk and extract only three fields—the task, the owner, and the deadline. Finally, route those fields directly into your project board as draft tasks. You skip the copy-pasting, nothing gets forgotten, and you still keep full control over the final list. Follow TechPilot AI for more practical workflows that streamline your daily work.",
+  "description": "Stop manually copying action items from meeting transcripts into your project manager. In this TechPilot AI short, learn how to build a simple no-code workflow using tools like Zapier or Make to automatically extract tasks, owners, and deadlines with AI and send them straight to Notion, Asana, or ClickUp as draft tasks.",
+  "hashtags": [
+    "#TechPilotAI",
+    "#AIAutomation",
+    "#ProductivityTips",
+    "#NoCode",
+    "#WorkflowAutomation",
+    "#AITools",
+    "#BusinessSoftware",
+    "#Shorts"
+  ]
+}
