@@ -94,7 +94,11 @@ def generate_short():
         try:
             response = client.interactions.create(
                 model=MODEL,
-                input=PROMPT + history_prompt,
+                input=PROMPT + history_prompt + (
+                    "\\n\\nIMPORTANT: Your previous attempt repeated an existing title. "
+                    "Choose a completely different topic, example, and title."
+                    if attempt > 0 else ""
+                ),
                 store=False
             )
 
