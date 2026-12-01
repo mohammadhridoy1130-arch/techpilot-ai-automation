@@ -1,15 +1,12 @@
 {
-  "title": "Turn Meeting Transcripts Into Tasks Automatically with AI",
-  "script": "The biggest productivity leak in your workday isn’t the meeting—it’s what happens right after it ends. Most teams record their calls, generate an AI transcript, and still end up manually typing action items into Notion, Asana, or ClickUp. Instead, connect those steps with a simple no-code automation. Using a tool like Zapier or Make, set a trigger that watches a shared folder for new meeting transcripts. When a file appears, pass the text to an AI step with one strict instruction: ignore all small talk and extract only three fields—the task, the owner, and the deadline. Finally, route those fields directly into your project board as draft tasks. You skip the copy-pasting, nothing gets forgotten, and you still keep full control over the final list. Follow TechPilot AI for more practical workflows that streamline your daily work.",
-  "description": "Stop manually copying action items from meeting transcripts into your project manager. In this TechPilot AI short, learn how to build a simple no-code workflow using tools like Zapier or Make to automatically extract tasks, owners, and deadlines with AI and send them straight to Notion, Asana, or ClickUp as draft tasks.",
+  "title": "Stop Doing This Repetitive Admin Task in 2024",
+  "script": "[0:00 - 0:05] HOOK: If you are still manually copying data from invoices into spreadsheets, you are literally throwing away hours of your week.\n\n[0:05 - 0:15] PROBLEM: Most professionals think automation requires complex coding or expensive enterprise software. But modern AI tools can build these workflows in seconds using plain English.\n\n[0:15 - 0:40] SOLUTION: Here is the exact setup you should use: Connect an AI parsing tool like Claude or ChatGPT’s Advanced Data Analysis directly to your cloud storage. When a PDF invoice drops into your folder, the AI automatically reads the vendor name, line items, and totals, formats them cleanly, and appends them to your master tracking sheet without you touching a single key.\n\n[0:40 - 0:50] VALUE: This doesn't just save time; it eliminates human error in your bookkeeping entirely.\n\n[0:50 - 1:00] CTA: Hit follow if you want to see a step-by-step tutorial on how to set this up today.",
+  "description": "Stop wasting hours on manual data entry. In this short, we show you how to use modern AI tools to automatically extract invoice data and update your spreadsheets instantly. Subscribe to TechPilot AI for more practical business automation tips.",
   "hashtags": [
+    "#AItools",
+    "#BusinessAutomation",
+    "#ProductivityHacks",
     "#TechPilotAI",
-    "#AIAutomation",
-    "#ProductivityTips",
-    "#NoCode",
-    "#WorkflowAutomation",
-    "#AITools",
-    "#BusinessSoftware",
-    "#Shorts"
+    "#WorkflowAutomation"
   ]
 }
