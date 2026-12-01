@@ -32,7 +32,9 @@ jobs:
       - name: Generate AI Voice
         run: python voice.py
       - name: Generate Video
-        run: python video.py
+        env:
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+        run: python video.py        
       - name: Save generated content
         run: |
           git config user.name "TechPilot AI Bot"
