@@ -31,6 +31,8 @@ jobs:
         run: python main.py
       - name: Generate AI Voice
         run: python voice.py
+      - name: Generate Video
+        run: python video.py
       - name: Save generated content
         run: |
           git config user.name "TechPilot AI Bot"
