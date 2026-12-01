@@ -1,164 +1,265 @@
 
 import os
+import sys
 import json
+import re
+import time
+import wave
 import subprocess
-import imageio_ffmpeg
-
 from pathlib import Path
+from io import BytesIO
+
 from google import genai
 from google.genai import types
+import imageio_ffmpeg
 
-OUTPUT = Path("output")
-CONTENT_FILE = OUTPUT / "short_content.json"
-WAV_FILE = OUTPUT / "voice.wav"
-MP3_FILE = OUTPUT / "voice.mp3"
+
+# ==========================================
+# TECHPILOT AI - NATURAL ZURI VOICE ENGINE
+# ==========================================
+
+BASE_DIR = Path(__file__).resolve().parent
+OUTPUT_DIR = BASE_DIR / "output"
+
+INPUT_FILE = OUTPUT_DIR / "short_content.json"
+WAV_FILE = OUTPUT_DIR / "voice.wav"
+MP3_FILE = OUTPUT_DIR / "voice.mp3"
 
 MODEL = "gemini-3.8-flash-tts"
 VOICE = "Zuri"
 
-STYLE = (
-    "Natural, confident, friendly and energetic professional "
-    "technology YouTube presenter. Speak like a real human host. "
-    "Use expressive conversational intonation, natural pauses, "
-    "clear pronunciation and engaging emphasis. Avoid robotic "
-    "delivery, exaggerated acting and overly fast speech."
-)
+STYLE = """
+Speak as a professional English technology YouTube presenter.
+
+Voice characteristics:
+- Natural, human-like conversational delivery.
+- Confident, friendly and energetic.
+- Clear American English pronunciation.
+- Engaging storytelling.
+- Smooth sentence transitions.
+- Natural pauses between ideas.
+- Emphasize important words naturally.
+- Avoid robotic or monotone delivery.
+- Avoid excessive dramatic acting.
+- Maintain a consistent speaking pace.
+- Sound like a premium technology channel narrator.
+
+Read the script exactly as written.
+Do not add introductions, explanations or extra words.
+"""
 
 
-def convert_to_wav(audio_data, mime_type):
-    bits = 16
-    rate = 24000
+def load_script():
+    if not INPUT_FILE.exists():
+        raise FileNotFoundError(
+            f"Content file not found: {INPUT_FILE}"
+        )
 
-    for item in mime_type.split(";"):
-        item = item.strip()
-
-        if item.lower().startswith("rate="):
-            try:
-                rate = int(item.split("=", 1)[1])
-            except ValueError:
-                pass
-
-        if item.upper().startswith("AUDIO/L"):
-            try:
-                bits = int(item.split("L", 1)[1])
-            except ValueError:
-                pass
-
-    channels = 1
-    block_align = channels * (bits // 8)
-    byte_rate = rate * block_align
-    size = len(audio_data)
-
-    import struct
-
-    header = struct.pack(
-        "<4sI4s4sIHHIIHH4sI",
-        b"RIFF", 36 + size, b"WAVE",
-        b"fmt ", 16, 1, channels,
-        rate, byte_rate, block_align,
-        bits, b"data", size
-    )
-
-    return header + audio_data
-
-
-def main():
-    api_key = os.getenv("GEMINI_API_KEY")
-
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY is missing.")
-
-    if not CONTENT_FILE.exists():
-        raise RuntimeError("short_content.json not found.")
-
-    OUTPUT.mkdir(exist_ok=True)
-
-    with open(CONTENT_FILE, "r", encoding="utf-8") as f:
-        content = json.load(f)
+    with open(INPUT_FILE, "r", encoding="utf-8") as file:
+        content = json.load(file)
 
     script = content.get("script", "").strip()
 
     if not script:
-        raise RuntimeError("No script found.")
+        raise ValueError("The script field is empty.")
 
-    print("Generating natural Zuri voice...")
+    return script
 
-    client = genai.Client(
-        api_key=api_key,
-        http_options=types.HttpOptions(api_version="v1beta")
-    )
 
-    request = [
-        types.Content(
-            role="user",
-            parts=[
-                types.Part(
-                    text="## Transcript:\n" + script,
-                    speech_metadata=types.SpeechMetadata(
-                        style=STYLE
-                    )
-                )
-            ]
-        )
-    ]
+def get_audio_bytes(response):
+    audio_parts = []
 
-    config = types.GenerateContentConfig(
-        temperature=1,
-        response_modalities=["AUDIO"],
-        speech_config=types.SpeechConfig(
-            voice_config=types.VoiceConfig(
-                prebuilt_voice_config=types.PrebuiltVoiceConfig(
-                    voice_name=VOICE
-                )
-            )
-        )
-    )
+    # Collect audio from all returned candidates and parts.
+    for candidate in getattr(response, "candidates", []) or []:
+        candidate_content = getattr(candidate, "content", None)
 
-    audio_data = bytearray()
-    mime_type = ""
-
-    for chunk in client.models.generate_content_stream(
-        model=MODEL,
-        contents=request,
-        config=config
-    ):
-        if not chunk.parts:
+        if candidate_content is None:
             continue
 
-        for part in chunk.parts:
-            if part.inline_data and part.inline_data.data:
-                audio_data.extend(part.inline_data.data)
-                mime_type = part.inline_data.mime_type
+        for part in getattr(candidate_content, "parts", []) or []:
+            inline_data = getattr(part, "inline_data", None)
 
-    if not audio_data:
-        raise RuntimeError("Gemini returned no audio.")
+            if inline_data is not None:
+                data = getattr(inline_data, "data", None)
 
-    raw_audio = bytes(audio_data)
+                if data:
+                    audio_parts.append(data)
 
-    if "wav" in mime_type.lower():
-        wav_data = raw_audio
-    else:
-        wav_data = convert_to_wav(raw_audio, mime_type)
+    if not audio_parts:
+        raise RuntimeError(
+            "Gemini returned no audio data. "
+            "Check model access, API permissions and billing."
+        )
 
-    with open(WAV_FILE, "wb") as f:
-        f.write(wav_data)
+    return b"".join(audio_parts), " ".join(
+        str(getattr(
+            getattr(part, "inline_data", None),
+            "mime_type",
+            ""
+        ))
+        for candidate in getattr(response, "candidates", []) or []
+        for part in getattr(
+            getattr(candidate, "content", None),
+            "parts",
+            []
+        ) or []
+        if getattr(part, "inline_data", None) is not None
+    )
 
-    print("WAV audio saved.")
 
-    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+def convert_to_wav(raw_audio, mime_type):
+    # If Gemini already returned a WAV file, preserve it.
+    if raw_audio[:4] == b"RIFF" and raw_audio[8:12] == b"WAVE":
+        return raw_audio
 
-    subprocess.run([
-        ffmpeg,
+    mime = (mime_type or "").lower()
+
+    rate_match = re.search(r"rate\s*=\s*(\d+)", mime)
+    sample_rate = int(rate_match.group(1)) if rate_match else 24000
+
+    channel_match = re.search(r"channels?\s*=\s*(\d+)", mime)
+    channels = int(channel_match.group(1)) if channel_match else 1
+
+    # Gemini PCM output is normally 16-bit.
+    # Handles both audio/L16 and audio/pcm MIME formats.
+    bit_match = re.search(r"(?:^|[;/])\s*l(\d+)", mime)
+    bits = int(bit_match.group(1)) if bit_match else 16
+
+    if bits != 16:
+        raise ValueError(
+            f"Unsupported PCM bit depth: {bits}. "
+            f"Received MIME type: {mime_type}"
+        )
+
+    if channels not in (1, 2):
+        channels = 1
+
+    if not raw_audio:
+        raise ValueError("Received empty audio data.")
+
+    wav_buffer = BytesIO()
+
+    with wave.open(wav_buffer, "wb") as wav_file:
+        wav_file.setnchannels(channels)
+        wav_file.setsampwidth(2)
+        wav_file.setframerate(sample_rate)
+        wav_file.writeframes(raw_audio)
+
+    return wav_buffer.getvalue()
+
+
+def convert_to_mp3():
+    ffmpeg_path = imageio_ffmpeg.get_ffmpeg_exe()
+
+    command = [
+        ffmpeg_path,
         "-y",
         "-i", str(WAV_FILE),
-        "-c:a", "libmp3lame",
+        "-vn",
+        "-codec:a", "libmp3lame",
         "-b:a", "192k",
+        "-ar", "44100",
+        "-ac", "2",
         str(MP3_FILE)
-    ], check=True)
+    ]
 
-    print("SUCCESS: Natural Zuri voice generated.")
-    print("Saved:", MP3_FILE)
+    result = subprocess.run(
+        command,
+        capture_output=True,
+        text=True
+    )
+
+    if result.returncode != 0:
+        raise RuntimeError(
+            "FFmpeg MP3 conversion failed:\n" + result.stderr[-3000:]
+        )
+
+    if not MP3_FILE.exists() or MP3_FILE.stat().st_size == 0:
+        raise RuntimeError("MP3 file was not created.")
+
+
+def generate_voice(script):
+    api_key = os.getenv("GEMINI_API_KEY")
+
+    if not api_key:
+        raise EnvironmentError(
+            "GEMINI_API_KEY is missing. "
+            "Check GitHub Actions secrets and workflow environment."
+        )
+
+    client = genai.Client(api_key=api_key)
+
+    print("Generating natural Zuri voice...")
+    print(f"Model: {MODEL}")
+    print(f"Voice: {VOICE}")
+    print(f"Script length: {len(script)} characters")
+
+    last_error = None
+
+    for attempt in range(1, 4):
+        try:
+            response = client.models.generate_content(
+                model=MODEL,
+                contents=script,
+                config=types.GenerateContentConfig(
+                    response_modalities=["AUDIO"],
+                    speech_config=types.SpeechConfig(
+                        voice_config=types.VoiceConfig(
+                            prebuilt_voice_config=types.PrebuiltVoiceConfig(
+                                voice_name=VOICE
+                            )
+                        )
+                    ),
+                    system_instruction=STYLE
+                )
+            )
+
+            raw_audio, mime_type = get_audio_bytes(response)
+
+            print(f"Audio received: {len(raw_audio)} bytes")
+            print(f"Audio MIME type: {mime_type}")
+
+            wav_data = convert_to_wav(raw_audio, mime_type)
+
+            with open(WAV_FILE, "wb") as file:
+                file.write(wav_data)
+
+            print("WAV audio created successfully.")
+
+            convert_to_mp3()
+
+            print("MP3 audio created successfully.")
+            return
+
+        except Exception as error:
+            last_error = error
+            print(
+                f"Voice generation attempt {attempt}/3 failed: {error}"
+            )
+
+            if attempt < 3:
+                time.sleep(attempt * 5)
+
+    raise RuntimeError(
+        f"Voice generation failed after 3 attempts: {last_error}"
+    )
+
+
+def main():
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+    script = load_script()
+    generate_voice(script)
+
+    print("\nVOICE GENERATION COMPLETED")
+    print(f"WAV: {WAV_FILE}")
+    print(f"MP3: {MP3_FILE}")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as error:
+        print("\nFATAL VOICE ERROR:")
+        print(error)
+        sys.exit(1)
