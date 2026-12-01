@@ -60,7 +60,7 @@ TITLE AND METADATA:
 - Provide relevant hashtags, not unrelated trending tags.
 
 Return valid JSON only with exactly these keys:
-title, script, description, hashtags
+topic, title, script, description, hashtags
 """
 
 def generate_short():
@@ -83,11 +83,11 @@ def generate_short():
     recent_titles = [item.get("title", "") for item in recent if isinstance(item, dict)]
     recent_topics = [item.get("topic", "") for item in recent if isinstance(item, dict)]
     history_prompt = (
-        "\\n\\nRECENTLY USED TITLES — DO NOT REPEAT OR CLOSELY PARAPHRASE:\\n"
+        "\n\nRECENTLY USED TITLES — DO NOT REPEAT OR CLOSELY PARAPHRASE:\n"
         + json.dumps(recent_titles[-40:], ensure_ascii=False)
-        + "\\nRECENTLY USED TOPIC ANGLES — CHOOSE A CLEARLY DIFFERENT SUBJECT OR APPROACH:\\n"
+        + "\nRECENTLY USED TOPIC ANGLES — CHOOSE A CLEARLY DIFFERENT SUBJECT OR APPROACH:\n"
         + json.dumps(recent_topics[-40:], ensure_ascii=False)
-        + "\\nCreate a genuinely fresh idea, not just a new title for an old idea."
+        + "\nCreate a genuinely fresh idea, not just a new title for an old idea."
     )
 
     for attempt in range(3):
@@ -95,7 +95,7 @@ def generate_short():
             response = client.interactions.create(
                 model=MODEL,
                 input=PROMPT + history_prompt + (
-                    "\\n\\nIMPORTANT: Your previous attempt repeated an existing title. "
+                    "\n\nIMPORTANT: Your previous attempt repeated an existing title. "
                     "Choose a completely different topic, example, and title."
                     if attempt > 0 else ""
                 ),
@@ -106,7 +106,7 @@ def generate_short():
             raw = raw.removeprefix("```json").removesuffix("```").strip()
             result = json.loads(raw)
 
-            required = ["title", "script", "description", "hashtags"]
+            required = ["topic", "title", "script", "description", "hashtags"]
             for key in required:
                 if not result.get(key):
                     raise ValueError(f"Missing or empty field: {key}")
