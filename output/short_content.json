@@ -1,12 +1,12 @@
 {
-  "title": "Stop Doing This Repetitive Workflow (Use AI Instead)",
-  "script": "[0:00 - 0:05] Hook: If your daily routine involves copying data from PDF invoices into a spreadsheet one by one, stop wasting your time.\n\n[0:05 - 0:20] Problem: Manual data entry is not just mind-numbing; it is one of the biggest hidden bottlenecks in modern business operations. It drains team energy and invites human error into your financial records.\n\n[0:20 - 0:45] Solution: Instead, set up an intelligent document processing workflow using modern AI tools. Modern OCR and extraction software can automatically read unstructured invoices, pull out line items, vendor names, and totals, and format them directly into your database.\n\n[0:45 - 0:55] Example: You simply drop the PDF into a designated folder, and within seconds, the record is logged accurately, ready for your review.\n\n[0:55 - 1:00] CTA: Save hours every week by automating your routine tasks. Subscribe to TechPilot AI for more practical tech tutorials.",
-  "description": "Tired of manual data entry? Learn how to set up intelligent document processing to automatically extract data from invoices and PDFs directly into your spreadsheets. Save time and reduce errors in your daily workflow.\n\nSubscribe to TechPilot AI for practical tips on business software, automation, and productivity tools.",
+  "title": "Stop Doing This Repetitive Task in Excel",
+  "script": "Stop wasting hours formatting messy data in your spreadsheets manually. There is a much faster way using built-in AI assistant features.\n\nInstead of writing complex formulas or fixing spacing one by one, you can simply prompt the AI panel to clean, categorize, and standardize your data instantly.\n\nFor example, if you have a column with messy names and addresses, just ask the tool to split them into separate columns and capitalize the first letters.\n\nIt analyzes the pattern from your first few entries and applies the logic across the entire sheet in seconds.\n\nIt doesn't replace careful data checking, but it removes the tedious groundwork so you can focus on analysis.\n\nTry this out on your next report and see how much time you save. Subscribe to TechPilot AI for more practical tech tips.",
+  "description": "Save time on spreadsheet management by using built-in AI assistant features to clean and format messy data instantly. Learn how to let software handle the tedious groundwork so you can focus on actual analysis.",
   "hashtags": [
-    "#AIAutomation",
-    "#Productivity",
     "#TechPilotAI",
+    "#Productivity",
     "#BusinessSoftware",
-    "#WorkflowAutomation"
+    "#Automation",
+    "#ExcelTips"
   ]
 }
