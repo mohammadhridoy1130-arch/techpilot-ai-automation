@@ -1,0 +1,13 @@
+file '/home/runner/work/techpilot-ai-automation/techpilot-ai-automation/output/scenes/scene_00.png'
+duration 9.496
+file '/home/runner/work/techpilot-ai-automation/techpilot-ai-automation/output/scenes/scene_01.png'
+duration 9.496
+file '/home/runner/work/techpilot-ai-automation/techpilot-ai-automation/output/scenes/scene_02.png'
+duration 9.496
+file '/home/runner/work/techpilot-ai-automation/techpilot-ai-automation/output/scenes/scene_03.png'
+duration 9.496
+file '/home/runner/work/techpilot-ai-automation/techpilot-ai-automation/output/scenes/scene_04.png'
+duration 9.496
+file '/home/runner/work/techpilot-ai-automation/techpilot-ai-automation/output/scenes/scene_05.png'
+duration 9.496
+file '/home/runner/work/techpilot-ai-automation/techpilot-ai-automation/output/scenes/scene_05.png'
