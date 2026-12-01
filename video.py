@@ -41,8 +41,13 @@ def main():
     raw=client.interactions.create(model="gemini-3.5-flash-lite",input=json.dumps(prompt),store=False).output_text.strip()
     raw=raw.replace(chr(96)*3+"json","").replace(chr(96)*3,"").strip()
     parsed=json.loads(raw)["scenes"]
-    if len(parsed)!=len(groups):raise ValueError("Wrong scene count")
-    queries=[" ".join(re.sub(r"[^A-Za-z0-9 ]"," ",str(x["query"])).split())[:90] for x in parsed]
+    if not isinstance(parsed,list) or len(parsed)!=len(groups):raise ValueError("Wrong scene count")
+    queries=[]
+    for item in parsed:
+     # Gemini may return either {"query": "..."} objects or plain strings.
+     value=item.get("query","") if isinstance(item,dict) else str(item)
+     query=" ".join(re.sub(r"[^A-Za-z0-9 ]"," ",value).split())[:90]
+     queries.append(query or texts[len(queries)])
     break
    except Exception as e:
     print("Scene planning retry:",e);time.sleep(4)
@@ -83,7 +88,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   karaoke=" ".join(r"{\kf"+str(max(1,round((w["end"]-w["start"])*100)))+"}"+w["word"].replace("{","").replace("}","") for w in g)
   lines.append(f"Dialogue: 0,{stamp(g[0]['start'])},{stamp(min(duration,g[-1]['end']+.15))},Default,,0,0,0,,{{\\an2\\fad(80,80)}}{karaoke}\n")
  (O/"captions.ass").write_text("".join(lines),encoding="utf-8")
- vf="subtitles=captions.ass:fontsdir=/usr/share/fonts/truetype/dejavu"
+ vf="subtitles=output/captions.ass:fontsdir=/usr/share/fonts/truetype/dejavu"
  run([FF,"-y","-i",str(silent),"-i",str(V),"-vf",vf,"-map","0:v:0","-map","1:a:0","-t",str(duration),"-r","30","-c:v","libx264","-preset","veryfast","-crf","20","-c:a","aac","-b:a","192k","-movflags","+faststart",str(OUT)])
  save(O/"pixabay_cache.json",cache);save(O/"pixabay_credits.json",credits)
  print("SUCCESS: semantic scene search, word-timed captions, cinematic grade, unique moving clips.")
