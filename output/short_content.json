@@ -1,12 +1,12 @@
 {
-  "title": "Stop Doing This Repetitive Admin Task in 2024",
-  "script": "[0:00 - 0:05] HOOK: If you are still manually copying data from invoices into spreadsheets, you are literally throwing away hours of your week.\n\n[0:05 - 0:15] PROBLEM: Most professionals think automation requires complex coding or expensive enterprise software. But modern AI tools can build these workflows in seconds using plain English.\n\n[0:15 - 0:40] SOLUTION: Here is the exact setup you should use: Connect an AI parsing tool like Claude or ChatGPT’s Advanced Data Analysis directly to your cloud storage. When a PDF invoice drops into your folder, the AI automatically reads the vendor name, line items, and totals, formats them cleanly, and appends them to your master tracking sheet without you touching a single key.\n\n[0:40 - 0:50] VALUE: This doesn't just save time; it eliminates human error in your bookkeeping entirely.\n\n[0:50 - 1:00] CTA: Hit follow if you want to see a step-by-step tutorial on how to set this up today.",
-  "description": "Stop wasting hours on manual data entry. In this short, we show you how to use modern AI tools to automatically extract invoice data and update your spreadsheets instantly. Subscribe to TechPilot AI for more practical business automation tips.",
+  "title": "Stop Doing This Repetitive Workflow (Use AI Instead)",
+  "script": "[0:00 - 0:05] Hook: Most people use AI like a search engine. That's a mistake. Here is how you actually turn it into an autonomous assistant for your daily work.\n\n[0:05 - 0:20] Problem: Think about the tasks you dread every week. Sorting through messy customer feedback, turning raw meeting notes into structured action items, or drafting the same email responses over and over. Doing these manually drains your time and focus.\n\n[0:20 - 0:40] Solution: Instead of writing one-off prompts, build a reusable workflow template. For example, create a standard prompt structure for your meeting notes that extracts decisions, assigns owners, and flags deadlines automatically. Save that template in your notes app so you can paste raw text and get structured output in seconds.\n\n[0:40 - 0:50] Practical Application: When you systemize your inputs, you stop reinventing the wheel every time you open an AI tool. Consistency is where the actual productivity gains happen.\n\n[0:50 - 1:00] Call to Action: Test this workflow on your next batch of notes. For more practical ways to integrate technology into your workday, hit Subscribe to TechPilot AI.",
+  "description": "Stop wasting time writing one-off prompts. Learn how to turn AI into a reliable daily workflow assistant by building reusable templates for your routine tasks. \n\nTechPilot AI helps you cut through the hype and use practical technology, automation, and business software to work smarter.",
   "hashtags": [
-    "#AItools",
-    "#BusinessAutomation",
-    "#ProductivityHacks",
-    "#TechPilotAI",
-    "#WorkflowAutomation"
+    "#Productivity",
+    "#AITools",
+    "#WorkflowAutomation",
+    "#TechTips",
+    "#TechPilotAI"
   ]
 }
