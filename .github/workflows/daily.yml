@@ -29,7 +29,8 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python main.py
-
+      - name: Generate AI Voice
+        run: python voice.py
       - name: Save generated content
         run: |
           git config user.name "TechPilot AI Bot"
