@@ -1,0 +1,8 @@
+[
+  {
+    "date": "2026-12-01T15:30:04.092577+00:00",
+    "title": "Stop typing PDF tables into Excel manually",
+    "topic": "Extracting clean tables from messy PDF invoices into Excel without manual typing",
+    "script": "Typing tables out of messy PDF invoices or financial reports into Excel is a complete waste of time. Instead, open up ChatGPT, attach your document, and type one exact prompt. Ask it to extract all tabular data and format it as a clean markdown table. Once it generates the result, just click the copy icon in the top right corner of the chat box. Open a blank Excel sheet, select the top left cell, and paste. The rows and columns instantly snap into place exactly where they belong without any formatting errors or misaligned data. Subscribe to TechPilot AI for more practical workflow shortcuts."
+  }
+]

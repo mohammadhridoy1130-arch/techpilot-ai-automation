@@ -1,146 +1,130 @@
 [
   {
     "scene": 1,
-    "spoken_text": "If you spend 20 minutes fixing messy",
-    "search_query": "person looking frustrated at computer",
-    "video_id": "10822",
-    "creator": "Coverr-Free-Footage",
-    "source": "https://pixabay.com/videos/id-10822/"
-  },
-  {
-    "scene": 2,
-    "spoken_text": "spreadsheets before you can even build a chart,",
-    "search_query": "close up of messy spreadsheet data",
-    "video_id": "189018",
-    "creator": "choxyltd",
-    "source": "https://pixabay.com/videos/id-189018/"
-  },
-  {
-    "scene": 3,
-    "spoken_text": "stop doing it manually. Chat GPT",
-    "search_query": "typing prompt into chat AI interface",
-    "video_id": "172529",
-    "creator": "JawadAliKhan",
-    "source": "https://pixabay.com/videos/id-172529/"
-  },
-  {
-    "scene": 4,
-    "spoken_text": "can clean data formatting errors, split",
-    "search_query": "data rows automatically cleaning up",
+    "spoken_text": "Typing tables out of messy PDF",
+    "search_query": "Person typing data from messy PDF",
     "video_id": "2176",
     "creator": "TBIT",
     "source": "https://pixabay.com/videos/id-2176/"
   },
   {
+    "scene": 2,
+    "spoken_text": "invoices or financial reports into Excel",
+    "search_query": "Financial reports and invoices on desk",
+    "video_id": "201676",
+    "creator": "Natsu_444",
+    "source": "https://pixabay.com/videos/id-201676/"
+  },
+  {
+    "scene": 3,
+    "spoken_text": "is a complete waste of time.",
+    "search_query": "Frustrated person looking at laptop screen",
+    "video_id": "10822",
+    "creator": "Coverr-Free-Footage",
+    "source": "https://pixabay.com/videos/id-10822/"
+  },
+  {
+    "scene": 4,
+    "spoken_text": "Instead, open up chat GPT, attach",
+    "search_query": "Opening ChatGPT on computer screen",
+    "video_id": "88883",
+    "creator": "Videos_Investors",
+    "source": "https://pixabay.com/videos/id-88883/"
+  },
+  {
     "scene": 5,
-    "spoken_text": "come by name columns, and fix stray",
-    "search_query": "splitting text into separate columns",
-    "video_id": "192778",
-    "creator": "MountainDweller",
-    "source": "https://pixabay.com/videos/id-192778/"
+    "spoken_text": "your document and type one exact prompt.",
+    "search_query": "Typing prompt into AI chat window",
+    "video_id": "172529",
+    "creator": "JawadAliKhan",
+    "source": "https://pixabay.com/videos/id-172529/"
   },
   {
     "scene": 6,
-    "spoken_text": "capitalization in seconds. Instead",
-    "search_query": "fixing text capitalization on screen",
-    "video_id": "202987",
-    "creator": "Natures_Embrace",
-    "source": "https://pixabay.com/videos/id-202987/"
+    "spoken_text": "Ask it to extract all tabular data",
+    "search_query": "AI extracting data from document",
+    "video_id": "108459",
+    "creator": "BeezeeStock",
+    "source": "https://pixabay.com/videos/id-108459/"
   },
   {
     "scene": 7,
-    "spoken_text": "of writing complex formulas or hunting",
-    "search_query": "person looking at complex excel formulas",
-    "video_id": "14869",
-    "creator": "moshehar",
-    "source": "https://pixabay.com/videos/id-14869/"
-  },
-  {
-    "scene": 8,
-    "spoken_text": "down find and replace shortcuts, just",
-    "search_query": "using find and replace computer shortcut",
-    "video_id": "3145",
-    "creator": "Life-Of-Vids",
-    "source": "https://pixabay.com/videos/id-3145/"
-  },
-  {
-    "scene": 9,
-    "spoken_text": "copy your messy rows directly into the chat.",
-    "search_query": "copying messy data into chat window",
-    "video_id": "67358",
-    "creator": "Engin_Akyurt",
-    "source": "https://pixabay.com/videos/id-67358/"
-  },
-  {
-    "scene": 10,
-    "spoken_text": "Tell it to output the clean data, format it",
-    "search_query": "ai generating clean formatted table data",
+    "spoken_text": "and format it as a clean markdown table.",
+    "search_query": "Clean markdown table generated on screen",
     "video_id": "7954",
     "creator": "MilanWulf",
     "source": "https://pixabay.com/videos/id-7954/"
   },
   {
-    "scene": 11,
-    "spoken_text": "as a standard comma -separated table.",
-    "search_query": "view of comma separated spreadsheet table",
-    "video_id": "22419",
-    "creator": "DeanMarston",
-    "source": "https://pixabay.com/videos/id-22419/"
+    "scene": 8,
+    "spoken_text": "Once it generates the result, just click the copy",
+    "search_query": "Clicking copy icon on chat box",
+    "video_id": "142104",
+    "creator": "SPFDigital",
+    "source": "https://pixabay.com/videos/id-142104/"
   },
   {
-    "scene": 12,
-    "spoken_text": "You can highlight the output, copy it, and paste",
-    "search_query": "highlighting and copying table data",
+    "scene": 9,
+    "spoken_text": "icon in the top right corner of the chat",
+    "search_query": "Close up of computer mouse clicking",
+    "video_id": "1046",
+    "creator": "Coverr-Free-Footage",
+    "source": "https://pixabay.com/videos/id-1046/"
+  },
+  {
+    "scene": 10,
+    "spoken_text": "box. Open a blank Excel sheet,",
+    "search_query": "Opening blank spreadsheet on monitor",
+    "video_id": "1210",
+    "creator": "TBIT",
+    "source": "https://pixabay.com/videos/id-1210/"
+  },
+  {
+    "scene": 11,
+    "spoken_text": "select the top left cell and paste.",
+    "search_query": "Pasting data into Excel cell",
     "video_id": "7529",
     "creator": "Loubens77",
     "source": "https://pixabay.com/videos/id-7529/"
   },
   {
-    "scene": 13,
-    "spoken_text": "it right back into your spreadsheet. Cleaner than when",
-    "search_query": "pasting clean data into spreadsheet",
+    "scene": 12,
+    "spoken_text": "The rows and columns instantly snap into place,",
+    "search_query": "Spreadsheet rows and columns filling up",
     "video_id": "349087",
     "creator": "MuhammadAhmad10",
     "source": "https://pixabay.com/videos/id-349087/"
   },
   {
+    "scene": 13,
+    "spoken_text": "exactly where they belong, without any",
+    "search_query": "Clean formatted table in Excel",
+    "video_id": "27539",
+    "creator": "socialsudo",
+    "source": "https://pixabay.com/videos/id-27539/"
+  },
+  {
     "scene": 14,
-    "spoken_text": "you started. It handles inconsistent date",
-    "search_query": "fixing inconsistent date formats automatically",
-    "video_id": "13937",
-    "creator": "jorono",
-    "source": "https://pixabay.com/videos/id-13937/"
+    "spoken_text": "formatting errors or misaligned data.",
+    "search_query": "Perfect data alignment on spreadsheet",
+    "video_id": "42197",
+    "creator": "JSteeve",
+    "source": "https://pixabay.com/videos/id-42197/"
   },
   {
     "scene": 15,
-    "spoken_text": "formats and trailing spaces instantly.",
-    "search_query": "removing trailing spaces in spreadsheet cells",
-    "video_id": "160398",
-    "creator": "UniverseUnique",
-    "source": "https://pixabay.com/videos/id-160398/"
+    "spoken_text": "Subscribe to TechPilot .ai for more practical workflow",
+    "search_query": "Modern office technology workflow display",
+    "video_id": "3593",
+    "creator": "Life-Of-Vids",
+    "source": "https://pixabay.com/videos/id-3593/"
   },
   {
     "scene": 16,
-    "spoken_text": "Try this out on your next messy report and",
-    "search_query": "person smiling at clean financial report",
-    "video_id": "171044",
-    "creator": "magicmore",
-    "source": "https://pixabay.com/videos/id-171044/"
-  },
-  {
-    "scene": 17,
-    "spoken_text": "subscribe to TechPilot AI for more practical",
-    "search_query": "tech software channel subscribe button click",
-    "video_id": "49076",
-    "creator": "TechVideoStack",
-    "source": "https://pixabay.com/videos/id-49076/"
-  },
-  {
-    "scene": 18,
-    "spoken_text": "software workflows.",
-    "search_query": "modern office workspace with multiple monitors",
-    "video_id": "31392",
-    "creator": "HolgersFotografie",
-    "source": "https://pixabay.com/videos/id-31392/"
+    "spoken_text": "shortcuts.",
+    "search_query": "Tech tutorial screen recording display",
+    "video_id": "22034",
+    "creator": "gr8effect",
+    "source": "https://pixabay.com/videos/id-22034/"
   }
 ]

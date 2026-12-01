@@ -1,12 +1,13 @@
 {
-  "title": "Stop manually cleaning messy CSV data in Excel",
-  "script": "If you spend twenty minutes fixing messy spreadsheets before you can even build a chart, stop doing it manually. ChatGPT can clean data formatting errors, split combined name columns, and fix stray capitalization in seconds. Instead of writing complex formulas or hunting down find-and-replace shortcuts, just copy your messy rows directly into the chat. Tell it to output the clean data formatted as a standard comma-separated table. You can highlight the output, copy it, and paste it right back into your spreadsheet cleaner than when you started. It handles inconsistent date formats and trailing spaces instantly. Try this out on your next messy report, and subscribe to TechPilot AI for more practical software workflows.",
-  "description": "Learn how to use ChatGPT to instantly clean messy spreadsheet data, fix inconsistent dates, and format CSV files without writing complex Excel formulas.",
+  "topic": "Extracting clean tables from messy PDF invoices into Excel without manual typing",
+  "title": "Stop typing PDF tables into Excel manually",
+  "script": "Typing tables out of messy PDF invoices or financial reports into Excel is a complete waste of time. Instead, open up ChatGPT, attach your document, and type one exact prompt. Ask it to extract all tabular data and format it as a clean markdown table. Once it generates the result, just click the copy icon in the top right corner of the chat box. Open a blank Excel sheet, select the top left cell, and paste. The rows and columns instantly snap into place exactly where they belong without any formatting errors or misaligned data. Subscribe to TechPilot AI for more practical workflow shortcuts.",
+  "description": "Stop wasting time manually copying data from PDF invoices and reports into Excel. Learn a quick prompt workflow using ChatGPT to extract and paste clean tables instantly.",
   "hashtags": [
-    "#Productivity",
-    "#Excel",
+    "#ProductivityHacks",
+    "#ExcelTips",
     "#ChatGPT",
-    "#BusinessSoftware",
+    "#WorkflowAutomation",
     "#TechTips"
   ]
 }
