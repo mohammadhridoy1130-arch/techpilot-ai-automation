@@ -1,12 +1,12 @@
 {
-  "title": "Stop Doing This Repetitive Task Manually",
-  "script": "Stop wasting hours every week moving data between your email, your calendar, and your project management tool. Most professionals treat software like separate islands, copy-pasting the same information over and over. Instead, treat your stack like an assembly line. Use built-in automation triggers—like when a specific label is applied in your inbox, automatically create a task with the attached file. You don't need complex code for this; most standard business software now includes native workflow builders. Audit your morning routine today, find the one task you repeat every single day, and set up a simple trigger-action pair for it. Test it once, and let the system handle the friction. Subscribe to TechPilot AI for more practical ways to work smarter with technology.",
-  "description": "Stop wasting hours on manual copy-pasting. Learn how to connect your existing business software using native automation triggers to reclaim your time and streamline your daily workflow. Practical tech tips for modern professionals. Subscribe to TechPilot AI for more practical productivity strategies.",
+  "title": "Stop manually cleaning messy CSV data in Excel",
+  "script": "If you spend twenty minutes fixing messy spreadsheets before you can even build a chart, stop doing it manually. ChatGPT can clean data formatting errors, split combined name columns, and fix stray capitalization in seconds. Instead of writing complex formulas or hunting down find-and-replace shortcuts, just copy your messy rows directly into the chat. Tell it to output the clean data formatted as a standard comma-separated table. You can highlight the output, copy it, and paste it right back into your spreadsheet cleaner than when you started. It handles inconsistent date formats and trailing spaces instantly. Try this out on your next messy report, and subscribe to TechPilot AI for more practical software workflows.",
+  "description": "Learn how to use ChatGPT to instantly clean messy spreadsheet data, fix inconsistent dates, and format CSV files without writing complex Excel formulas.",
   "hashtags": [
     "#Productivity",
-    "#Automation",
+    "#Excel",
+    "#ChatGPT",
     "#BusinessSoftware",
-    "#TechTips",
-    "#Workflow"
+    "#TechTips"
   ]
 }

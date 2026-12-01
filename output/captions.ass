@@ -7,22 +7,21 @@ Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour,
 Style: Default,DejaVu Sans,66,&H00FFFFFF,&H0000D7FF,&H00101010,&H90000000,-1,0,0,0,100,100,0,0,1,5,2,2,90,90,390,1
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 0,0:00:00.00,0:00:02.63,Default,,0,0,0,,{\an2\fad(80,80)}{\kf34}Stop {\kf32}wasting {\kf58}hours {\kf38}every {\kf32}week, {\kf52}moving
-Dialogue: 0,0:00:02.48,0:00:04.79,Default,,0,0,0,,{\an2\fad(80,80)}{\kf34}data {\kf44}between {\kf22}your {\kf28}email, {\kf2}your {\kf40}calendar,
-Dialogue: 0,0:00:05.05,0:00:07.61,Default,,0,0,0,,{\an2\fad(80,80)}{\kf2}and {\kf10}your {\kf28}project {\kf26}management {\kf46}tool. {\kf28}Most {\kf34}professionals
-Dialogue: 0,0:00:07.46,0:00:09.65,Default,,0,0,0,,{\an2\fad(80,80)}{\kf54}treat {\kf40}software {\kf32}like {\kf32}separate {\kf46}islands,
-Dialogue: 0,0:00:09.96,0:00:12.55,Default,,0,0,0,,{\an2\fad(80,80)}{\kf24}copy {\kf56}pasting {\kf12}the {\kf22}same {\kf38}information {\kf62}over {\kf30}and
-Dialogue: 0,0:00:12.40,0:00:14.91,Default,,0,0,0,,{\an2\fad(80,80)}{\kf28}over. {\kf28}Instead, {\kf30}treat {\kf22}your {\kf28}stack
-Dialogue: 0,0:00:14.76,0:00:17.34,Default,,0,0,0,,{\an2\fad(80,80)}{\kf40}like {\kf18}an {\kf30}assembly {\kf32}line. {\kf12}Use {\kf20}built {\kf28}-in
-Dialogue: 0,0:00:17.20,0:00:19.54,Default,,0,0,0,,{\an2\fad(80,80)}{\kf38}automation {\kf48}triggers, {\kf12}like {\kf28}when {\kf16}a {\kf32}specific
-Dialogue: 0,0:00:19.39,0:00:21.97,Default,,0,0,0,,{\an2\fad(80,80)}{\kf34}label {\kf28}is {\kf26}applied {\kf22}in {\kf10}your {\kf26}inbox. {\kf48}Automatically
-Dialogue: 0,0:00:21.82,0:00:23.91,Default,,0,0,0,,{\an2\fad(80,80)}{\kf44}create {\kf16}a {\kf30}task {\kf38}with {\kf18}the {\kf14}attached {\kf34}file.
-Dialogue: 0,0:00:24.44,0:00:27.04,Default,,0,0,0,,{\an2\fad(80,80)}{\kf14}You {\kf18}don't {\kf16}need {\kf44}complex {\kf46}code {\kf28}for {\kf20}this. {\kf18}Most
-Dialogue: 0,0:00:26.90,0:00:29.25,Default,,0,0,0,,{\an2\fad(80,80)}{\kf36}standard {\kf28}business {\kf34}software {\kf42}now {\kf34}includes {\kf46}native
-Dialogue: 0,0:00:29.10,0:00:31.57,Default,,0,0,0,,{\an2\fad(80,80)}{\kf34}workflow {\kf54}builders. {\kf30}Audit {\kf20}your
-Dialogue: 0,0:00:31.42,0:00:33.71,Default,,0,0,0,,{\an2\fad(80,80)}{\kf20}morning {\kf32}routine {\kf44}today. {\kf16}Find {\kf24}the {\kf30}one
-Dialogue: 0,0:00:33.56,0:00:36.03,Default,,0,0,0,,{\an2\fad(80,80)}{\kf38}task {\kf24}you {\kf22}repeat {\kf38}every {\kf32}single {\kf28}day {\kf50}and
-Dialogue: 0,0:00:35.88,0:00:38.21,Default,,0,0,0,,{\an2\fad(80,80)}{\kf20}set {\kf14}up {\kf16}a {\kf36}simple {\kf28}trigger {\kf38}action {\kf26}pair {\kf24}for {\kf16}it.
-Dialogue: 0,0:00:38.44,0:00:40.65,Default,,0,0,0,,{\an2\fad(80,80)}{\kf16}Test {\kf18}it {\kf14}once {\kf50}and {\kf16}let {\kf12}the {\kf26}system {\kf30}handle {\kf24}the
-Dialogue: 0,0:00:40.50,0:00:42.87,Default,,0,0,0,,{\an2\fad(80,80)}{\kf18}friction. {\kf16}Subscribe {\kf36}to {\kf48}TechPilot {\kf22}.ai
-Dialogue: 0,0:00:42.72,0:00:45.33,Default,,0,0,0,,{\an2\fad(80,80)}{\kf32}for {\kf14}more {\kf32}practical {\kf52}ways {\kf22}to {\kf10}work {\kf32}smarter {\kf24}with {\kf28}technology.
+Dialogue: 0,0:00:00.00,0:00:02.17,Default,,0,0,0,,{\an2\fad(80,80)}{\kf8}If {\kf10}you {\kf22}spend {\kf42}20 {\kf34}minutes {\kf50}fixing {\kf36}messy
+Dialogue: 0,0:00:02.02,0:00:04.53,Default,,0,0,0,,{\an2\fad(80,80)}{\kf68}spreadsheets {\kf32}before {\kf26}you {\kf10}can {\kf20}even {\kf46}build {\kf14}a {\kf20}chart,
+Dialogue: 0,0:00:04.78,0:00:07.25,Default,,0,0,0,,{\an2\fad(80,80)}{\kf28}stop {\kf30}doing {\kf12}it {\kf26}manually. {\kf18}Chat {\kf48}GPT
+Dialogue: 0,0:00:07.10,0:00:09.55,Default,,0,0,0,,{\an2\fad(80,80)}{\kf26}can {\kf28}clean {\kf32}data {\kf32}formatting {\kf66}errors, {\kf42}split
+Dialogue: 0,0:00:09.40,0:00:11.53,Default,,0,0,0,,{\an2\fad(80,80)}{\kf20}come {\kf18}by {\kf22}name {\kf26}columns, {\kf14}and {\kf22}fix {\kf32}stray
+Dialogue: 0,0:00:11.38,0:00:13.97,Default,,0,0,0,,{\an2\fad(80,80)}{\kf64}capitalization {\kf38}in {\kf40}seconds. {\kf24}Instead
+Dialogue: 0,0:00:13.82,0:00:16.29,Default,,0,0,0,,{\an2\fad(80,80)}{\kf18}of {\kf20}writing {\kf46}complex {\kf80}formulas {\kf36}or {\kf32}hunting
+Dialogue: 0,0:00:16.14,0:00:18.63,Default,,0,0,0,,{\an2\fad(80,80)}{\kf42}down {\kf34}find {\kf24}and {\kf26}replace {\kf32}shortcuts, {\kf24}just
+Dialogue: 0,0:00:18.48,0:00:20.77,Default,,0,0,0,,{\an2\fad(80,80)}{\kf44}copy {\kf16}your {\kf16}messy {\kf30}rows {\kf46}directly {\kf34}into {\kf14}the {\kf14}chat.
+Dialogue: 0,0:00:21.28,0:00:23.33,Default,,0,0,0,,{\an2\fad(80,80)}{\kf2}Tell {\kf16}it {\kf10}to {\kf20}output {\kf28}the {\kf20}clean {\kf28}data, {\kf24}format {\kf20}it
+Dialogue: 0,0:00:23.18,0:00:25.17,Default,,0,0,0,,{\an2\fad(80,80)}{\kf14}as {\kf8}a {\kf42}standard {\kf38}comma {\kf56}-separated {\kf26}table.
+Dialogue: 0,0:00:25.54,0:00:28.01,Default,,0,0,0,,{\an2\fad(80,80)}{\kf18}You {\kf12}can {\kf32}highlight {\kf26}the {\kf16}output, {\kf24}copy {\kf26}it, {\kf14}and {\kf22}paste
+Dialogue: 0,0:00:27.86,0:00:30.29,Default,,0,0,0,,{\an2\fad(80,80)}{\kf22}it {\kf24}right {\kf20}back {\kf20}into {\kf10}your {\kf28}spreadsheet. {\kf80}Cleaner {\kf10}than {\kf14}when
+Dialogue: 0,0:00:30.14,0:00:32.67,Default,,0,0,0,,{\an2\fad(80,80)}{\kf12}you {\kf18}started. {\kf4}It {\kf32}handles {\kf36}inconsistent {\kf58}date
+Dialogue: 0,0:00:32.52,0:00:34.71,Default,,0,0,0,,{\an2\fad(80,80)}{\kf44}formats {\kf38}and {\kf24}trailing {\kf64}spaces {\kf34}instantly.
+Dialogue: 0,0:00:35.44,0:00:37.86,Default,,0,0,0,,{\an2\fad(80,80)}{\kf22}Try {\kf20}this {\kf16}out {\kf16}on {\kf10}your {\kf18}next {\kf34}messy {\kf42}report {\kf50}and
+Dialogue: 0,0:00:37.72,0:00:40.29,Default,,0,0,0,,{\an2\fad(80,80)}{\kf32}subscribe {\kf34}to {\kf50}TechPilot {\kf22}AI {\kf40}for {\kf20}more {\kf44}practical
+Dialogue: 0,0:00:40.14,0:00:41.11,Default,,0,0,0,,{\an2\fad(80,80)}{\kf32}software {\kf50}workflows.
