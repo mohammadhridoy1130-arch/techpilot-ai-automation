@@ -9,3 +9,4 @@ edge-tts
 mutagen
 imageio-ffmpeg
 requests
+faster-whisper
