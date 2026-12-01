@@ -1,11 +1,11 @@
 {
   "title": "Stop Doing This Repetitive Workflow (Use AI Instead)",
-  "script": "[0:00 - 0:05] Hook: Most people use AI like a search engine. That's a mistake. Here is how you actually turn it into an autonomous assistant for your daily work.\n\n[0:05 - 0:20] Problem: Think about the tasks you dread every week. Sorting through messy customer feedback, turning raw meeting notes into structured action items, or drafting the same email responses over and over. Doing these manually drains your time and focus.\n\n[0:20 - 0:40] Solution: Instead of writing one-off prompts, build a reusable workflow template. For example, create a standard prompt structure for your meeting notes that extracts decisions, assigns owners, and flags deadlines automatically. Save that template in your notes app so you can paste raw text and get structured output in seconds.\n\n[0:40 - 0:50] Practical Application: When you systemize your inputs, you stop reinventing the wheel every time you open an AI tool. Consistency is where the actual productivity gains happen.\n\n[0:50 - 1:00] Call to Action: Test this workflow on your next batch of notes. For more practical ways to integrate technology into your workday, hit Subscribe to TechPilot AI.",
-  "description": "Stop wasting time writing one-off prompts. Learn how to turn AI into a reliable daily workflow assistant by building reusable templates for your routine tasks. \n\nTechPilot AI helps you cut through the hype and use practical technology, automation, and business software to work smarter.",
+  "script": "[0:00 - 0:05] Hook: If your daily routine involves copying data from customer emails into a spreadsheet, you are working harder than you need to.\n\n[0:05 - 0:15] Context: Most business software now has built-in automation triggers. Yet, many teams still rely on manual data entry because they haven't connected their tools together.\n\n[0:15 - 0:40] The Core Idea: Instead of moving information manually, set up a simple two-step trigger using native integrations. When a specific form is submitted or an email with a specific label arrives, let an intelligent workflow parser extract the key fields—like name, date, and request type—and update your tracking system automatically. You review the output, rather than typing the input.\n\n[0:40 - 0:50] Practical Application: This eliminates the minor transcription errors that happen when you are rushing through a backlog of administrative tasks.\n\n[0:50 - 1:00] Call to Action: Take five minutes today to audit your most repetitive workflow, and Subscribe to TechPilot AI for more practical ways to streamline your work.",
+  "description": "Stop wasting time on manual data entry. Learn how to connect your business software and automate repetitive workflows so you can focus on more important tasks. Subscribe to TechPilot AI for more practical tech tutorials.",
   "hashtags": [
     "#Productivity",
-    "#AITools",
-    "#WorkflowAutomation",
+    "#Automation",
+    "#BusinessSoftware",
     "#TechTips",
     "#TechPilotAI"
   ]
