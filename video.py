@@ -41,13 +41,15 @@ def main():
     raw=client.interactions.create(model="gemini-3.5-flash-lite",input=json.dumps(prompt),store=False).output_text.strip()
     raw=raw.replace(chr(96)*3+"json","").replace(chr(96)*3,"").strip()
     parsed=json.loads(raw)["scenes"]
-    if not isinstance(parsed,list) or len(parsed)!=len(groups):raise ValueError("Wrong scene count")
-    queries=[]
+    if isinstance(parsed,dict): parsed=parsed.get("scenes",[])
+    if not isinstance(parsed,list): parsed=[]
+    planned=[]
     for item in parsed:
-     # Gemini may return either {"query": "..."} objects or plain strings.
      value=item.get("query","") if isinstance(item,dict) else str(item)
-     query=" ".join(re.sub(r"[^A-Za-z0-9 ]"," ",value).split())[:90]
-     queries.append(query or texts[len(queries)])
+     query=" ".join(re.sub(r"[^A-Za-z0-9 ]"," ",value).split())[:70]
+     planned.append(query)
+    # Always produce exactly one query per transcript scene; pad or trim planner output.
+    queries=[planned[i] if i<len(planned) and planned[i] else texts[i] for i in range(len(groups))]
     break
    except Exception as e:
     print("Scene planning retry:",e);time.sleep(4)
@@ -55,16 +57,30 @@ def main():
  for i,(g,q) in enumerate(zip(groups,queries)):
   start=g[0]["start"]; end=groups[i+1][0]["start"] if i+1<len(groups) else duration
   length=max(1,min(3,end-start)); print("Scene",i+1,q)
-  item=cache.get(q.lower(),{})
-  if time.time()-item.get("time",0)>86400:
-   r=requests.get("https://pixabay.com/api/videos/",params={"key":PK,"q":q,"per_page":30,"safesearch":"true","video_type":"film"},timeout=35)
-   if r.status_code!=200:raise RuntimeError("Pixabay HTTP "+str(r.status_code))
-   item={"time":time.time(),"hits":r.json().get("hits",[])};cache[q.lower()]=item
-  choices=[]
-  for h in item["hits"]:
-   v=h.get("videos",{});url=v.get("medium",{}).get("url") or v.get("small",{}).get("url")
-   if str(h.get("id")) not in used and url and url.startswith("https://cdn.pixabay.com/video/"):choices.append(h)
-  if not choices:raise RuntimeError("No unused footage for scene "+str(i+1))
+  # Search the exact scene first, then broader relevant terms if Pixabay has no unused match.
+  words=[w for w in re.findall(r"[A-Za-z]{3,}",q.lower()) if w not in {"the","and","for","with","from","into","that","this","you","your","can","use","using","instead","people","most","just","about"}]
+  shortq=" ".join(words[:4]) or "technology computer"
+  search_list=[]
+  for term in [q,shortq,"technology office computer","business people laptop","data analytics computer","person typing laptop"]:
+   term=" ".join(term.split())[:70]
+   if term and term not in search_list:search_list.append(term)
+  choices=[]; all_hits=[]
+  for term in search_list:
+   item=cache.get(term.lower(),{})
+   if time.time()-item.get("time",0)>86400:
+    r=requests.get("https://pixabay.com/api/videos/",params={"key":PK,"q":term,"per_page":50,"safesearch":"true","video_type":"all"},timeout=35)
+    if r.status_code!=200:raise RuntimeError("Pixabay HTTP "+str(r.status_code))
+    item={"time":time.time(),"hits":r.json().get("hits",[])};cache[term.lower()]=item
+   for hit in item.get("hits",[]):
+    vv=hit.get("videos",{});uu=vv.get("medium",{}).get("url") or vv.get("small",{}).get("url")
+    if uu and uu.startswith("https://cdn.pixabay.com/video/"):
+     all_hits.append(hit)
+     if str(hit.get("id")) not in used:choices.append(hit)
+   if choices:break
+  # Last-resort reuse prevents the entire daily render from failing when Pixabay has
+  # too few distinct results. Prefer an unused clip whenever one is available.
+  if not choices and all_hits:choices=all_hits
+  if not choices:raise RuntimeError("Pixabay returned no usable footage after fallback searches for scene "+str(i+1))
   h=choices[0]; vid=str(h["id"]);used.add(vid); v=h["videos"];url=v.get("medium",{}).get("url") or v["small"]["url"]
   src=T/f"src{i}.mp4";part=T/f"part{i}.mp4"
   r=requests.get(url,timeout=70);r.raise_for_status();src.write_bytes(r.content)
