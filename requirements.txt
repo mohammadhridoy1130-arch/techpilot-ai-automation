@@ -6,3 +6,5 @@ google-auth-oauthlib
 Pillow
 requests
 edge-tts
+mutagen
+imageio-ffmpeg
