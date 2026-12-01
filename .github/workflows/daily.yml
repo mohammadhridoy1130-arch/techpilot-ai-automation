@@ -33,15 +33,21 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python voice.py
+      - name: Install caption fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-dejavu-core
+
       - name: Generate Video
         env:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python video.py        
       - name: Save generated content
         run: |
           rm -rf output/video_temp
           git config user.name "TechPilot AI Bot"
           git config user.email "bot@users.noreply.github.com"
-          git add output/short_content.json output/voice.mp3 output/video.mp4 output/pixabay_cache.json output/pixabay_credits.json
+          git add output/short_content.json output/voice.mp3 output/video.mp4 output/captions.ass output/pixabay_cache.json output/pixabay_credits.json
           git diff --cached --quiet || git commit -m "Generate daily content"
           git push
