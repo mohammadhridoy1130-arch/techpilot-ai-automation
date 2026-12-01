@@ -37,8 +37,9 @@ jobs:
         run: python video.py        
       - name: Save generated content
         run: |
+          rm -rf output/video_temp
           git config user.name "TechPilot AI Bot"
           git config user.email "bot@users.noreply.github.com"
-          git add output/
+          git add output/short_content.json output/voice.mp3 output/video.mp4 output/pixabay_cache.json output/pixabay_credits.json
           git diff --cached --quiet || git commit -m "Generate daily content"
           git push
