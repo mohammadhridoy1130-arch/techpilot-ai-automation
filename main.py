@@ -4,7 +4,7 @@ import json
 import time
 from google import genai
 
-MODEL = "gemini-4-hydrogen"
+MODEL = "gemini-3.5-flash-lite"
 
 PROMPT = """
 Create one original, high-quality YouTube Shorts package
