@@ -21,7 +21,13 @@ Requirements:
 - End with a natural call to action.
 - Do not invent statistics or fake facts.
 - Avoid repetitive or generic content.
-
+- Never use an outdated year in the title.
+- Do not mention a year unless it is genuinely relevant.
+- Never make exaggerated claims or guarantee perfect results.
+- Do not invent features or integrations of AI products.
+- Use realistic, practical examples.
+- Make the content evergreen whenever possible.
+- Use "Subscribe" instead of "Follow" for YouTube.
 Return valid JSON only with these keys:
 title, script, description, hashtags
 """
