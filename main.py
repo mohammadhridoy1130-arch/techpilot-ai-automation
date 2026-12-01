@@ -2,6 +2,7 @@
 import os
 import json
 import time
+from datetime import datetime, timezone
 from google import genai
 
 MODEL = "gemini-3.5-flash-lite"
@@ -68,12 +69,32 @@ def generate_short():
         raise ValueError("GEMINI_API_KEY is missing")
 
     client = genai.Client(api_key=api_key)
+    os.makedirs("output", exist_ok=True)
+    history_path = "output/content_history.json"
+    try:
+        with open(history_path, "r", encoding="utf-8") as file:
+            history = json.load(file)
+        if not isinstance(history, list):
+            history = []
+    except (FileNotFoundError, json.JSONDecodeError):
+        history = []
+
+    recent = history[-60:]
+    recent_titles = [item.get("title", "") for item in recent if isinstance(item, dict)]
+    recent_topics = [item.get("topic", "") for item in recent if isinstance(item, dict)]
+    history_prompt = (
+        "\\n\\nRECENTLY USED TITLES — DO NOT REPEAT OR CLOSELY PARAPHRASE:\\n"
+        + json.dumps(recent_titles[-40:], ensure_ascii=False)
+        + "\\nRECENTLY USED TOPIC ANGLES — CHOOSE A CLEARLY DIFFERENT SUBJECT OR APPROACH:\\n"
+        + json.dumps(recent_topics[-40:], ensure_ascii=False)
+        + "\\nCreate a genuinely fresh idea, not just a new title for an old idea."
+    )
 
     for attempt in range(3):
         try:
             response = client.interactions.create(
                 model=MODEL,
-                input=PROMPT,
+                input=PROMPT + history_prompt,
                 store=False
             )
 
@@ -86,7 +107,21 @@ def generate_short():
                 if not result.get(key):
                     raise ValueError(f"Missing or empty field: {key}")
 
-            os.makedirs("output", exist_ok=True)
+            normalize = lambda value: " ".join(str(value).lower().split())
+            new_title = normalize(result["title"])
+            if any(normalize(old) == new_title for old in recent_titles):
+                raise ValueError("Repeated title detected; generate a different topic and title")
+
+            history.append({
+                "date": datetime.now(timezone.utc).isoformat(),
+                "title": result["title"],
+                "topic": result.get("topic", result["title"]),
+                "script": result["script"]
+            })
+            history = history[-60:]
+
+            with open(history_path, "w", encoding="utf-8") as file:
+                json.dump(history, file, indent=2, ensure_ascii=False)
 
             with open(
                 "output/short_content.json",
