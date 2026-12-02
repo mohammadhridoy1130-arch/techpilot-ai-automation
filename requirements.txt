@@ -4,9 +4,9 @@ google-auth
 google-auth-httplib2
 google-auth-oauthlib
 Pillow
-requests
 edge-tts
 mutagen
 imageio-ffmpeg
 requests
 faster-whisper
+numpy
