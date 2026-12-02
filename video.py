@@ -115,6 +115,12 @@ def main():
    except Exception as e:
     print("Scene planning retry:",e);time.sleep(4)
  cache=load(O/"pixabay_cache.json",{}); used=set(); parts=[]; credits=[]; scene_lengths=[]
+ clip_history_path=O/"pixabay_clip_history.json"
+ clip_history=load(clip_history_path,[])
+ if not isinstance(clip_history,list):clip_history=[]
+ cutoff=time.time()-30*86400
+ clip_history=[item for item in clip_history if isinstance(item,dict) and item.get("selected_at",0)>=cutoff]
+ recent_clip_ids={str(item.get("video_id")) for item in clip_history}
  transition=0.18
  for i,(g,q) in enumerate(zip(groups,queries)):
   start=g[0]["start"]; end=groups[i+1][0]["start"] if i+1<len(groups) else duration
@@ -137,10 +143,12 @@ def main():
     vv=hit.get("videos",{});uu=vv.get("medium",{}).get("url") or vv.get("small",{}).get("url")
     if uu and uu.startswith("https://cdn.pixabay.com/video/"):
      all_hits.append(hit)
-     if str(hit.get("id")) not in used:choices.append(hit)
+     if str(hit.get("id")) not in used and str(hit.get("id")) not in recent_clip_ids:choices.append(hit)
    if choices:break
-  # Last-resort reuse prevents the entire daily render from failing when Pixabay has
-  # too few distinct results. Prefer an unused clip whenever one is available.
+  # Prefer footage not used in the last 30 days. If the library is too small,
+  # allow an older clip before reusing a clip within this same video.
+  if not choices:
+   choices=[hit for hit in all_hits if str(hit.get("id")) not in used]
   if not choices and all_hits:choices=all_hits
   if not choices:raise RuntimeError("Pixabay returned no usable footage after fallback searches for scene "+str(i+1))
   # Prefer clips whose tags match the spoken scene, then higher-resolution/popular footage.
@@ -151,7 +159,11 @@ def main():
    pixels=int(med.get("width",0))*int(med.get("height",0))
    return (len(q_tokens & tags),pixels,int(hit.get("likes",0)),int(hit.get("downloads",0)))
   choices.sort(key=clip_score,reverse=True)
-  h=choices[0]; vid=str(h["id"]);used.add(vid); v=h["videos"];url=v.get("medium",{}).get("url") or v["small"]["url"]
+  h=choices[0]; vid=str(h["id"]);used.add(vid); recent_clip_ids.add(vid)
+  clip_history.append({"video_id":vid,"selected_at":time.time(),"query":q})
+  clip_history=clip_history[-1000:]
+  save(clip_history_path,clip_history)
+  v=h["videos"];url=v.get("medium",{}).get("url") or v["small"]["url"]
   src=T/f"src{i}.mp4";part=T/f"part{i}.mp4"
   r=requests.get(url,timeout=70);r.raise_for_status();src.write_bytes(r.content)
   # Extend non-final scenes so crossfades preserve the narration timeline.
