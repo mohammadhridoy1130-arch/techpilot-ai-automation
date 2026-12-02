@@ -1,7 +1,8 @@
 import os,re,json,time,subprocess,shutil
 from pathlib import Path
-import requests,imageio_ffmpeg,wave
+import requests,imageio_ffmpeg,wave,textwrap
 import numpy as np
+from PIL import Image,ImageDraw,ImageFont,ImageFilter,ImageOps
 from mutagen.mp3 import MP3
 from faster_whisper import WhisperModel
 from google import genai
@@ -45,6 +46,36 @@ def make_audio_layers(duration,scene_starts):
    wf.setnchannels(2);wf.setsampwidth(2);wf.setframerate(sr);wf.writeframes(pcm.tobytes())
  write_stereo(O/"music_bed.wav",music)
  write_stereo(O/"scene_sfx.wav",sfx)
+
+def create_thumbnail(video_path,title):
+ frame=T/"thumbnail_frame.jpg"
+ run([FF,"-y","-ss","1","-i",str(video_path),"-frames:v","1","-q:v","2",str(frame)])
+ image=Image.open(frame).convert("RGB")
+ image=ImageOps.fit(image,(1280,720),method=Image.Resampling.LANCZOS)
+ # Cinematic dark overlay keeps title legible while retaining the actual video frame.
+ shade=Image.new("RGBA",image.size,(0,0,0,0));pixels=np.zeros((720,1280,4),dtype=np.uint8)
+ for x in range(1280):
+  alpha=int(205*(1-x/1550))
+  pixels[:,x,:]=[3,8,20,alpha]
+ shade=Image.fromarray(pixels,"RGBA")
+ image=Image.alpha_composite(image.convert("RGBA"),shade)
+ draw=ImageDraw.Draw(image)
+ bold="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+ regular="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+ draw.rounded_rectangle((70,55,410,112),radius=18,fill=(0,210,255,235))
+ draw.text((92,66),"TECHPILOT AI",font=ImageFont.truetype(bold,27),fill=(3,12,25,255))
+ clean=" ".join(re.sub(r"[^A-Za-z0-9 ?!'-]"," ",str(title)).split())
+ lines=textwrap.wrap(clean,width=22)[:3]
+ font_size=78 if len(lines)<=2 else 66
+ font=ImageFont.truetype(bold,font_size)
+ y=235 if len(lines)<=2 else 190
+ for line in lines:
+  draw.text((76,y+5),line,font=font,fill=(0,0,0,220),stroke_width=3,stroke_fill=(0,0,0,180))
+  draw.text((70,y),line,font=font,fill=(255,255,255,255),stroke_width=1,stroke_fill=(255,255,255,120))
+  y+=font_size+16
+ draw.rounded_rectangle((72,625,470,674),radius=14,fill=(255,190,35,245))
+ draw.text((94,635),"AI  |  TECH  |  AUTOMATION",font=ImageFont.truetype(bold,20),fill=(15,20,30,255))
+ image.convert("RGB").save(O/"thumbnail.png",quality=94,optimize=True)
 
 def main():
  if not PK:raise RuntimeError("PIXABAY_API_KEY missing")
@@ -112,6 +143,14 @@ def main():
   # too few distinct results. Prefer an unused clip whenever one is available.
   if not choices and all_hits:choices=all_hits
   if not choices:raise RuntimeError("Pixabay returned no usable footage after fallback searches for scene "+str(i+1))
+  # Prefer clips whose tags match the spoken scene, then higher-resolution/popular footage.
+  q_tokens=set(re.findall(r"[a-z]{3,}",q.lower()))
+  def clip_score(hit):
+   tags=set(re.findall(r"[a-z]{3,}",str(hit.get("tags","")).lower()))
+   vv=hit.get("videos",{});med=vv.get("medium",{}) or vv.get("small",{})
+   pixels=int(med.get("width",0))*int(med.get("height",0))
+   return (len(q_tokens & tags),pixels,int(hit.get("likes",0)),int(hit.get("downloads",0)))
+  choices.sort(key=clip_score,reverse=True)
   h=choices[0]; vid=str(h["id"]);used.add(vid); v=h["videos"];url=v.get("medium",{}).get("url") or v["small"]["url"]
   src=T/f"src{i}.mp4";part=T/f"part{i}.mp4"
   r=requests.get(url,timeout=70);r.raise_for_status();src.write_bytes(r.content)
@@ -174,6 +213,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
  run([FF,"-y","-i",str(silent),"-i",str(V),"-i",str(O/"music_bed.wav"),"-i",str(O/"scene_sfx.wav"),
       "-filter_complex",audio_graph,"-map","[vout]","-map","[aout]","-t",str(duration),"-r","30",
       "-c:v","libx264","-preset","veryfast","-crf","20","-c:a","aac","-b:a","192k","-movflags","+faststart",str(OUT)])
+ create_thumbnail(OUT,content.get("title","TechPilot AI"))
+ save(O/"metadata.json",{"topic":content.get("topic",""),"title":content.get("title",""),"description":content.get("description",""),"hashtags":content.get("hashtags","")})
  save(O/"pixabay_cache.json",cache);save(O/"pixabay_credits.json",credits)
- print("SUCCESS: scene search, continuous camera motion, crossfade transitions, word captions, original music, scene whooshes and voice ducking.")
+ print("SUCCESS: scene search, varied camera motion, crossfades, word captions, original music, scene SFX, voice ducking, SEO metadata and thumbnail.")
 if __name__=="__main__":main()
