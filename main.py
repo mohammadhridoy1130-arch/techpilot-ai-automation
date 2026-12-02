@@ -98,17 +98,17 @@ def build_analytics_feedback():
             uploads = json.load(file)
     except (FileNotFoundError, json.JSONDecodeError):
         return (
-            "\\n\\nCHANNEL PERFORMANCE FEEDBACK: No usable analytics history yet. "
+            "\n\nCHANNEL PERFORMANCE FEEDBACK: No usable analytics history yet. "
             "Do not assume any topic or format has performed well."
         )
 
     if not isinstance(report, dict) or report.get("status") != "success":
         return (
-            "\\n\\nCHANNEL PERFORMANCE FEEDBACK: Analytics are not available yet. "
+            "\n\nCHANNEL PERFORMANCE FEEDBACK: Analytics are not available yet. "
             "Use the channel's general audience promise and research-informed format signals."
         )
     if not isinstance(uploads, list) or not isinstance(report.get("videos"), list):
-        return "\\n\\nCHANNEL PERFORMANCE FEEDBACK: Not enough structured data to compare videos."
+        return "\n\nCHANNEL PERFORMANCE FEEDBACK: Not enough structured data to compare videos."
 
     by_id = {
         str(item.get("video_id")): item
@@ -141,7 +141,7 @@ def build_analytics_feedback():
 
     if len(measured) < 3:
         return (
-            "\\n\\nCHANNEL PERFORMANCE FEEDBACK: Fewer than three published videos "
+            "\n\nCHANNEL PERFORMANCE FEEDBACK: Fewer than three published videos "
             "have at least 50 measured views. This is too little evidence to declare a winning "
             "topic or format. Prioritize variety, viewer usefulness, and clear demonstrations; "
             "do not overfit to one video's numbers."
@@ -150,9 +150,9 @@ def build_analytics_feedback():
     measured.sort(key=lambda item: item["views"], reverse=True)
     evidence = measured[:8]
     return (
-        "\\n\\nRECENT CHANNEL PERFORMANCE EVIDENCE (YouTube Analytics):\\n"
+        "\n\nRECENT CHANNEL PERFORMANCE EVIDENCE (YouTube Analytics):\n"
         + json.dumps(evidence, ensure_ascii=False)
-        + "\\nUse these metrics as directional evidence, not guarantees. Look for patterns "
+        + "\nUse these metrics as directional evidence, not guarantees. Look for patterns "
         "only when supported by at least three videos. Prefer topic angles associated with "
         "stronger average view percentage, shares, and subscriber gains—not views alone. "
         "Keep testing different practical use cases and never repeat an old topic just because it performed well."
