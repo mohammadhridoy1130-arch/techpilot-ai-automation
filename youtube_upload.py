@@ -81,6 +81,8 @@ def build_tags(content, metadata):
     for tag in re.findall(r"[A-Za-z][A-Za-z0-9_]{1,29}", raw):
         tag = tag.strip()
         if tag.lower() not in {x.lower() for x in tags}:
+            if sum(len(item) + 1 for item in tags) + len(tag) > 450:
+                break
             tags.append(tag)
         if len(tags) >= 18:
             break
