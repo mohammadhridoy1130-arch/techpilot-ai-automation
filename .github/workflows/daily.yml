@@ -30,6 +30,9 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Preflight Python syntax check
+        run: python -m compileall -q main.py voice.py video.py youtube_upload.py analytics.py
+
       - name: Generate content
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
