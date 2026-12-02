@@ -43,6 +43,27 @@ jobs:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python video.py        
+      - name: Validate final video
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess
+          import imageio_ffmpeg
+
+          video = Path("output/video.mp4")
+          if not video.exists() or video.stat().st_size < 100_000:
+              raise SystemExit("Final video is missing or unexpectedly small.")
+          ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+          check = subprocess.run(
+              [ffmpeg, "-v", "error", "-i", str(video), "-f", "null", "-"],
+              capture_output=True, text=True
+          )
+          if check.returncode:
+              print(check.stderr[-4000:])
+              raise SystemExit("Final video failed decode validation.")
+          print(f"Video validation passed: {video.stat().st_size} bytes")
+          PY
+
       - name: Save generated content
         run: |
           rm -rf output/video_temp
