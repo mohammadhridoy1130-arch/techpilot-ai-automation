@@ -30,6 +30,12 @@ RETENTION-FIRST SCRIPT:
 - Set up a clear question, problem, or curiosity gap early, then pay it off.
 - Every few sentences add a fresh useful detail, example, contrast, or reveal
   so the viewer has a reason to keep watching.
+- Build a mini-story: relatable problem, surprising but truthful insight, practical
+  demonstration, visible payoff, and a concise final takeaway.
+- Open a curiosity loop in the first 2 seconds and clearly resolve it before the ending.
+- Avoid empty suspense, fake urgency, generic listicles, and repetitive "AI can do anything" claims.
+- Make the first 5 seconds understandable even if the viewer has never heard of the tool.
+- Give one specific action, prompt, workflow, or decision rule viewers can try today.
 - Explain the idea in a simple sequence with concrete actions and realistic examples.
 - Use short, conversational sentences that sound natural when spoken aloud.
 - Remove filler, repeated points, long introductions, and unnecessary definitions.
@@ -113,8 +119,16 @@ def generate_short():
 
             normalize = lambda value: " ".join(str(value).lower().split())
             new_title = normalize(result["title"])
+            new_topic = normalize(result["topic"])
+            word_count = len(str(result["script"]).split())
+            if not 90 <= word_count <= 150:
+                raise ValueError(f"Script must be 90-150 words; got {word_count}")
+            if len(str(result["title"])) > 70:
+                raise ValueError("Title is too long; keep it under 70 characters")
             if any(normalize(old) == new_title for old in recent_titles):
                 raise ValueError("Repeated title detected; generate a different topic and title")
+            if any(normalize(old) == new_topic for old in recent_topics):
+                raise ValueError("Repeated topic detected; generate a genuinely new subject")
 
             history.append({
                 "date": datetime.now(timezone.utc).isoformat(),
