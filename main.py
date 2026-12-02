@@ -86,6 +86,79 @@ Return valid JSON only with exactly these keys:
 topic, title, script, description, hashtags
 """
 
+def build_analytics_feedback():
+    """Use processed YouTube performance as cautious, evidence-based topic guidance."""
+    report_path = "output/analytics_report.json"
+    upload_history_path = "output/youtube_upload_history.json"
+
+    try:
+        with open(report_path, "r", encoding="utf-8") as file:
+            report = json.load(file)
+        with open(upload_history_path, "r", encoding="utf-8") as file:
+            uploads = json.load(file)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return (
+            "\\n\\nCHANNEL PERFORMANCE FEEDBACK: No usable analytics history yet. "
+            "Do not assume any topic or format has performed well."
+        )
+
+    if not isinstance(report, dict) or report.get("status") != "success":
+        return (
+            "\\n\\nCHANNEL PERFORMANCE FEEDBACK: Analytics are not available yet. "
+            "Use the channel's general audience promise and research-informed format signals."
+        )
+    if not isinstance(uploads, list) or not isinstance(report.get("videos"), list):
+        return "\\n\\nCHANNEL PERFORMANCE FEEDBACK: Not enough structured data to compare videos."
+
+    by_id = {
+        str(item.get("video_id")): item
+        for item in uploads
+        if isinstance(item, dict) and item.get("video_id")
+    }
+    measured = []
+    for row in report["videos"]:
+        if not isinstance(row, dict):
+            continue
+        upload = by_id.get(str(row.get("video", "")))
+        if not upload:
+            continue
+        try:
+            views = int(row.get("views") or 0)
+        except (TypeError, ValueError):
+            views = 0
+        if views < 50:
+            continue
+        measured.append({
+            "title": upload.get("title", ""),
+            "views": views,
+            "average_view_percentage": row.get("averageViewPercentage"),
+            "average_view_duration_seconds": row.get("averageViewDuration"),
+            "likes": row.get("likes"),
+            "comments": row.get("comments"),
+            "shares": row.get("shares"),
+            "subscribers_gained": row.get("subscribersGained"),
+        })
+
+    if len(measured) < 3:
+        return (
+            "\\n\\nCHANNEL PERFORMANCE FEEDBACK: Fewer than three published videos "
+            "have at least 50 measured views. This is too little evidence to declare a winning "
+            "topic or format. Prioritize variety, viewer usefulness, and clear demonstrations; "
+            "do not overfit to one video's numbers."
+        )
+
+    measured.sort(key=lambda item: item["views"], reverse=True)
+    evidence = measured[:8]
+    return (
+        "\\n\\nRECENT CHANNEL PERFORMANCE EVIDENCE (YouTube Analytics):\\n"
+        + json.dumps(evidence, ensure_ascii=False)
+        + "\\nUse these metrics as directional evidence, not guarantees. Look for patterns "
+        "only when supported by at least three videos. Prefer topic angles associated with "
+        "stronger average view percentage, shares, and subscriber gains—not views alone. "
+        "Keep testing different practical use cases and never repeat an old topic just because it performed well."
+    )
+
+
 def generate_short():
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
@@ -117,7 +190,7 @@ def generate_short():
         try:
             response = client.interactions.create(
                 model=MODEL,
-                input=PROMPT + history_prompt + (
+                input=PROMPT + history_prompt + build_analytics_feedback() + (
                     "\n\nIMPORTANT: Your previous attempt repeated an existing title. "
                     "Choose a completely different topic, example, and title."
                     if attempt > 0 else ""
