@@ -55,7 +55,24 @@ def credentials():
         client_secret=os.environ["YOUTUBE_CLIENT_SECRET"],
         scopes=SCOPES,
     )
-    creds.refresh(Request())
+    try:
+        creds.refresh(Request())
+    except Exception as error:
+        message = str(error)
+        if "invalid_client" in message or "OAuth client was not found" in message:
+            raise RuntimeError(
+                "Google rejected YOUTUBE_CLIENT_ID: OAuth client was not found. "
+                "In GitHub Settings > Secrets and variables > Actions, replace "
+                "YOUTUBE_CLIENT_ID and YOUTUBE_CLIENT_SECRET with the matching, active "
+                "OAuth 2.0 Client ID and secret from the same Google Cloud project. "
+                "If the OAuth client was recreated, generate a NEW YOUTUBE_REFRESH_TOKEN "
+                "using that same client and update all three GitHub secrets."
+            ) from error
+        raise RuntimeError(
+            "Google OAuth token refresh failed. Check that YOUTUBE_REFRESH_TOKEN, "
+            "YOUTUBE_CLIENT_ID and YOUTUBE_CLIENT_SECRET belong to the same active OAuth client. "
+            + message[:500]
+        ) from error
     return creds
 
 
