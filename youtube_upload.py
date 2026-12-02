@@ -60,7 +60,9 @@ def credentials():
 
 def next_publish_time():
     now = datetime.now(timezone.utc)
-    slot = now.replace(hour=3, minute=15, second=0, microsecond=0)
+    # The workflow starts at 09:00 Bangladesh time and may take up to 120 minutes.
+    # Schedule at 12:00 Bangladesh time (06:00 UTC) to leave a safe processing buffer.
+    slot = now.replace(hour=6, minute=0, second=0, microsecond=0)
     if slot <= now + timedelta(minutes=2):
         slot += timedelta(days=1)
     return slot
