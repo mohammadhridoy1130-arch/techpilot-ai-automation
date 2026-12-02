@@ -42,6 +42,23 @@ RETENTION-FIRST SCRIPT:
 - Finish with a memorable takeaway, then a brief natural Subscribe call to action.
 - Do not ask viewers to comment unless there is a genuinely useful reason.
 
+RESEARCH-INSPIRED FORMAT SIGNALS (VIDIQ COMPETITOR / OUTLIER STUDY):
+- Treat these as format hypotheses, not guaranteed viral formulas.
+- Prioritize practical demonstrations: show one AI tool or workflow completing
+  a recognizable task, then reveal the actual result.
+- Strong angles to test include: an AI tool performing a multi-step task,
+  a useful automation replacing repetitive manual work, a before/after workflow,
+  a focused feature demonstration, or a simple setup viewers can reproduce.
+- Explain what the viewer sees happening; do not merely list tool names or features.
+- Prefer one specific use case over broad claims such as "AI will change everything".
+- When discussing a new or fast-changing tool, verify that the named feature exists
+  and avoid implying that a beta, paid, or region-limited feature is universally available.
+- Never copy competitor scripts, titles, thumbnails, branding, or distinctive phrasing.
+  Use competitor performance only to identify audience problems and useful formats.
+- Do not imitate unsupported income claims, fake "free" claims, or guaranteed outcomes.
+- Balance timely AI developments with evergreen workflows so the channel is not
+  dependent on daily hype or one particular product.
+
 VISUAL STORYTELLING:
 - Write narration that naturally suggests clear, varied visuals every 1–3 seconds.
 - Mention concrete objects, screens, actions, and outcomes that can be shown
