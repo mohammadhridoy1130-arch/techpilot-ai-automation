@@ -1,6 +1,7 @@
 import os,re,json,time,subprocess,shutil
 from pathlib import Path
-import requests,imageio_ffmpeg
+import requests,imageio_ffmpeg,wave
+import numpy as np
 from mutagen.mp3 import MP3
 from faster_whisper import WhisperModel
 from google import genai
@@ -16,6 +17,35 @@ def load(p,d):
 def save(p,x):Path(p).write_text(json.dumps(x,indent=2,ensure_ascii=False),encoding="utf-8")
 def stamp(t):
  n=int(max(0,t)*100); h,n=divmod(n,360000); m,n=divmod(n,6000); s,c=divmod(n,100); return f"{h}:{m:02d}:{s:02d}.{c:02d}"
+def make_audio_layers(duration,scene_starts):
+ sr=44100;n=max(1,int(duration*sr));t=np.arange(n,dtype=np.float32)/sr
+ # Original, low-volume ambient electronic bed (no copyrighted recording).
+ chords=[[110.00,164.81,220.00,261.63],[87.31,130.81,174.61,220.00],[130.81,196.00,261.63,329.63],[98.00,146.83,196.00,246.94]]
+ bar=(t//4).astype(np.int32)%len(chords);music=np.zeros(n,dtype=np.float32)
+ for k in range(4):
+  freq=np.choose(bar,[chords[j][k] for j in range(4)]).astype(np.float32)
+  music+=np.sin(2*np.pi*freq*t+0.12*k).astype(np.float32)
+ music=music*(0.0125/4)
+ music+=0.004*np.sin(2*np.pi*55*t).astype(np.float32)
+ fade=np.minimum(1.0,np.minimum(t/1.2,(duration-t)/1.5)).clip(0,1)
+ music*=fade
+ # Soft, short original whoosh accents at scene cuts.
+ sfx=np.zeros(n,dtype=np.float32);rng=np.random.default_rng(7319)
+ for cut in scene_starts[1:]:
+  pos=max(0,int((cut-0.12)*sr));size=min(int(0.30*sr),n-pos)
+  if size<=0:continue
+  x=np.arange(size,dtype=np.float32)/sr;env=np.sin(np.linspace(0,np.pi,size,dtype=np.float32))**2
+  noise=rng.normal(0,1,size).astype(np.float32)
+  sweep=np.sin(2*np.pi*(150*x+0.5*(1500/0.30)*x*x)).astype(np.float32)
+  sfx[pos:pos+size]+=(noise*0.055+sweep*0.045)*env
+ def write_stereo(path,mono):
+  stereo=np.column_stack((mono,mono*0.94)).clip(-0.95,0.95)
+  pcm=(stereo*32767).astype("<i2")
+  with wave.open(str(path),"wb") as wf:
+   wf.setnchannels(2);wf.setsampwidth(2);wf.setframerate(sr);wf.writeframes(pcm.tobytes())
+ write_stereo(O/"music_bed.wav",music)
+ write_stereo(O/"scene_sfx.wav",sfx)
+
 def main():
  if not PK:raise RuntimeError("PIXABAY_API_KEY missing")
  if T.exists():shutil.rmtree(T)
@@ -135,7 +165,15 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   lines.append(f"Dialogue: 0,{stamp(g[0]['start'])},{stamp(min(duration,g[-1]['end']+.15))},Default,,0,0,0,,{{\\an2\\fad(80,80)}}{karaoke}\n")
  (O/"captions.ass").write_text("".join(lines),encoding="utf-8")
  vf="subtitles=output/captions.ass:fontsdir=/usr/share/fonts/truetype/dejavu"
- run([FF,"-y","-i",str(silent),"-i",str(V),"-vf",vf,"-map","0:v:0","-map","1:a:0","-t",str(duration),"-r","30","-c:v","libx264","-preset","veryfast","-crf","20","-c:a","aac","-b:a","192k","-movflags","+faststart",str(OUT)])
+ make_audio_layers(duration,[g[0]["start"] for g in groups])
+ audio_graph=(f"[0:v]{vf}[vout];"
+              "[2:a][1:a]sidechaincompress=threshold=0.025:ratio=8:attack=20:release=350[ducked];"
+              "[1:a]volume=1.0[voice];[3:a]volume=0.55[sfx];"
+              "[voice][ducked][sfx]amix=inputs=3:duration=first:dropout_transition=0:normalize=0,"
+              "alimiter=limit=0.95[aout]")
+ run([FF,"-y","-i",str(silent),"-i",str(V),"-i",str(O/"music_bed.wav"),"-i",str(O/"scene_sfx.wav"),
+      "-filter_complex",audio_graph,"-map","[vout]","-map","[aout]","-t",str(duration),"-r","30",
+      "-c:v","libx264","-preset","veryfast","-crf","20","-c:a","aac","-b:a","192k","-movflags","+faststart",str(OUT)])
  save(O/"pixabay_cache.json",cache);save(O/"pixabay_credits.json",credits)
- print("SUCCESS: semantic scene search, word-timed captions, cinematic grade, unique moving clips.")
+ print("SUCCESS: scene search, continuous camera motion, crossfade transitions, word captions, original music, scene whooshes and voice ducking.")
 if __name__=="__main__":main()
