@@ -21,6 +21,13 @@ AUDIENCE AND VALUE:
 - Prefer topics with a clear demonstration, comparison, mistake to avoid,
   hidden workflow, or before-and-after result.
 - Avoid broad, generic topics that could describe hundreds of videos.
+- Rotate across these topic pillars: practical AI tool demos, AI agent/workflow
+  automation, business software, creator productivity, useful tech features, and
+  everyday digital problem-solving. Do not let one trending product dominate the channel.
+- Compare the recent topic history before choosing a pillar; avoid repeating the same
+  product, problem, or demonstration angle in consecutive uploads.
+- Prefer topics with a clear viewer benefit and a visible result that can be shown
+  accurately with available footage.
 
 RETENTION-FIRST SCRIPT:
 - Write natural spoken English for a 45–60 second Short (about 105–130 words).
