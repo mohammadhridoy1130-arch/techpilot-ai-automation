@@ -84,11 +84,20 @@ def main():
   h=choices[0]; vid=str(h["id"]);used.add(vid); v=h["videos"];url=v.get("medium",{}).get("url") or v["small"]["url"]
   src=T/f"src{i}.mp4";part=T/f"part{i}.mp4"
   r=requests.get(url,timeout=70);r.raise_for_status();src.write_bytes(r.content)
-  # Subtle continuous Ken Burns-style push-in, reset independently for each scene.
+  # Varied, subtle Ken Burns motion: alternate push-in and camera drift per scene.
   frames=max(1,int(round(length*30)))
+  motion=i%4
+  if motion==0:
+   zoom="min(zoom+0.00055,1.055)"; x="iw/2-(iw/zoom/2)+(iw-iw/zoom)*0.18"; y="ih/2-(ih/zoom/2)"
+  elif motion==1:
+   zoom="max(1.0,1.055-on*0.00055)"; x="iw/2-(iw/zoom/2)+(iw-iw/zoom)*0.82"; y="ih/2-(ih/zoom/2)"
+  elif motion==2:
+   zoom="min(zoom+0.00055,1.055)"; x="iw/2-(iw/zoom/2)"; y="ih/2-(ih/zoom/2)+(ih-ih/zoom)*0.18"
+  else:
+   zoom="min(zoom+0.00055,1.055)"; x="iw/2-(iw/zoom/2)"; y="ih/2-(ih/zoom/2)+(ih-ih/zoom)*0.82"
   vf=(f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
       f"eq=contrast=1.10:saturation=1.16,unsharp=5:5:0.4,"
-      f"zoompan=z='min(zoom+0.00055,1.055)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1080x1920:fps=30,"
+      f"zoompan=z='{zoom}':x='{x}':y='{y}':d={frames}:s=1080x1920:fps=30,"
       "format=yuv420p")
   run([FF,"-y","-i",str(src),"-t",str(length),"-vf",vf,"-an","-c:v","libx264","-preset","veryfast","-crf","21",str(part)])
   parts.append(part);credits.append({"scene":i+1,"spoken_text":texts[i],"search_query":q,"video_id":vid,"creator":h.get("user","Unknown"),"source":h.get("pageURL","")})
