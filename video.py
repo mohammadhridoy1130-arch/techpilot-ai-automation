@@ -26,8 +26,8 @@ def make_audio_layers(duration,scene_starts):
  for k in range(4):
   freq=np.choose(bar,[chords[j][k] for j in range(4)]).astype(np.float32)
   music+=np.sin(2*np.pi*freq*t+0.12*k).astype(np.float32)
- music=music*(0.0125/4)
- music+=0.004*np.sin(2*np.pi*55*t).astype(np.float32)
+ music=music*(0.03/4)
+ music+=0.008*np.sin(2*np.pi*55*t).astype(np.float32)
  fade=np.minimum(1.0,np.minimum(t/1.2,(duration-t)/1.5)).clip(0,1)
  music*=fade
  # Soft, short original whoosh accents at scene cuts.
