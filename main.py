@@ -90,12 +90,18 @@ def build_analytics_feedback():
     """Use processed YouTube performance as cautious, evidence-based topic guidance."""
     report_path = "output/analytics_report.json"
     upload_history_path = "output/youtube_upload_history.json"
+    content_history_path = "output/content_history.json"
 
     try:
         with open(report_path, "r", encoding="utf-8") as file:
             report = json.load(file)
         with open(upload_history_path, "r", encoding="utf-8") as file:
             uploads = json.load(file)
+        try:
+            with open(content_history_path, "r", encoding="utf-8") as file:
+                content_history = json.load(file)
+        except (FileNotFoundError, json.JSONDecodeError):
+            content_history = []
     except (FileNotFoundError, json.JSONDecodeError):
         return (
             "\n\nCHANNEL PERFORMANCE FEEDBACK: No usable analytics history yet. "
@@ -115,6 +121,11 @@ def build_analytics_feedback():
         for item in uploads
         if isinstance(item, dict) and item.get("video_id")
     }
+    topic_by_title = {
+        str(item.get("title", "")).strip().casefold(): item.get("topic", "")
+        for item in content_history
+        if isinstance(item, dict) and item.get("title")
+    }
     measured = []
     for row in report["videos"]:
         if not isinstance(row, dict):
@@ -130,6 +141,7 @@ def build_analytics_feedback():
             continue
         measured.append({
             "title": upload.get("title", ""),
+            "topic": topic_by_title.get(str(upload.get("title", "")).strip().casefold(), ""),
             "views": views,
             "average_view_percentage": row.get("averageViewPercentage"),
             "average_view_duration_seconds": row.get("averageViewDuration"),
