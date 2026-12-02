@@ -15,6 +15,7 @@ OUT = Path("output")
 VIDEO = OUT / "video.mp4"
 CONTENT = OUT / "short_content.json"
 META = OUT / "metadata.json"
+THUMBNAIL = OUT / "thumbnail.png"
 CURRENT = OUT / "youtube_upload.json"
 HISTORY = OUT / "youtube_upload_history.json"
 
@@ -135,8 +136,25 @@ def main():
         if status:
             print("YouTube upload progress: {:.0f}%".format(status.progress() * 100))
 
+    thumbnail_status = "not_available"
+    thumbnail_error = None
+    if THUMBNAIL.exists() and THUMBNAIL.stat().st_size > 0:
+        try:
+            youtube.thumbnails().set(
+                videoId=response["id"],
+                media_body=MediaFileUpload(str(THUMBNAIL), mimetype="image/png"),
+            ).execute()
+            thumbnail_status = "uploaded"
+            print("SUCCESS: custom thumbnail uploaded.")
+        except Exception as error:
+            thumbnail_status = "failed"
+            thumbnail_error = str(error)[:1000]
+            print("WARNING: video uploaded, but custom thumbnail could not be set:", thumbnail_error)
+
     record = {
         "video_id": response["id"],
+        "thumbnail_status": thumbnail_status,
+        "thumbnail_error": thumbnail_error,
         "title": title,
         "video_url": "https://www.youtube.com/watch?v=" + response["id"],
         "privacy_status": "private",
