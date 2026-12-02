@@ -53,7 +53,8 @@ def main():
     break
    except Exception as e:
     print("Scene planning retry:",e);time.sleep(4)
- cache=load(O/"pixabay_cache.json",{}); used=set(); parts=[]; credits=[]
+ cache=load(O/"pixabay_cache.json",{}); used=set(); parts=[]; credits=[]; scene_lengths=[]
+ transition=0.18
  for i,(g,q) in enumerate(zip(groups,queries)):
   start=g[0]["start"]; end=groups[i+1][0]["start"] if i+1<len(groups) else duration
   length=max(1,min(3,end-start)); print("Scene",i+1,q)
@@ -84,8 +85,10 @@ def main():
   h=choices[0]; vid=str(h["id"]);used.add(vid); v=h["videos"];url=v.get("medium",{}).get("url") or v["small"]["url"]
   src=T/f"src{i}.mp4";part=T/f"part{i}.mp4"
   r=requests.get(url,timeout=70);r.raise_for_status();src.write_bytes(r.content)
+  # Extend non-final scenes so crossfades preserve the narration timeline.
+  part_length=length+(transition if i<len(groups)-1 else 0)
+  scene_lengths.append(length)
   # Varied, subtle Ken Burns motion: alternate push-in and camera drift per scene.
-  frames=max(1,int(round(length*30)))
   motion=i%4
   if motion==0:
    zoom="min(zoom+0.00055,1.055)"; x="iw/2-(iw/zoom/2)+(iw-iw/zoom)*0.18"; y="ih/2-(ih/zoom/2)"
@@ -97,12 +100,25 @@ def main():
    zoom="min(zoom+0.00055,1.055)"; x="iw/2-(iw/zoom/2)"; y="ih/2-(ih/zoom/2)+(ih-ih/zoom)*0.82"
   vf=(f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
       f"eq=contrast=1.10:saturation=1.16,unsharp=5:5:0.4,"
-      f"zoompan=z='{zoom}':x='{x}':y='{y}':d={frames}:s=1080x1920:fps=30,"
+      f"zoompan=z='{zoom}':x='{x}':y='{y}':d=1:s=1080x1920:fps=30,"
       "format=yuv420p")
-  run([FF,"-y","-i",str(src),"-t",str(length),"-vf",vf,"-an","-c:v","libx264","-preset","veryfast","-crf","21",str(part)])
+  run([FF,"-y","-stream_loop","-1","-i",str(src),"-t",str(part_length),"-vf",vf,"-an","-c:v","libx264","-preset","veryfast","-crf","21",str(part)])
   parts.append(part);credits.append({"scene":i+1,"spoken_text":texts[i],"search_query":q,"video_id":vid,"creator":h.get("user","Unknown"),"source":h.get("pageURL","")})
- concat=T/"concat.txt";concat.write_text("".join("file '"+str(p.resolve())+"'\n" for p in parts))
- silent=T/"silent.mp4";run([FF,"-y","-f","concat","-safe","0","-i",str(concat),"-c","copy",str(silent)])
+ silent=T/"silent.mp4"
+ if len(parts)==1:
+  run([FF,"-y","-i",str(parts[0]),"-c","copy",str(silent)])
+ else:
+  cmd=[FF,"-y"]
+  for p in parts:cmd.extend(["-i",str(p)])
+  filters=[]
+  for j in range(len(parts)):filters.append(f"[{j}:v]settb=AVTB,setpts=PTS-STARTPTS,format=yuv420p[v{j}]")
+  previous="v0";offset=scene_lengths[0]
+  for j in range(1,len(parts)):
+   output=f"x{j}"
+   filters.append(f"[{previous}][v{j}]xfade=transition=fade:duration={transition}:offset={offset:.3f}[{output}]")
+   previous=output;offset+=scene_lengths[j]
+  cmd.extend(["-filter_complex",";".join(filters),"-map",f"[{previous}]","-an","-c:v","libx264","-preset","veryfast","-crf","21",str(silent)])
+  run(cmd)
  header="""[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
