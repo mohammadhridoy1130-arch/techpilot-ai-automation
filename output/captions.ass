@@ -7,19 +7,19 @@ Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour,
 Style: Default,DejaVu Sans,66,&H00FFFFFF,&H0000D7FF,&H00101010,&H90000000,-1,0,0,0,100,100,0,0,1,5,2,2,90,90,390,1
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 0,0:00:00.00,0:00:02.17,Default,,0,0,0,,{\an2\fad(80,80)}{\kf34}Typing {\kf14}tables {\kf48}out {\kf10}of {\kf36}messy {\kf60}PDF
-Dialogue: 0,0:00:02.02,0:00:04.47,Default,,0,0,0,,{\an2\fad(80,80)}{\kf68}invoices {\kf26}or {\kf30}financial {\kf44}reports {\kf30}into {\kf32}Excel
-Dialogue: 0,0:00:04.32,0:00:06.45,Default,,0,0,0,,{\an2\fad(80,80)}{\kf38}is {\kf10}a {\kf48}complete {\kf54}waste {\kf26}of {\kf22}time.
-Dialogue: 0,0:00:06.84,0:00:09.35,Default,,0,0,0,,{\an2\fad(80,80)}{\kf40}Instead, {\kf32}open {\kf16}up {\kf18}chat {\kf44}GPT, {\kf24}attach
-Dialogue: 0,0:00:09.19,0:00:11.65,Default,,0,0,0,,{\an2\fad(80,80)}{\kf24}your {\kf28}document {\kf36}and {\kf18}type {\kf44}one {\kf36}exact {\kf44}prompt.
-Dialogue: 0,0:00:12.18,0:00:14.53,Default,,0,0,0,,{\an2\fad(80,80)}{\kf18}Ask {\kf18}it {\kf14}to {\kf36}extract {\kf50}all {\kf56}tabular {\kf28}data
-Dialogue: 0,0:00:14.38,0:00:16.97,Default,,0,0,0,,{\an2\fad(80,80)}{\kf36}and {\kf28}format {\kf28}it {\kf16}as {\kf12}a {\kf28}clean {\kf64}markdown {\kf32}table.
-Dialogue: 0,0:00:17.26,0:00:19.80,Default,,0,0,0,,{\an2\fad(80,80)}{\kf26}Once {\kf20}it {\kf26}generates {\kf24}the {\kf28}result, {\kf22}just {\kf22}click {\kf22}the {\kf32}copy
-Dialogue: 0,0:00:19.66,0:00:21.72,Default,,0,0,0,,{\an2\fad(80,80)}{\kf46}icon {\kf24}in {\kf10}the {\kf22}top {\kf22}right {\kf30}corner {\kf16}of {\kf10}the {\kf12}chat
-Dialogue: 0,0:00:21.58,0:00:23.86,Default,,0,0,0,,{\an2\fad(80,80)}{\kf24}box. {\kf36}Open {\kf18}a {\kf22}blank {\kf40}Excel {\kf26}sheet,
-Dialogue: 0,0:00:23.90,0:00:25.86,Default,,0,0,0,,{\an2\fad(80,80)}{\kf24}select {\kf30}the {\kf26}top {\kf20}left {\kf32}cell {\kf34}and {\kf16}paste.
-Dialogue: 0,0:00:26.16,0:00:28.63,Default,,0,0,0,,{\an2\fad(80,80)}{\kf24}The {\kf18}rows {\kf18}and {\kf24}columns {\kf68}instantly {\kf36}snap {\kf22}into {\kf22}place,
-Dialogue: 0,0:00:28.48,0:00:30.88,Default,,0,0,0,,{\an2\fad(80,80)}{\kf46}exactly {\kf70}where {\kf10}they {\kf24}belong, {\kf42}without {\kf34}any
-Dialogue: 0,0:00:30.74,0:00:32.86,Default,,0,0,0,,{\an2\fad(80,80)}{\kf40}formatting {\kf44}errors {\kf36}or {\kf40}misaligned {\kf38}data.
-Dialogue: 0,0:00:33.54,0:00:36.03,Default,,0,0,0,,{\an2\fad(80,80)}{\kf1}Subscribe {\kf26}to {\kf46}TechPilot {\kf26}.ai {\kf36}for {\kf18}more {\kf50}practical {\kf32}workflow
-Dialogue: 0,0:00:35.88,0:00:36.53,Default,,0,0,0,,{\an2\fad(80,80)}{\kf50}shortcuts.
+Dialogue: 0,0:00:00.00,0:00:02.44,Default,,0,0,0,,{\an2\fad(80,80)}{\kf28}typing {\kf28}up {\kf24}messy {\kf40}meeting {\kf36}notes {\kf28}or {\kf46}whiteboard
+Dialogue: 0,0:00:02.29,0:00:04.63,Default,,0,0,0,,{\an2\fad(80,80)}{\kf40}photos {\kf24}by {\kf30}hand {\kf52}wastes {\kf72}hours
+Dialogue: 0,0:00:04.48,0:00:06.99,Default,,0,0,0,,{\an2\fad(80,80)}{\kf32}of {\kf12}your {\kf20}week. {\kf32}Instead, {\kf22}try {\kf34}snapping
+Dialogue: 0,0:00:06.84,0:00:09.01,Default,,0,0,0,,{\an2\fad(80,80)}{\kf26}a {\kf24}picture {\kf30}of {\kf14}your {\kf22}rough {\kf40}handwritten {\kf46}notes
+Dialogue: 0,0:00:08.86,0:00:11.43,Default,,0,0,0,,{\an2\fad(80,80)}{\kf54}and {\kf40}uploading {\kf26}it {\kf38}directly {\kf54}into {\kf12}a {\kf18}tool
+Dialogue: 0,0:00:11.28,0:00:13.21,Default,,0,0,0,,{\an2\fad(80,80)}{\kf26}like {\kf26}chat {\kf42}GPT {\kf50}or {\kf34}CLOT.
+Dialogue: 0,0:00:13.34,0:00:15.83,Default,,0,0,0,,{\an2\fad(80,80)}{\kf46}Simply {\kf28}prompt {\kf26}it {\kf16}to {\kf24}extract {\kf46}the {\kf12}core {\kf36}ideas,
+Dialogue: 0,0:00:16.42,0:00:18.72,Default,,0,0,0,,{\an2\fad(80,80)}{\kf1}group {\kf20}them {\kf14}by {\kf34}project, {\kf10}and {\kf40}format {\kf30}them {\kf26}into {\kf10}a
+Dialogue: 0,0:00:18.57,0:00:20.97,Default,,0,0,0,,{\an2\fad(80,80)}{\kf34}clean, {\kf68}bulleted {\kf32}task {\kf30}list {\kf34}with {\kf22}assigned
+Dialogue: 0,0:00:20.82,0:00:23.45,Default,,0,0,0,,{\an2\fad(80,80)}{\kf36}owners. {\kf8}It {\kf40}instantly {\kf50}reads, {\kf44}even
+Dialogue: 0,0:00:23.30,0:00:25.81,Default,,0,0,0,,{\an2\fad(80,80)}{\kf38}sloppy {\kf48}handwriting, {\kf18}cuts {\kf28}out {\kf14}your {\kf42}scribbled
+Dialogue: 0,0:00:25.66,0:00:28.20,Default,,0,0,0,,{\an2\fad(80,80)}{\kf48}tangents, {\kf2}and {\kf62}organizes {\kf16}the {\kf28}chaos {\kf40}into
+Dialogue: 0,0:00:28.06,0:00:30.54,Default,,0,0,0,,{\an2\fad(80,80)}{\kf14}a {\kf26}ready {\kf22}-to {\kf18}-use {\kf44}checklist. {\kf1}Test {\kf18}this {\kf16}out
+Dialogue: 0,0:00:30.40,0:00:33.03,Default,,0,0,0,,{\an2\fad(80,80)}{\kf16}on {\kf10}your {\kf22}next {\kf34}brainstorming {\kf66}session. {\kf1}Subscribe {\kf36}to
+Dialogue: 0,0:00:32.88,0:00:35.15,Default,,0,0,0,,{\an2\fad(80,80)}{\kf54}TechPilot {\kf24}AI {\kf38}for {\kf16}more {\kf48}practical {\kf32}workflow
+Dialogue: 0,0:00:35.00,0:00:35.71,Default,,0,0,0,,{\an2\fad(80,80)}{\kf56}shortcuts.
