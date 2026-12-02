@@ -97,6 +97,6 @@ jobs:
           rm -rf output/video_temp
           git config user.name "TechPilot AI Bot"
           git config user.email "bot@users.noreply.github.com"
-          git add output/content_history.json output/short_content.json output/metadata.json output/thumbnail.png output/voice.mp3 output/video.mp4 output/captions.ass output/pixabay_cache.json output/pixabay_credits.json output/youtube_upload.json output/youtube_upload_history.json output/analytics_report.json
+          git add output/content_history.json output/short_content.json output/metadata.json output/thumbnail.png output/voice.mp3 output/video.mp4 output/captions.ass output/pixabay_cache.json output/pixabay_clip_history.json output/pixabay_credits.json output/youtube_upload.json output/youtube_upload_history.json output/analytics_report.json
           git diff --cached --quiet || git commit -m "Generate daily content"
           git push
