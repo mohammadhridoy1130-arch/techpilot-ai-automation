@@ -1,20 +1,17 @@
-
-name: TechPilot AI Automation
+name: TechPilot AI - Daily Video Package
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 3 * * *"
 
 permissions:
   contents: write
 
 concurrency:
-  group: techpilot-ai-daily
+  group: techpilot-ai-video-package
   cancel-in-progress: false
 
 jobs:
-  generate-content:
+  generate-package:
     runs-on: ubuntu-latest
     timeout-minutes: 120
 
@@ -31,27 +28,30 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Preflight Python syntax check
-        run: python -m compileall -q main.py voice.py video.py youtube_upload.py analytics.py
+        run: python -m compileall -q main.py voice.py video.py package_output.py
 
-      - name: Generate content
+      - name: Generate original script and SEO content
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python main.py
-      - name: Generate AI Voice
+
+      - name: Generate Zuri AI narration
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python voice.py
+
       - name: Install caption fonts
         run: |
           sudo apt-get update
           sudo apt-get install -y fonts-dejavu-core
 
-      - name: Generate Video
+      - name: Generate finished vertical Short
         env:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python video.py        
-      - name: Validate final video
+        run: python video.py
+
+      - name: Validate video and thumbnail
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -60,17 +60,17 @@ jobs:
           from PIL import Image
 
           video = Path("output/video.mp4")
-          if not video.exists() or video.stat().st_size < 100_000:
-              raise SystemExit("Final video is missing or unexpectedly small.")
           thumbnail = Path("output/thumbnail.png")
           metadata = Path("output/metadata.json")
-          if not thumbnail.exists() or thumbnail.stat().st_size < 10_000:
-              raise SystemExit("Generated thumbnail is missing or unexpectedly small.")
+          captions = Path("output/captions.ass")
+          for path in (video, thumbnail, metadata, captions):
+              if not path.exists() or path.stat().st_size == 0:
+                  raise SystemExit(f"Required output is missing or empty: {path}")
+          if video.stat().st_size < 100_000:
+              raise SystemExit("Final video is unexpectedly small.")
           with Image.open(thumbnail) as image:
               if image.size != (1280, 720):
                   raise SystemExit(f"Thumbnail must be 1280x720; found {image.size}.")
-          if not metadata.exists():
-              raise SystemExit("SEO metadata file was not generated.")
           ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
           check = subprocess.run(
               [ffmpeg, "-v", "error", "-i", str(video), "-f", "null", "-"],
@@ -82,25 +82,22 @@ jobs:
           print(f"Video validation passed: {video.stat().st_size} bytes")
           PY
 
-      - name: Upload and schedule YouTube Short
-        env:
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-        run: python youtube_upload.py
+      - name: Assemble complete YouTube upload package
+        run: python package_output.py
 
-      - name: Collect YouTube Analytics
-        env:
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-        run: python analytics.py
-
-      - name: Save generated content
+      - name: Preserve topic and footage history
         run: |
           rm -rf output/video_temp
           git config user.name "TechPilot AI Bot"
           git config user.email "bot@users.noreply.github.com"
-          git add output/content_history.json output/short_content.json output/metadata.json output/thumbnail.png output/voice.mp3 output/video.mp4 output/captions.ass output/pixabay_cache.json output/pixabay_clip_history.json output/pixabay_credits.json output/youtube_upload.json output/youtube_upload_history.json output/analytics_report.json
-          git diff --cached --quiet || git commit -m "Generate daily content"
+          git add output/content_history.json output/pixabay_cache.json output/pixabay_clip_history.json
+          git diff --cached --quiet || git commit -m "Update daily content and footage history"
           git push
+
+      - name: Publish downloadable package
+        uses: actions/upload-artifact@v4
+        with:
+          name: TechPilot-AI-YouTube-Upload-Package
+          path: output/youtube_package/
+          if-no-files-found: error
+          retention-days: 14
