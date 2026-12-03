@@ -79,7 +79,18 @@ jobs:
           if check.returncode:
               print(check.stderr[-4000:])
               raise SystemExit("Final video failed decode validation.")
-          print(f"Video validation passed: {video.stat().st_size} bytes")
+          frame = Path("output/validation_frame.png")
+          frame_check = subprocess.run(
+              [ffmpeg, "-y", "-v", "error", "-i", str(video), "-frames:v", "1", str(frame)],
+              capture_output=True, text=True
+          )
+          if frame_check.returncode:
+              raise SystemExit("Could not inspect the final video's dimensions.")
+          with Image.open(frame) as image:
+              if image.size != (1080, 1920):
+                  raise SystemExit(f"Shorts video must be 1080x1920 (9:16); found {image.size}.")
+          frame.unlink(missing_ok=True)
+          print(f"Vertical Shorts video and thumbnail validation passed: {video.stat().st_size} bytes")
           PY
 
       - name: Assemble complete YouTube upload package
