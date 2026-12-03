@@ -23,14 +23,16 @@ MODEL = "gemini-3.8-flash-tts"
 VOICE = "Zuri"
 
 STYLE = """
-Natural, confident, friendly and energetic professional
-technology YouTube presenter.
-Use conversational American English pronunciation.
-Sound human, expressive and engaging.
-Use natural pauses and emphasize important words.
-Avoid robotic or monotone delivery.
-Read the supplied script exactly as written.
-Do not add or remove words.
+Sound like a real, experienced technology presenter speaking directly to one curious viewer.
+Use natural conversational American English with a warm, confident, clear and lively tone.
+Deliver the opening line immediately with intent and energy; do not sound like an announcer.
+Use expressive pitch variation, natural contractions, subtle emphasis on important words,
+and short purposeful pauses before reveals or after questions.
+Vary pace naturally: slightly quicker through familiar setup, slower and clearer for steps,
+names, prompts and the final practical takeaway.
+Keep the voice friendly, credible and human—not overexcited, salesy, theatrical or robotic.
+Avoid flat sentence endings, identical rhythm, exaggerated drama and long artificial pauses.
+Read the supplied script exactly as written. Do not add, omit, paraphrase or repeat words.
 """
 
 
