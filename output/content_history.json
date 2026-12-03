@@ -10,5 +10,11 @@
     "title": "Turn messy handwriting into a clean action list in seconds",
     "topic": "Turning messy handwritten meeting notes into structured digital action items using OCR and LLMs",
     "script": "Typing up messy meeting notes or whiteboard photos by hand wastes hours of your week. Instead, try snapping a picture of your rough handwritten notes and uploading it directly into a tool like ChatGPT or Claude. Simply prompt it to extract the core ideas, group them by project, and format them into a clean bulleted task list with assigned owners. It instantly reads even sloppy handwriting, cuts out your scribbled tangents, and organizes the chaos into a ready-to-use checklist. Test this out on your next brainstorming session. Subscribe to TechPilot AI for more practical workflow shortcuts."
+  },
+  {
+    "date": "2026-12-03T14:09:35.930382+00:00",
+    "title": "Stop searching hours for b-roll manually",
+    "topic": "Creator productivity / Automated video b-roll workflow",
+    "script": "Finding the right b-roll clip for a video usually takes longer than editing the actual voiceover. Instead of scrolling through stock sites for minutes at a time, you can drop your final audio track into a timeline assistant like OpusClip or Descript and let AI scan the transcript. It matches contextual keywords directly to a synchronized stock library, automatically generating visual placeholders for every sentence. You simply review the auto-selected clips, swap any that feel off, and export the rough cut. It turns a thirty-minute asset search into a sixty-second review process. Try this on your next edit and subscribe to TechPilot AI for more practical workflow shortcuts."
   }
 ]
