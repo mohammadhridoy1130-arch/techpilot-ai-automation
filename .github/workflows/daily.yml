@@ -139,3 +139,14 @@ jobs:
           path: output/youtube_package/
           if-no-files-found: error
           retention-days: 14
+
+      - name: Write failure summary
+        if: failure()
+        run: |
+          {
+            echo "## TechPilot AI daily generation failed"
+            echo ""
+            echo "- Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- The failed step above contains the exact error. No incomplete package should be uploaded."
+          } >> "$GITHUB_STEP_SUMMARY"
