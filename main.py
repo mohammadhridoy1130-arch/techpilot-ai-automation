@@ -225,9 +225,9 @@ def generate_short():
     recent_topics = [item.get("topic", "") for item in history if isinstance(item, dict)]
     history_prompt = (
         "\n\nALL-TIME USED TITLES — DO NOT REPEAT OR CLOSELY PARAPHRASE:\n"
-        + json.dumps(recent_titles, ensure_ascii=False)
+        + json.dumps(recent_titles[-40:], ensure_ascii=False)
         + "\nALL-TIME USED TOPIC ANGLES — CHOOSE A CLEARLY DIFFERENT SUBJECT OR APPROACH:\n"
-        + json.dumps(recent_topics, ensure_ascii=False)
+        + json.dumps(recent_topics[-40:], ensure_ascii=False)
         + "\nCreate a genuinely fresh idea, not just a new title for an old idea."
     )
 
