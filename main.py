@@ -220,15 +220,15 @@ def generate_short():
     except (FileNotFoundError, json.JSONDecodeError):
         history = []
 
-    recent = history[-60:]
-    recent_titles = [item.get("title", "") for item in recent if isinstance(item, dict)]
-    recent_topics = [item.get("topic", "") for item in recent if isinstance(item, dict)]
+    # Keep the full channel history so old topics are not silently forgotten.
+    recent_titles = [item.get("title", "") for item in history if isinstance(item, dict)]
+    recent_topics = [item.get("topic", "") for item in history if isinstance(item, dict)]
     history_prompt = (
-        "\n\nRECENTLY USED TITLES — DO NOT REPEAT OR CLOSELY PARAPHRASE:\n"
-        + json.dumps(recent_titles[-40:], ensure_ascii=False)
-        + "\nRECENTLY USED TOPIC ANGLES — CHOOSE A CLEARLY DIFFERENT SUBJECT OR APPROACH:\n"
-        + json.dumps(recent_topics[-40:], ensure_ascii=False)
-        + "\nCreate a genuinely fresh idea, not just a new title for an old idea."
+        "\\n\\nALL-TIME USED TITLES — DO NOT REPEAT OR CLOSELY PARAPHRASE:\\n"
+        + json.dumps(recent_titles, ensure_ascii=False)
+        + "\\nALL-TIME USED TOPIC ANGLES — CHOOSE A CLEARLY DIFFERENT SUBJECT OR APPROACH:\\n"
+        + json.dumps(recent_topics, ensure_ascii=False)
+        + "\\nCreate a genuinely fresh idea, not just a new title for an old idea."
     )
 
     for attempt in range(3):
@@ -281,7 +281,7 @@ def generate_short():
                 "topic": result.get("topic", result["title"]),
                 "script": result["script"]
             })
-            history = history[-60:]
+            # Do not truncate: this persistent history is the channel's lifetime no-repeat reference.
 
             with open(history_path, "w", encoding="utf-8") as file:
                 json.dump(history, file, indent=2, ensure_ascii=False)
