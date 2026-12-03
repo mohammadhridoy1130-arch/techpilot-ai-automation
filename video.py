@@ -184,7 +184,7 @@ def main():
   words=[w for w in re.findall(r"[A-Za-z]{3,}",q.lower()) if w not in {"the","and","for","with","from","into","that","this","you","your","can","use","using","instead","people","most","just","about"}]
   shortq=" ".join(words[:4]) or "technology computer"
   search_list=[]
-  for term in [q,shortq,"technology office computer","business people laptop","data analytics computer","person typing laptop"]:
+  for term in [q,shortq]:
    term=" ".join(term.split())[:70]
    if term and term not in search_list:search_list.append(term)
   choices=[]; all_hits=[]
@@ -203,9 +203,8 @@ def main():
   # Never reuse a clip already used in this video or any previous daily package.
   # If Pixabay has no fresh matching clip, fail clearly rather than repeat old footage.
   if not choices:
-   choices=[hit for hit in all_hits if str(hit.get("id")) not in used and str(hit.get("id")) not in recent_clip_ids]
-  if not choices:raise RuntimeError("Pixabay returned no usable footage after fallback searches for scene "+str(i+1))
-  # Prefer clips whose tags match the spoken scene, then higher-resolution/popular footage.
+   raise RuntimeError("No unused, scene-relevant Pixabay footage found for scene "+str(i+1)+": "+q+". Refusing to insert generic or previously used footage.")
+  # Prefer semantic tag overlap first; resolution/popularity only break ties.
   q_tokens=set(re.findall(r"[a-z]{3,}",q.lower()))
   def clip_score(hit):
    tags=set(re.findall(r"[a-z]{3,}",str(hit.get("tags","")).lower()))
@@ -213,6 +212,10 @@ def main():
    pixels=int(med.get("width",0))*int(med.get("height",0))
    return (len(q_tokens & tags),pixels,int(hit.get("likes",0)),int(hit.get("downloads",0)))
   choices.sort(key=clip_score,reverse=True)
+  # Reject clips whose tags provide no evidence of relevance to the spoken scene.
+  best_overlap=clip_score(choices[0])[0]
+  if best_overlap < 1:
+   raise RuntimeError("Pixabay candidates did not match narration keywords for scene "+str(i+1)+": "+q)
   h=choices[0]; vid=str(h["id"]);used.add(vid); recent_clip_ids.add(vid)
   clip_history.append({"video_id":vid,"selected_at":time.time(),"query":q})
   save(clip_history_path,clip_history)
@@ -237,7 +240,7 @@ def main():
       f"zoompan=z='{zoom}':x='{x}':y='{y}':d=1:s=1080x1920:fps=30,"
       "format=yuv420p")
   run([FF,"-y","-stream_loop","-1","-i",str(src),"-t",str(part_length),"-vf",vf,"-an","-c:v","libx264","-preset","veryfast","-crf","21",str(part)])
-  parts.append(part);credits.append({"scene":i+1,"spoken_text":texts[i],"search_query":q,"video_id":vid,"creator":h.get("user","Unknown"),"source":h.get("pageURL","")})
+  parts.append(part);credits.append({"scene":i+1,"spoken_text":texts[i],"search_query":q,"video_id":vid,"creator":h.get("user","Unknown"),"source":h.get("pageURL",""),"tag_match_score":clip_score(h)[0]})
  silent=T/"silent.mp4"
  if len(parts)==1:
   run([FF,"-y","-i",str(parts[0]),"-c","copy",str(silent)])
