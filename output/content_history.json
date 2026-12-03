@@ -16,5 +16,11 @@
     "title": "Stop searching hours for b-roll manually",
     "topic": "Creator productivity / Automated video b-roll workflow",
     "script": "Finding the right b-roll clip for a video usually takes longer than editing the actual voiceover. Instead of scrolling through stock sites for minutes at a time, you can drop your final audio track into a timeline assistant like OpusClip or Descript and let AI scan the transcript. It matches contextual keywords directly to a synchronized stock library, automatically generating visual placeholders for every sentence. You simply review the auto-selected clips, swap any that feel off, and export the rough cut. It turns a thirty-minute asset search into a sixty-second review process. Try this on your next edit and subscribe to TechPilot AI for more practical workflow shortcuts."
+  },
+  {
+    "date": "2026-12-03T15:36:28.255570+00:00",
+    "title": "Stop manually sorting client emails into folders",
+    "topic": "Business software / Everyday digital problem-solving (Email automation rules)",
+    "script": "Client emails are probably burying your inbox right now. Instead of dragging every message into a folder manually, you can set up a basic filter rule in Gmail or Outlook that handles it automatically. Open your email settings, choose filters, and set a rule based on the sender's domain or specific subject keywords. Tell it to skip the inbox and apply a specific label instantly. The catch is that overly broad rules can hide urgent messages, so always add a secondary keyword check. Test it with one client thread today to reclaim twenty minutes of focus."
   }
 ]
