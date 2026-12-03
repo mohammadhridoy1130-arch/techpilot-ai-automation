@@ -1,4 +1,4 @@
-import os,re,json,time,subprocess,shutil
+import os,re,json,time,subprocess,shutil,difflib
 from pathlib import Path
 import requests,imageio_ffmpeg,wave,textwrap
 import numpy as np
@@ -141,6 +141,14 @@ def main():
  segs,_=model.transcribe(str(V),word_timestamps=True,vad_filter=True,beam_size=3)
  words=[{"word":w.word.strip(),"start":float(w.start),"end":float(w.end)} for s in segs for w in (s.words or []) if w.word.strip()]
  if not words:raise RuntimeError("Speech timing failed")
+ # Confirm that the spoken audio still matches the approved script before editing.
+ spoken=" ".join(re.findall(r"[a-z0-9']+", " ".join(w["word"] for w in words).lower()))
+ expected=" ".join(re.findall(r"[a-z0-9']+", script.lower()))
+ transcript_match=difflib.SequenceMatcher(None,expected.split(),spoken.split()).ratio()
+ if transcript_match < 0.68:
+  raise RuntimeError(f"Voice/script transcript mismatch ({transcript_match:.0%}); refusing to publish a badly synced edit.")
+ if not 35 <= duration <= 75:
+  raise RuntimeError(f"Narration duration outside Shorts target: {duration:.1f}s")
  groups=[]; cur=[]; start=words[0]["start"]
  for w in words:
   if cur and (w["end"]-start>=2.2 or len(cur)>=7):groups.append(cur);cur=[];start=w["start"]
@@ -284,5 +292,22 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
  create_thumbnail(OUT,content.get("title","TechPilot AI"))
  save(O/"metadata.json",{"topic":content.get("topic",""),"title":content.get("title",""),"description":content.get("description",""),"hashtags":content.get("hashtags",""),"tags":content.get("tags",[])})
  save(O/"pixabay_cache.json",cache);save(O/"pixabay_credits.json",credits)
- print("SUCCESS: scene-specific search, 2.2-second maximum scene grouping, varied original daily music, transition SFX, voice ducking, word captions, SEO metadata and thumbnail.")
+ quality={
+  "status":"PASS",
+  "voice_script_match":round(transcript_match,4),
+  "narration_duration_seconds":round(duration,2),
+  "scene_count":len(groups),
+  "average_scene_seconds":round(sum(scene_lengths)/max(1,len(scene_lengths)),2),
+  "unique_footage_count":len({item["video_id"] for item in credits}),
+  "all_scenes_have_source":all(bool(item.get("source")) and bool(item.get("video_id")) for item in credits),
+  "music_track_seeded_by_daily_topic":True,
+  "caption_file":"captions.ass",
+  "visual_scene_records":credits
+ }
+ if len(groups)<12:
+  raise RuntimeError(f"Too few visual changes ({len(groups)} scenes); expected at least 12 for a 45-60 second Short.")
+ if len({item["video_id"] for item in credits})!=len(credits):
+  raise RuntimeError("Repeated stock footage detected within this video.")
+ save(O/"edit_quality_report.json",quality)
+ print("SUCCESS: voice/script match, scene-specific footage, rapid scene pacing, varied original daily music, transition SFX, voice ducking, word captions, SEO metadata and thumbnail.")
 if __name__=="__main__":main()
