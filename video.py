@@ -213,7 +213,28 @@ def main():
   if not choices:
    raise RuntimeError("No unused, scene-relevant Pixabay footage found for scene "+str(i+1)+": "+q+". Refusing to insert generic or previously used footage.")
   # Prefer semantic tag overlap first; resolution/popularity only break ties.
-  q_tokens=set(re.findall(r"[a-z]{3,}",q.lower()))
+  q_tokens=set(re.findall(r"[a-z]{3,}",(q+" "+texts[i]).lower()))
+  # Expand concrete concepts into close visual synonyms, not generic unrelated footage.
+  visual_synonyms={
+   "spreadsheet":{"computer","office","business","data","laptop"},
+   "invoice":{"business","office","computer","paperwork","finance"},
+   "email":{"computer","typing","office","laptop"},
+   "automation":{"technology","computer","business","software"},
+   "prompt":{"computer","typing","laptop","screen"},
+   "video":{"camera","editing","computer","screen"},
+   "creator":{"camera","video","computer"},
+   "student":{"school","study","laptop","books"},
+   "meeting":{"business","office","people"},
+   "document":{"paper","office","computer"},
+   "calendar":{"office","computer","planning"},
+   "password":{"security","computer","typing"},
+   "phone":{"mobile","smartphone","device"},
+   "data":{"computer","analytics","business"},
+   "presentation":{"office","computer","meeting"},
+   "workflow":{"business","computer","office","software"}
+  }
+  for term in list(q_tokens):
+   q_tokens.update(visual_synonyms.get(term,set()))
   def clip_score(hit):
    tags=set(re.findall(r"[a-z]{3,}",str(hit.get("tags","")).lower()))
    vv=hit.get("videos",{});med=vv.get("medium",{}) or vv.get("small",{})
