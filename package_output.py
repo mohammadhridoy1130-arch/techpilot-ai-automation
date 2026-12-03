@@ -7,7 +7,7 @@ PACKAGE = OUT / "youtube_package"
 
 FILES = {
     "video.mp4": "TechPilot_AI_Short.mp4",
-    "thumbnail.png": "TechPilot_AI_Thumbnail_1280x720.png",
+    "thumbnail.png": "TechPilot_AI_Shorts_Thumbnail_1080x1920.png",
     "metadata.json": "SEO_Metadata.json",
     "short_content.json": "Script_and_Content.json",
     "captions.ass": "Word_Synced_Captions.ass",
@@ -43,7 +43,7 @@ def main():
 YOUR VIDEO
 - File: TechPilot_AI_Short.mp4
 - Format: Vertical MP4 (generated for YouTube Shorts)
-- Thumbnail: TechPilot_AI_Thumbnail_1280x720.png
+- Thumbnail: TechPilot_AI_Shorts_Thumbnail_1080x1920.png
 
 SUGGESTED YOUTUBE DETAILS
 
@@ -61,13 +61,13 @@ UPLOAD CHECKLIST
 2. Upload TechPilot_AI_Short.mp4.
 3. Copy the title and description above into the matching fields.
 4. Add the hashtags (if they are not already in the description).
-5. Upload TechPilot_AI_Thumbnail_1280x720.png as the thumbnail where YouTube Studio allows it.
+5. Upload TechPilot_AI_Shorts_Thumbnail_1080x1920.png as the Shorts thumbnail where your account supports custom Shorts thumbnails.
 6. Review the audience, visibility, and any required disclosures yourself.
 7. Preview the video, then publish or schedule it when ready.
 
 PACKAGE CONTENTS
 - Finished video
-- 1280x720 thumbnail
+- 1080x1920 vertical Shorts thumbnail
 - SEO title, description and hashtags
 - Original narration script and content details
 - Word-synced caption subtitle file
