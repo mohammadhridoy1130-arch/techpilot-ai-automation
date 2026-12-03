@@ -30,24 +30,35 @@ AUDIENCE AND VALUE:
   accurately with available footage.
 
 RETENTION-FIRST SCRIPT:
-- Write natural spoken English for a 45–60 second Short (about 105–130 words).
-- The first sentence must create immediate curiosity or identify a relatable pain.
-  Do not begin with greetings, channel introductions, or "In today's video".
-- Make the opening honest and specific; no fake shocking claims or clickbait.
-- Set up a clear question, problem, or curiosity gap early, then pay it off.
-- Every few sentences add a fresh useful detail, example, contrast, or reveal
-  so the viewer has a reason to keep watching.
-- Build a mini-story: relatable problem, surprising but truthful insight, practical
-  demonstration, visible payoff, and a concise final takeaway.
-- Open a curiosity loop in the first 2 seconds and clearly resolve it before the ending.
-- Avoid empty suspense, fake urgency, generic listicles, and repetitive "AI can do anything" claims.
-- Make the first 5 seconds understandable even if the viewer has never heard of the tool.
-- Give one specific action, prompt, workflow, or decision rule viewers can try today.
-- Explain the idea in a simple sequence with concrete actions and realistic examples.
-- Use short, conversational sentences that sound natural when spoken aloud.
-- Remove filler, repeated points, long introductions, and unnecessary definitions.
-- Finish with a memorable takeaway, then a brief natural Subscribe call to action.
-- Do not ask viewers to comment unless there is a genuinely useful reason.
+- Write natural spoken English for a 45–60 second Short (about 105–130 words). Target 105–125 words; never pad to hit length.
+- The first spoken words must work as a cold open in the first 0–1.5 seconds:
+  start with a relatable frustration, a surprising visible result, or a specific promise.
+  Never start with greetings, channel introductions, definitions, or "In today's video".
+- The opening must immediately show or describe the exact problem/result the viewer cares about.
+  No fake shock, exaggerated claims, vague curiosity bait, or promises the video cannot prove.
+- Build one tight mini-story: everyday problem → why the usual approach fails →
+  a practical tool/workflow demonstration → a concrete result or limitation →
+  one action the viewer can try today.
+- Open one curiosity loop in the first two seconds and pay it off clearly before the ending.
+  Add a meaningful new detail, visual reveal, contrast, or question roughly every 4–7 seconds.
+- Use a pattern interrupt only when it adds information: a quick comparison, a changed screen,
+  a short question, a result reveal, or a specific warning. Do not add random effects.
+- By the first 3 seconds, the viewer must understand the problem and why staying is worthwhile.
+  By the middle, demonstrate the actual steps rather than only describing features.
+  Near the end, show the result, explain one limitation or common mistake, and give a takeaway.
+- Make the content useful to a real person at work, school, or while creating:
+  include a realistic situation, exact example, prompt, setting, or decision rule.
+- Do not make unsupported claims that a tool is free, saves a precise amount of time,
+  replaces a job, or works with a particular integration. Clearly qualify paid, beta,
+  region-limited, or changing features when relevant.
+- Prefer one useful idea explained deeply over a shallow list of unrelated tools.
+  If a list is genuinely the best format, each item must solve a distinct problem.
+- Write for spoken delivery: varied sentence lengths, contractions, natural transitions,
+  and one thought per breath. Avoid repetitive sentence openings and robotic phrasing.
+- Remove filler, repeated points, long introductions, empty suspense, and unnecessary definitions.
+- End with the payoff first, then a very short natural CTA only if it does not weaken the ending.
+  Prefer a satisfying final line that connects back to the opening; avoid begging for likes/subscribes.
+- Do not ask viewers to comment unless there is a genuinely useful, specific reason.
 
 RESEARCH-INSPIRED FORMAT SIGNALS (VIDIQ COMPETITOR / OUTLIER STUDY):
 - Treat these as format hypotheses, not guaranteed viral formulas.
