@@ -12,6 +12,20 @@ FF=imageio_ffmpeg.get_ffmpeg_exe(); PK=os.getenv("PIXABAY_API_KEY"); GK=os.geten
 def run(a):
  p=subprocess.run(a,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
  if p.returncode: raise RuntimeError(p.stderr[-3000:])
+def get_retry(url,**kwargs):
+ last=None
+ for attempt in range(4):
+  try:
+   response=requests.get(url,**kwargs)
+   if response.status_code in (429,500,502,503,504):
+    raise requests.HTTPError("Temporary HTTP "+str(response.status_code),response=response)
+   response.raise_for_status()
+   return response
+  except requests.RequestException as error:
+   last=error
+   if attempt==3:break
+   time.sleep(2**attempt)
+ raise RuntimeError("Network request failed after retries: "+str(last))
 def load(p,d):
  try:return json.loads(Path(p).read_text(encoding="utf-8"))
  except:return d
@@ -199,8 +213,7 @@ def main():
   for term in search_list:
    item=cache.get(term.lower(),{})
    if time.time()-item.get("time",0)>86400:
-    r=requests.get("https://pixabay.com/api/videos/",params={"key":PK,"q":term,"per_page":50,"safesearch":"true","video_type":"all"},timeout=35)
-    if r.status_code!=200:raise RuntimeError("Pixabay HTTP "+str(r.status_code))
+    r=get_retry("https://pixabay.com/api/videos/",params={"key":PK,"q":term,"per_page":50,"safesearch":"true","video_type":"all"},timeout=35)
     item={"time":time.time(),"hits":r.json().get("hits",[])};cache[term.lower()]=item
    for hit in item.get("hits",[]):
     vv=hit.get("videos",{});uu=vv.get("medium",{}).get("url") or vv.get("small",{}).get("url")
@@ -250,7 +263,7 @@ def main():
   save(clip_history_path,clip_history)
   v=h["videos"];url=v.get("medium",{}).get("url") or v["small"]["url"]
   src=T/f"src{i}.mp4";part=T/f"part{i}.mp4"
-  r=requests.get(url,timeout=70);r.raise_for_status();src.write_bytes(r.content)
+  r=get_retry(url,timeout=70);src.write_bytes(r.content)
   # Extend non-final scenes so crossfades preserve the narration timeline.
   part_length=length+(transition if i<len(groups)-1 else 0)
   scene_lengths.append(length)
