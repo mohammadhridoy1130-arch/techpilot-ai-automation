@@ -112,10 +112,11 @@ TRUST AND ORIGINALITY:
 TITLE AND METADATA:
 - Create a concise, curiosity-building title that accurately reflects the payoff.
 - Description should clearly summarize the useful takeaway.
+- Provide 8–15 highly relevant YouTube search tags in a JSON array called tags; include tool names only when the script genuinely covers them. Do not stuff unrelated keywords.
 - Provide relevant hashtags, not unrelated trending tags.
 
 Return valid JSON only with exactly these keys:
-topic, title, script, description, hashtags
+topic, title, script, description, hashtags, tags
 """
 
 def build_analytics_feedback():
@@ -246,7 +247,7 @@ def generate_short():
             raw = raw.removeprefix("```json").removesuffix("```").strip()
             result = json.loads(raw)
 
-            required = ["topic", "title", "script", "description", "hashtags"]
+            required = ["topic", "title", "script", "description", "hashtags", "tags"]
             for key in required:
                 if not result.get(key):
                     raise ValueError(f"Missing or empty field: {key}")
@@ -259,6 +260,16 @@ def generate_short():
                 raise ValueError(f"Script must be 90-150 words; got {word_count}")
             if len(str(result["title"])) > 70:
                 raise ValueError("Title is too long; keep it under 70 characters")
+            if not isinstance(result["tags"], list):
+                raise ValueError("tags must be a JSON array")
+            result["tags"] = list(dict.fromkeys(
+                " ".join(str(tag).strip().split()) for tag in result["tags"]
+                if str(tag).strip()
+            ))[:15]
+            if len(result["tags"]) < 5:
+                raise ValueError("Provide at least 5 relevant YouTube tags")
+            if sum(len(tag) + 1 for tag in result["tags"]) > 500:
+                raise ValueError("Combined YouTube tags exceed 500 characters")
             if any(normalize(old) == new_title for old in recent_titles):
                 raise ValueError("Repeated title detected; generate a different topic and title")
             if any(normalize(old) == new_topic for old in recent_topics):
