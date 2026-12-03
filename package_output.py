@@ -60,6 +60,9 @@ DESCRIPTION
 HASHTAGS
 {hashtags}
 
+YOUTUBE TAGS
+{tags_text}
+
 UPLOAD CHECKLIST
 1. Open YouTube Studio and choose Create > Upload videos.
 2. Upload TechPilot_AI_Short.mp4.
