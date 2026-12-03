@@ -129,13 +129,14 @@ def main():
  clip_history_path=O/"pixabay_clip_history.json"
  clip_history=load(clip_history_path,[])
  if not isinstance(clip_history,list):clip_history=[]
- cutoff=time.time()-30*86400
- clip_history=[item for item in clip_history if isinstance(item,dict) and item.get("selected_at",0)>=cutoff]
+ # Preserve lifetime footage history; a clip already used by this channel is never selected again.
+ clip_history=[item for item in clip_history if isinstance(item,dict)]
  recent_clip_ids={str(item.get("video_id")) for item in clip_history}
  transition=0.18
  for i,(g,q) in enumerate(zip(groups,queries)):
   start=g[0]["start"]; end=groups[i+1][0]["start"] if i+1<len(groups) else duration
-  length=max(1,min(3,end-start)); print("Scene",i+1,q)
+  # Keep every scene on the narration timeline; never truncate a scene and desync later footage.
+  length=max(0.8,end-start); print("Scene",i+1,q)
   # Search the exact scene first, then broader relevant terms if Pixabay has no unused match.
   words=[w for w in re.findall(r"[A-Za-z]{3,}",q.lower()) if w not in {"the","and","for","with","from","into","that","this","you","your","can","use","using","instead","people","most","just","about"}]
   shortq=" ".join(words[:4]) or "technology computer"
@@ -156,11 +157,10 @@ def main():
      all_hits.append(hit)
      if str(hit.get("id")) not in used and str(hit.get("id")) not in recent_clip_ids:choices.append(hit)
    if choices:break
-  # Prefer footage not used in the last 30 days. If the library is too small,
-  # allow an older clip before reusing a clip within this same video.
+  # Never reuse a clip already used in this video or any previous daily package.
+  # If Pixabay has no fresh matching clip, fail clearly rather than repeat old footage.
   if not choices:
-   choices=[hit for hit in all_hits if str(hit.get("id")) not in used]
-  if not choices and all_hits:choices=all_hits
+   choices=[hit for hit in all_hits if str(hit.get("id")) not in used and str(hit.get("id")) not in recent_clip_ids]
   if not choices:raise RuntimeError("Pixabay returned no usable footage after fallback searches for scene "+str(i+1))
   # Prefer clips whose tags match the spoken scene, then higher-resolution/popular footage.
   q_tokens=set(re.findall(r"[a-z]{3,}",q.lower()))
@@ -172,7 +172,6 @@ def main():
   choices.sort(key=clip_score,reverse=True)
   h=choices[0]; vid=str(h["id"]);used.add(vid); recent_clip_ids.add(vid)
   clip_history.append({"video_id":vid,"selected_at":time.time(),"query":q})
-  clip_history=clip_history[-1000:]
   save(clip_history_path,clip_history)
   v=h["videos"];url=v.get("medium",{}).get("url") or v["small"]["url"]
   src=T/f"src{i}.mp4";part=T/f"part{i}.mp4"
