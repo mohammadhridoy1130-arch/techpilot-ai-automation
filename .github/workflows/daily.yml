@@ -69,8 +69,8 @@ jobs:
           if video.stat().st_size < 100_000:
               raise SystemExit("Final video is unexpectedly small.")
           with Image.open(thumbnail) as image:
-              if image.size != (1280, 720):
-                  raise SystemExit(f"Thumbnail must be 1280x720; found {image.size}.")
+              if image.size != (1080, 1920):
+                  raise SystemExit(f"Shorts thumbnail must be 1080x1920 (9:16); found {image.size}.")
           ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
           check = subprocess.run(
               [ffmpeg, "-v", "error", "-i", str(video), "-f", "null", "-"],
