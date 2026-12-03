@@ -237,7 +237,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       "-filter_complex",audio_graph,"-map","[vout]","-map","[aout]","-t",str(duration),"-r","30",
       "-c:v","libx264","-preset","veryfast","-crf","20","-c:a","aac","-b:a","192k","-movflags","+faststart",str(OUT)])
  create_thumbnail(OUT,content.get("title","TechPilot AI"))
- save(O/"metadata.json",{"topic":content.get("topic",""),"title":content.get("title",""),"description":content.get("description",""),"hashtags":content.get("hashtags","")})
+ save(O/"metadata.json",{"topic":content.get("topic",""),"title":content.get("title",""),"description":content.get("description",""),"hashtags":content.get("hashtags",""),"tags":content.get("tags",[])})
  save(O/"pixabay_cache.json",cache);save(O/"pixabay_credits.json",credits)
  print("SUCCESS: scene search, varied camera motion, crossfades, word captions, original music, scene SFX, voice ducking, SEO metadata and thumbnail.")
 if __name__=="__main__":main()
