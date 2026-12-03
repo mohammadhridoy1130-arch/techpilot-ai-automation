@@ -26,6 +26,15 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Verify required API secrets
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+        run: |
+          test -n "$GEMINI_API_KEY" || (echo "Missing GitHub secret: GEMINI_API_KEY" && exit 1)
+          test -n "$PIXABAY_API_KEY" || (echo "Missing GitHub secret: PIXABAY_API_KEY" && exit 1)
+          echo "Required API secrets are present."
+
       - name: Install dependencies
         run: pip install -r requirements.txt
 
@@ -65,7 +74,8 @@ jobs:
           thumbnail = Path("output/thumbnail.png")
           metadata = Path("output/metadata.json")
           captions = Path("output/captions.ass")
-          for path in (video, thumbnail, metadata, captions):
+          quality = Path("output/edit_quality_report.json")
+          for path in (video, thumbnail, metadata, captions, quality):
               if not path.exists() or path.stat().st_size == 0:
                   raise SystemExit(f"Required output is missing or empty: {path}")
           if video.stat().st_size < 100_000:
@@ -92,7 +102,11 @@ jobs:
               if image.size != (1080, 1920):
                   raise SystemExit(f"Shorts video must be 1080x1920 (9:16); found {image.size}.")
           frame.unlink(missing_ok=True)
-          print(f"Vertical Shorts video and thumbnail validation passed: {video.stat().st_size} bytes")
+          import json
+          report = json.loads(quality.read_text(encoding="utf-8"))
+          if report.get("status") != "PASS" or int(report.get("scene_count", 0)) < 12:
+              raise SystemExit("Automated edit quality gate did not pass.")
+          print(f"Vertical Shorts video, thumbnail and edit quality validation passed: {video.stat().st_size} bytes")
           PY
 
       - name: Run monetization policy risk preflight
