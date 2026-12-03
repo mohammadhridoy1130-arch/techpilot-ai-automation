@@ -49,7 +49,7 @@ def main():
     add("Relevant YouTube tags", "PASS" if valid_tags else "MEDIUM",
         f"{len(tags) if isinstance(tags, list) else 0} tags found. Tags should be directly relevant; tags have a limited discovery role and cannot rescue weak content.")
     add("Stock-footage transformation and licensing", "MEDIUM",
-        "Pexels stock footage can be used commercially under its license, but stock licensing alone does NOT make a video original or guarantee YPP approval. Confirm each clip is meaningfully edited, specifically matched to the narration, and not simply a compilation.")
+        "Pixabay stock footage can be used commercially under its license, but stock licensing alone does NOT make a video original or guarantee YPP approval. Confirm each clip is meaningfully edited, specifically matched to the narration, and not simply a compilation.")
     credits = json.loads(CREDITS.read_text(encoding="utf-8")) if CREDITS.exists() else []
     missing_source = [c for c in credits if not c.get("source") or not c.get("video_id")]
     add("Footage source traceability", "PASS" if credits and not missing_source else "MEDIUM",
