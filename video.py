@@ -18,29 +18,72 @@ def load(p,d):
 def save(p,x):Path(p).write_text(json.dumps(x,indent=2,ensure_ascii=False),encoding="utf-8")
 def stamp(t):
  n=int(max(0,t)*100); h,n=divmod(n,360000); m,n=divmod(n,6000); s,c=divmod(n,100); return f"{h}:{m:02d}:{s:02d}.{c:02d}"
-def make_audio_layers(duration,scene_starts):
+def make_audio_layers(duration,scene_starts,topic=""):
+ # Create an original, varied instrumental bed. Daily seed + topic changes tempo,
+ # harmony, timbre and percussion so consecutive uploads do not reuse one loop.
+ import hashlib
+ seed=int(hashlib.sha256((time.strftime("%Y-%m-%d")+str(topic)).encode()).hexdigest()[:8],16)
+ rng=np.random.default_rng(seed)
  sr=44100;n=max(1,int(duration*sr));t=np.arange(n,dtype=np.float32)/sr
- # Original, low-volume ambient electronic bed (no copyrighted recording).
- chords=[[110.00,164.81,220.00,261.63],[87.31,130.81,174.61,220.00],[130.81,196.00,261.63,329.63],[98.00,146.83,196.00,246.94]]
- bar=(t//4).astype(np.int32)%len(chords);music=np.zeros(n,dtype=np.float32)
- for k in range(4):
-  freq=np.choose(bar,[chords[j][k] for j in range(4)]).astype(np.float32)
-  music+=np.sin(2*np.pi*freq*t+0.12*k).astype(np.float32)
- music=music*(0.03/4)
- music+=0.008*np.sin(2*np.pi*55*t).astype(np.float32)
- fade=np.minimum(1.0,np.minimum(t/1.2,(duration-t)/1.5)).clip(0,1)
+ mood=str(topic).lower()
+ if any(k in mood for k in ["security","privacy","risk","warning","mistake"]):
+  bpm=104; scale=[0,3,5,7,10]; wave_mix="dark"
+ elif any(k in mood for k in ["creative","video","design","content"]):
+  bpm=116; scale=[0,2,4,7,9]; wave_mix="bright"
+ else:
+  bpm=int(rng.integers(108,127));scale=[0,2,4,7,9];wave_mix="clean"
+ beat=60.0/bpm; bar=beat*4
+ roots=[110.0,98.0,130.81,87.31]
+ progression=[int(rng.integers(0,4)) for _ in range(4)]
+ music=np.zeros(n,dtype=np.float32)
+ # Soft evolving chord pads with slow movement and a subtle stereo-width offset.
+ for bar_i in range(int(np.ceil(duration/bar))):
+  root=roots[progression[bar_i%4]]
+  mask=(t>=bar_i*bar)&(t<(bar_i+1)*bar)
+  local=t[mask]-bar_i*bar
+  env=np.minimum(1,local/0.18)*np.minimum(1,(bar-local)/0.35)
+  chord=np.zeros(local.size,dtype=np.float32)
+  for interval in [0,scale[2],7,12]:
+   freq=root*(2**(interval/12))
+   chord+=np.sin(2*np.pi*freq*local+rng.uniform(-np.pi,np.pi)).astype(np.float32)
+  music[mask]+=chord*env*(0.009 if wave_mix=="dark" else 0.010)
+ # Plucked arpeggio, changing notes every half beat.
+ step=max(1,int(sr*beat/2))
+ for pos in range(0,n,step):
+  bi=int((pos/sr)//bar);root=roots[progression[bi%4]]
+  note=scale[int(rng.integers(0,len(scale)))]
+  freq=root*2**((note+12)/12)
+  size=min(int(sr*0.20),n-pos)
+  x=np.arange(size,dtype=np.float32)/sr
+  env=np.exp(-x*17)
+  tone=np.sin(2*np.pi*freq*x)+0.28*np.sin(2*np.pi*freq*2*x)
+  music[pos:pos+size]+=tone.astype(np.float32)*env*0.012
+ # Gentle kick and high-frequency tick accents, deliberately quieter than narration.
+ for beat_i,pos in enumerate(range(0,n,max(1,int(sr*beat)))):
+  size=min(int(sr*0.12),n-pos)
+  x=np.arange(size,dtype=np.float32)/sr
+  env=np.exp(-x*32)
+  kick=np.sin(2*np.pi*(72-30*x/0.12)*x)*env
+  music[pos:pos+size]+=kick.astype(np.float32)*(0.010 if beat_i%4==0 else 0.004)
+  if beat_i%2:
+   noise=rng.normal(0,1,size).astype(np.float32)*np.exp(-x*55)
+   music[pos:pos+size]+=noise*0.0018
+ fade=np.minimum(1.0,np.minimum(t/1.0,(duration-t)/1.3)).clip(0,1)
  music*=fade
- # Soft, short original whoosh accents at scene cuts.
- sfx=np.zeros(n,dtype=np.float32);rng=np.random.default_rng(7319)
- for cut in scene_starts[1:]:
-  pos=max(0,int((cut-0.12)*sr));size=min(int(0.30*sr),n-pos)
+ # Distinct original transition accents; timing and timbre vary by scene and day.
+ sfx=np.zeros(n,dtype=np.float32)
+ for idx,cut in enumerate(scene_starts[1:]):
+  pos=max(0,int((cut-0.10)*sr));size=min(int(0.24*sr),n-pos)
   if size<=0:continue
-  x=np.arange(size,dtype=np.float32)/sr;env=np.sin(np.linspace(0,np.pi,size,dtype=np.float32))**2
+  x=np.arange(size,dtype=np.float32)/sr
+  env=np.sin(np.linspace(0,np.pi,size,dtype=np.float32))**2
+  startf=float(rng.integers(180,320));endf=float(rng.integers(950,1700))
+  phase=2*np.pi*(startf*x+0.5*((endf-startf)/0.24)*x*x)
+  sweep=np.sin(phase).astype(np.float32)
   noise=rng.normal(0,1,size).astype(np.float32)
-  sweep=np.sin(2*np.pi*(150*x+0.5*(1500/0.30)*x*x)).astype(np.float32)
-  sfx[pos:pos+size]+=(noise*0.055+sweep*0.045)*env
+  sfx[pos:pos+size]+=(noise*0.022+sweep*0.035)*env
  def write_stereo(path,mono):
-  stereo=np.column_stack((mono,mono*0.94)).clip(-0.95,0.95)
+  stereo=np.column_stack((mono,mono*0.91)).clip(-0.85,0.85)
   pcm=(stereo*32767).astype("<i2")
   with wave.open(str(path),"wb") as wf:
    wf.setnchannels(2);wf.setsampwidth(2);wf.setframerate(sr);wf.writeframes(pcm.tobytes())
@@ -100,13 +143,13 @@ def main():
  if not words:raise RuntimeError("Speech timing failed")
  groups=[]; cur=[]; start=words[0]["start"]
  for w in words:
-  if cur and (w["end"]-start>=2.5 or len(cur)>=9):groups.append(cur);cur=[];start=w["start"]
+  if cur and (w["end"]-start>=2.2 or len(cur)>=7):groups.append(cur);cur=[];start=w["start"]
   cur.append(w)
  if cur:groups.append(cur)
  texts=[" ".join(w["word"] for w in g) for g in groups]
  queries=texts[:]
  if GK:
-  prompt={"rules":["Return JSON only with a scenes array and exactly one query per supplied narration scene, in the same order.","Each query must be a concrete 4-8 word English stock-video search phrase showing the specific object, screen action, person, or real-world situation described in that scene.","Match the actual spoken meaning, not just the general AI or technology topic.","Prefer visible demonstrations and authentic human actions: typing a prompt, reviewing a spreadsheet, editing a video timeline, organizing files, comparing results, or checking an output when those actions fit the narration.","Avoid generic stock clichés such as random glowing brain, abstract circuit board, anonymous server racks, or generic office laptop unless the narration specifically calls for them.","Vary the visual subject and shot type across adjacent scenes; do not repeat the same generic search phrase.","Never invent a product interface or show a branded product screen unless the narration names it and the footage can genuinely support it.","Keep every query searchable on Pixabay and do not include camera jargon, timestamps, or quotation marks."],"script":script,"scenes":texts}
+  prompt={"rules":["Return JSON only with a scenes array and exactly one query per supplied narration scene, in the same order.","Each query must be a concrete 4-8 word English stock-video search phrase showing the exact visible action, object, or situation in that spoken scene. Use a different visual idea for adjacent scenes.","Match the actual spoken meaning, not just the general AI or technology topic.","Prefer literal, scene-specific footage: the named tool only if real footage exists, otherwise show the exact physical action, device, document, or outcome described. Do not substitute generic technology footage.","Avoid generic stock clichés such as random glowing brain, abstract circuit board, anonymous server racks, or generic office laptop unless the narration specifically calls for them.","Vary the visual subject and shot type across adjacent scenes; do not repeat the same generic search phrase.","Never invent a product interface or show a branded product screen unless the narration names it and the footage can genuinely support it.","Keep every query searchable on Pixabay and do not include camera jargon, timestamps, or quotation marks."],"script":script,"scenes":texts}
   client=genai.Client(api_key=GK)
   for attempt in range(3):
    try:
@@ -226,7 +269,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   lines.append(f"Dialogue: 0,{stamp(g[0]['start'])},{stamp(min(duration,g[-1]['end']+.15))},Default,,0,0,0,,{{\\an2\\fad(80,80)}}{karaoke}\n")
  (O/"captions.ass").write_text("".join(lines),encoding="utf-8")
  vf="subtitles=output/captions.ass:fontsdir=/usr/share/fonts/truetype/dejavu"
- make_audio_layers(duration,[g[0]["start"] for g in groups])
+ make_audio_layers(duration,[g[0]["start"] for g in groups],content.get("topic",""))
  audio_graph=(f"[0:v]{vf}[vout];"
               "[2:a][1:a]sidechaincompress=threshold=0.025:ratio=8:attack=20:release=350[ducked];"
               "[1:a]volume=1.0[voice];[3:a]volume=0.55[sfx];"
@@ -238,5 +281,5 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
  create_thumbnail(OUT,content.get("title","TechPilot AI"))
  save(O/"metadata.json",{"topic":content.get("topic",""),"title":content.get("title",""),"description":content.get("description",""),"hashtags":content.get("hashtags",""),"tags":content.get("tags",[])})
  save(O/"pixabay_cache.json",cache);save(O/"pixabay_credits.json",credits)
- print("SUCCESS: scene search, varied camera motion, crossfades, word captions, original music, scene SFX, voice ducking, SEO metadata and thumbnail.")
+ print("SUCCESS: scene-specific search, 2.2-second maximum scene grouping, varied original daily music, transition SFX, voice ducking, word captions, SEO metadata and thumbnail.")
 if __name__=="__main__":main()
