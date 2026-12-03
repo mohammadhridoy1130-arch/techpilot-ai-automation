@@ -77,6 +77,20 @@ RESEARCH-INSPIRED FORMAT SIGNALS (VIDIQ COMPETITOR / OUTLIER STUDY):
 - Balance timely AI developments with evergreen workflows so the channel is not
   dependent on daily hype or one particular product.
 
+AUDIENCE-VOICE RESEARCH SIGNALS (SAMPLED VIDiQ COMMENT INSIGHTS):
+- Viewers repeatedly ask for practical AI video-editing/production walkthroughs,
+  beginner-friendly automation tutorials, and ready-to-use prompt bundles or cheat sheets.
+- A recurring frustration is subscription fatigue and unclear pricing. Clearly state
+  whether a feature is free, paid, limited, or requires credits; favor affordable workflows.
+- Viewers are skeptical when AI makes mistakes. Show a verification step, a realistic
+  limitation, or a human review point whenever accuracy matters.
+- Some viewers dislike synthetic avatars and overly artificial presentation. Keep the
+  storytelling focused on useful screen actions, real-world footage, and clear narration.
+- These are sampled niche-level comments, not a poll of this channel's own audience.
+  Use them as ideas to test, not as proof that every TechPilot AI viewer wants them.
+- Turn requests into original, specific tutorials; never copy the source creator's wording,
+  structure, prompt bundle, visuals, or branding.
+
 VISUAL STORYTELLING:
 - Write narration that naturally suggests clear, varied visuals every 1–3 seconds.
 - Mention concrete objects, screens, actions, and outcomes that can be shown
