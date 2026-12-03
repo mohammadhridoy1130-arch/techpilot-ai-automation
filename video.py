@@ -319,7 +319,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
  hook_text=" ".join(hook_words[:6]).replace("{","").replace("}","")
  lines=[header]
  if hook_text:
-  lines.append(f"Dialogue: 1,0:00:00.00,0:00:02.20,Hook,,0,0,0,,{{\\an8\\fad(120,180)}}{hook_text}\\n")
+  lines.append(f"Dialogue: 1,0:00:00.00,0:00:02.20,Hook,,0,0,0,,{{\\an8\\fad(120,180)}}{hook_text}\n")
  for g in groups:
   karaoke=" ".join(r"{\kf"+str(max(1,round((w["end"]-w["start"])*100)))+"}"+w["word"].replace("{","").replace("}","") for w in g)
   lines.append(f"Dialogue: 0,{stamp(g[0]['start'])},{stamp(min(duration,g[-1]['end']+.15))},Default,,0,0,0,,{{\\an2\\fad(80,80)}}{karaoke}\n")
