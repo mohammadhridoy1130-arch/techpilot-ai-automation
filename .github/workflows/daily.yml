@@ -46,6 +46,14 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python main.py
 
+      - name: Preserve topic history immediately
+        run: |
+          git config user.name "TechPilot AI Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add output/content_history.json
+          git diff --cached --quiet || git commit -m "Record today's generated topic"
+          git push
+
       - name: Generate Zuri AI narration
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
