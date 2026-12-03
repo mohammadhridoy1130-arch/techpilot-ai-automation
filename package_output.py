@@ -13,6 +13,7 @@ FILES = {
     "captions.ass": "Word_Synced_Captions.ass",
     "voice.mp3": "Narration_Zuri.mp3",
     "pixabay_credits.json": "Footage_Source_Notes.json",
+    "edit_quality_report.json": "Automated_Edit_Quality_Report.json",
     "monetization_review.json": "Monetization_Policy_Review.json",
     "MONETIZATION_REVIEW.txt": "MONETIZATION_REVIEW.txt",
 }
