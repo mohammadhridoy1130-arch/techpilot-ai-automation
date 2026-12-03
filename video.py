@@ -170,6 +170,7 @@ def main():
  if cur:groups.append(cur)
  texts=[" ".join(w["word"] for w in g) for g in groups]
  queries=texts[:]
+ planner_success=False
  if GK:
   prompt={"rules":["Return JSON only with a scenes array and exactly one query per supplied narration scene, in the same order.","Each query must be a concrete 4-8 word English stock-video search phrase showing the exact visible action, object, or situation in that spoken scene. Use a different visual idea for adjacent scenes.","Match the actual spoken meaning, not just the general AI or technology topic.","Prefer literal, scene-specific footage: the named tool only if real footage exists, otherwise show the exact physical action, device, document, or outcome described. Do not substitute generic technology footage.","Avoid generic stock clichés such as random glowing brain, abstract circuit board, anonymous server racks, or generic office laptop unless the narration specifically calls for them.","Vary the visual subject and shot type across adjacent scenes; do not repeat the same generic search phrase.","Never invent a product interface or show a branded product screen unless the narration names it and the footage can genuinely support it.","Keep every query searchable on Pixabay and do not include camera jargon, timestamps, or quotation marks."],"script":script,"scenes":texts}
   client=genai.Client(api_key=GK)
@@ -187,9 +188,14 @@ def main():
      planned.append(query)
     # Always produce exactly one query per transcript scene; pad or trim planner output.
     queries=[planned[i] if i<len(planned) and planned[i] else texts[i] for i in range(len(groups))]
+    if any(not q.strip() for q in queries):
+     raise ValueError("Scene planner returned an empty visual query.")
+    planner_success=True
     break
    except Exception as e:
     print("Scene planning retry:",e);time.sleep(4)
+  if not planner_success:
+   raise RuntimeError("Gemini could not create reliable scene-specific visual queries; refusing a generic edit.")
  cache=load(O/"pixabay_cache.json",{}); used=set(); parts=[]; credits=[]; scene_lengths=[]
  clip_history_path=O/"pixabay_clip_history.json"
  clip_history=load(clip_history_path,[])
