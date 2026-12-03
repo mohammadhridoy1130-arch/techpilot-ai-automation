@@ -1,0 +1,29 @@
+name: TechPilot AI - Python Code Check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "main.py"
+      - "voice.py"
+      - "video.py"
+      - "package_output.py"
+      - "monetization_check.py"
+      - ".github/workflows/code-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile all project Python files
+        run: python -m compileall -q main.py voice.py video.py package_output.py monetization_check.py
