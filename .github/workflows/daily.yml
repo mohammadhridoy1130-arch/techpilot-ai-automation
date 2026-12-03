@@ -28,7 +28,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Preflight Python syntax check
-        run: python -m compileall -q main.py voice.py video.py package_output.py
+        run: python -m compileall -q main.py voice.py video.py package_output.py monetization_check.py
 
       - name: Generate original script and SEO content
         env:
@@ -92,6 +92,9 @@ jobs:
           frame.unlink(missing_ok=True)
           print(f"Vertical Shorts video and thumbnail validation passed: {video.stat().st_size} bytes")
           PY
+
+      - name: Run monetization policy risk preflight
+        run: python monetization_check.py
 
       - name: Assemble complete YouTube upload package
         run: python package_output.py
