@@ -51,30 +51,41 @@ def create_thumbnail(video_path,title):
  frame=T/"thumbnail_frame.jpg"
  run([FF,"-y","-ss","1","-i",str(video_path),"-frames:v","1","-q:v","2",str(frame)])
  image=Image.open(frame).convert("RGB")
- image=ImageOps.fit(image,(1280,720),method=Image.Resampling.LANCZOS)
- # Cinematic dark overlay keeps title legible while retaining the actual video frame.
- shade=Image.new("RGBA",image.size,(0,0,0,0));pixels=np.zeros((720,1280,4),dtype=np.uint8)
- for x in range(1280):
-  alpha=int(205*(1-x/1550))
-  pixels[:,x,:]=[3,8,20,alpha]
+ # Native vertical 9:16 Shorts artwork, not a landscape long-form thumbnail.
+ image=ImageOps.fit(image,(1080,1920),method=Image.Resampling.LANCZOS)
+ # Keep the main title and branding in a central safe zone for different Shorts surfaces.
+ shade=Image.new("RGBA",image.size,(0,0,0,0))
+ pixels=np.zeros((1920,1080,4),dtype=np.uint8)
+ for y in range(1920):
+  alpha=int(145+65*(y/1919))
+  pixels[y,:, :]=[2,8,20,alpha]
  shade=Image.fromarray(pixels,"RGBA")
  image=Image.alpha_composite(image.convert("RGBA"),shade)
  draw=ImageDraw.Draw(image)
  bold="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
- regular="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
- draw.rounded_rectangle((70,55,410,112),radius=18,fill=(0,210,255,235))
- draw.text((92,66),"TECHPILOT AI",font=ImageFont.truetype(bold,27),fill=(3,12,25,255))
+ badge_font=ImageFont.truetype(bold,34)
+ draw.rounded_rectangle((76,270,530,350),radius=24,fill=(0,210,255,240))
+ draw.text((108,287),"TECHPILOT AI",font=badge_font,fill=(3,12,25,255))
  clean=" ".join(re.sub(r"[^A-Za-z0-9 ?!'-]"," ",str(title)).split())
- lines=textwrap.wrap(clean,width=22)[:3]
- font_size=78 if len(lines)<=2 else 66
+ lines=textwrap.wrap(clean,width=18)[:4]
+ font_size=92 if len(lines)<=2 else 78
  font=ImageFont.truetype(bold,font_size)
- y=235 if len(lines)<=2 else 190
+ # Center the headline in the portrait safe area; large type remains legible on mobile.
+ total_h=len(lines)*(font_size+24)
+ y=(1920-total_h)//2
  for line in lines:
-  draw.text((76,y+5),line,font=font,fill=(0,0,0,220),stroke_width=3,stroke_fill=(0,0,0,180))
-  draw.text((70,y),line,font=font,fill=(255,255,255,255),stroke_width=1,stroke_fill=(255,255,255,120))
-  y+=font_size+16
- draw.rounded_rectangle((72,625,470,674),radius=14,fill=(255,190,35,245))
- draw.text((94,635),"AI  |  TECH  |  AUTOMATION",font=ImageFont.truetype(bold,20),fill=(15,20,30,255))
+  box=draw.textbbox((0,0),line,font=font,stroke_width=2)
+  w=box[2]-box[0]
+  x=max(64,(1080-w)//2)
+  draw.text((x+4,y+6),line,font=font,fill=(0,0,0,225),stroke_width=5,stroke_fill=(0,0,0,200))
+  draw.text((x,y),line,font=font,fill=(255,255,255,255),stroke_width=2,stroke_fill=(10,20,35,220))
+  y+=font_size+24
+ foot=ImageFont.truetype(bold,30)
+ label="AI TOOLS  •  TECH  •  AUTOMATION"
+ box=draw.textbbox((0,0),label,font=foot)
+ w=box[2]-box[0]
+ draw.rounded_rectangle(((1080-w)//2-28,1510,(1080+w)//2+28,1580),radius=22,fill=(255,190,35,245))
+ draw.text(((1080-w)//2,1526),label,font=foot,fill=(15,20,30,255))
  image.convert("RGB").save(O/"thumbnail.png",quality=94,optimize=True)
 
 def main():
