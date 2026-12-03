@@ -13,6 +13,8 @@ FILES = {
     "captions.ass": "Word_Synced_Captions.ass",
     "voice.mp3": "Narration_Zuri.mp3",
     "pixabay_credits.json": "Footage_Source_Notes.json",
+    "monetization_review.json": "Monetization_Policy_Review.json",
+    "MONETIZATION_REVIEW.txt": "MONETIZATION_REVIEW.txt",
 }
 
 
@@ -37,6 +39,8 @@ def main():
     title = str(metadata.get("title") or content.get("title") or "").strip()
     description = str(metadata.get("description") or content.get("description") or "").strip()
     hashtags = str(metadata.get("hashtags") or content.get("hashtags") or "").strip()
+    tags = metadata.get("tags") or content.get("tags") or []
+    tags_text = ", ".join(str(tag) for tag in tags) if isinstance(tags, list) else str(tags)
 
     guide = f"""TECHPILOT AI — YOUTUBE SHORT UPLOAD PACKAGE
 
@@ -62,13 +66,15 @@ UPLOAD CHECKLIST
 3. Copy the title and description above into the matching fields.
 4. Add the hashtags (if they are not already in the description).
 5. Upload TechPilot_AI_Shorts_Thumbnail_1080x1920.png as the Shorts thumbnail where your account supports custom Shorts thumbnails.
-6. Review the audience, visibility, and any required disclosures yourself.
-7. Preview the video, then publish or schedule it when ready.
+6. Read MONETIZATION_REVIEW.txt and resolve every HIGH risk or BLOCKER before publishing.
+7. Review audience, visibility, copyright checks, and any required AI disclosure yourself.
+8. Preview the video, then publish or schedule it when ready.
 
 PACKAGE CONTENTS
 - Finished video
 - 1080x1920 vertical Shorts thumbnail
-- SEO title, description and hashtags
+- SEO title, description, hashtags and YouTube tags
+- Automated monetization policy risk review (not a guarantee)
 - Original narration script and content details
 - Word-synced caption subtitle file
 - Zuri narration audio
