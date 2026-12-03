@@ -106,7 +106,7 @@ def main():
  texts=[" ".join(w["word"] for w in g) for g in groups]
  queries=texts[:]
  if GK:
-  prompt={"rules":["Return JSON only with scenes array and one query per scene in order.","Each query must be a concrete 3-7 word English stock-video description matching the spoken meaning.","Avoid abstract terms like hook or intro."],"script":script,"scenes":texts}
+  prompt={"rules":["Return JSON only with a scenes array and exactly one query per supplied narration scene, in the same order.","Each query must be a concrete 4-8 word English stock-video search phrase showing the specific object, screen action, person, or real-world situation described in that scene.","Match the actual spoken meaning, not just the general AI or technology topic.","Prefer visible demonstrations and authentic human actions: typing a prompt, reviewing a spreadsheet, editing a video timeline, organizing files, comparing results, or checking an output when those actions fit the narration.","Avoid generic stock clichés such as random glowing brain, abstract circuit board, anonymous server racks, or generic office laptop unless the narration specifically calls for them.","Vary the visual subject and shot type across adjacent scenes; do not repeat the same generic search phrase.","Never invent a product interface or show a branded product screen unless the narration names it and the footage can genuinely support it.","Keep every query searchable on Pixabay and do not include camera jargon, timestamps, or quotation marks."],"script":script,"scenes":texts}
   client=genai.Client(api_key=GK)
   for attempt in range(3):
    try:
