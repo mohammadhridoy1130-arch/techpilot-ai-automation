@@ -204,6 +204,13 @@ def build_analytics_feedback():
     )
 
 
+def token_similarity(a,b):
+    import re
+    aa=set(re.findall(r"[a-z0-9]{3,}",str(a).lower()))
+    bb=set(re.findall(r"[a-z0-9]{3,}",str(b).lower()))
+    return len(aa & bb)/max(1,len(aa | bb))
+
+
 def generate_short():
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
@@ -225,9 +232,9 @@ def generate_short():
     recent_topics = [item.get("topic", "") for item in history if isinstance(item, dict)]
     history_prompt = (
         "\n\nALL-TIME USED TITLES — DO NOT REPEAT OR CLOSELY PARAPHRASE:\n"
-        + json.dumps(recent_titles[-40:], ensure_ascii=False)
+        + json.dumps(recent_titles[-120:], ensure_ascii=False)
         + "\nALL-TIME USED TOPIC ANGLES — CHOOSE A CLEARLY DIFFERENT SUBJECT OR APPROACH:\n"
-        + json.dumps(recent_topics[-40:], ensure_ascii=False)
+        + json.dumps(recent_topics[-120:], ensure_ascii=False)
         + "\nCreate a genuinely fresh idea, not just a new title for an old idea."
     )
 
@@ -274,6 +281,20 @@ def generate_short():
                 raise ValueError("Repeated title detected; generate a different topic and title")
             if any(normalize(old) == new_topic for old in recent_topics):
                 raise ValueError("Repeated topic detected; generate a genuinely new subject")
+
+            # Similarity guard catches lightly reworded repeats, not just exact duplicates.
+            for old_item in history[-120:]:
+                if not isinstance(old_item, dict):
+                    continue
+                old_title = old_item.get("title", "")
+                old_topic = old_item.get("topic", "")
+                old_script = old_item.get("script", "")
+                if token_similarity(result["title"], old_title) >= 0.72:
+                    raise ValueError("Title is too similar to a recent upload; choose a distinct angle")
+                if token_similarity(result["topic"], old_topic) >= 0.68:
+                    raise ValueError("Topic angle is too similar to a recent upload; choose a different problem")
+                if token_similarity(result["script"], old_script) >= 0.48:
+                    raise ValueError("Script overlaps too much with a recent upload; rewrite with a genuinely new example")
 
             history.append({
                 "date": datetime.now(timezone.utc).isoformat(),
