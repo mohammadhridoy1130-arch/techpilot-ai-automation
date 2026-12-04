@@ -113,5 +113,28 @@ class NarrationDurationTests(unittest.TestCase):
             video.narration_tempo_plan(35.0)
 
 
+class PixabaySceneSearchTests(unittest.TestCase):
+    def test_corrects_common_dhaka_spelling_drift(self):
+        self.assertEqual(video.normalize_pixabay_query("busy daca street"),
+                         "busy Dhaka street")
+
+    def test_dhaka_rickshaw_scene_gets_specific_fallbacks(self):
+        terms = video.build_scene_search_terms(
+            "daca busy street traffic",
+            "Busy Dhaka street traffic with rickshaws"
+        )
+        self.assertIn("rickshaw", terms)
+        self.assertIn("Dhaka traffic", terms)
+        self.assertIn("Bangladesh street", terms)
+
+    def test_scene_search_terms_keep_planned_and_spoken_context(self):
+        terms = video.build_scene_search_terms(
+            "person using spreadsheet",
+            "A shop owner creates an invoice"
+        )
+        self.assertTrue(any("spreadsheet" in term.lower() for term in terms))
+        self.assertTrue(any("invoice" in term.lower() for term in terms))
+
+
 if __name__ == "__main__":
     unittest.main()
