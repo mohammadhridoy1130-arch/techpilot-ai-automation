@@ -9,6 +9,7 @@ on:
       - "video.py"
       - "package_output.py"
       - "monetization_check.py"
+      - "tests/**"
       - "requirements.txt"
       - ".github/workflows/daily.yml"
       - ".github/workflows/code-check.yml"
