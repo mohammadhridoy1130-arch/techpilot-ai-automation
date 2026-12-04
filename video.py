@@ -228,8 +228,8 @@ def main():
  transcript_match=difflib.SequenceMatcher(None,expected.split(),spoken.split()).ratio()
  if transcript_match < 0.68:
   raise RuntimeError(f"Voice/script transcript mismatch ({transcript_match:.0%}); refusing to publish a badly synced edit.")
- if not 35 <= duration <= 75:
-  raise RuntimeError(f"Narration duration outside Shorts target: {duration:.1f}s")
+ if not 42 <= duration <= 65:
+  raise RuntimeError(f"Narration duration outside the 45-60 second target tolerance (42-65s): {duration:.1f}s")
  # Build meaning-led visual beats: honor punctuation and natural speech pauses,
  # then use a bounded duration/word count so the edit stays visually dynamic.
  groups=[]; cur=[]; start=words[0]["start"]
