@@ -119,7 +119,7 @@ def make_audio_layers(duration,scene_starts,topic=""):
   for interval in [0,scale[2],7,12]:
    freq=root*(2**(interval/12))
    chord+=np.sin(2*np.pi*freq*local+rng.uniform(-np.pi,np.pi)).astype(np.float32)
-  music[mask]+=chord*env*(0.009 if wave_mix=="dark" else 0.010)
+  music[mask]+=chord*env*(0.032 if wave_mix=="dark" else 0.038)
  # Plucked arpeggio, changing notes every half beat.
  step=max(1,int(sr*beat/2))
  for pos in range(0,n,step):
@@ -130,17 +130,17 @@ def make_audio_layers(duration,scene_starts,topic=""):
   x=np.arange(size,dtype=np.float32)/sr
   env=np.exp(-x*17)
   tone=np.sin(2*np.pi*freq*x)+0.28*np.sin(2*np.pi*freq*2*x)
-  music[pos:pos+size]+=tone.astype(np.float32)*env*0.012
+  music[pos:pos+size]+=tone.astype(np.float32)*env*0.034
  # Gentle kick and high-frequency tick accents, deliberately quieter than narration.
  for beat_i,pos in enumerate(range(0,n,max(1,int(sr*beat)))):
   size=min(int(sr*0.12),n-pos)
   x=np.arange(size,dtype=np.float32)/sr
   env=np.exp(-x*32)
   kick=np.sin(2*np.pi*(72-30*x/0.12)*x)*env
-  music[pos:pos+size]+=kick.astype(np.float32)*(0.010 if beat_i%4==0 else 0.004)
+  music[pos:pos+size]+=kick.astype(np.float32)*(0.026 if beat_i%4==0 else 0.011)
   if beat_i%2:
    noise=rng.normal(0,1,size).astype(np.float32)*np.exp(-x*55)
-   music[pos:pos+size]+=noise*0.0018
+   music[pos:pos+size]+=noise*0.0045
  fade=np.minimum(1.0,np.minimum(t/1.0,(duration-t)/1.3)).clip(0,1)
  music*=fade
  # Distinct original transition accents plus a restrained opening impact.
@@ -152,7 +152,7 @@ def make_audio_layers(duration,scene_starts,topic=""):
   hfreq=52+115*np.exp(-hx*18)
   hphase=2*np.pi*np.cumsum(hfreq)/sr
   hnoise=rng.normal(0,1,hook_size).astype(np.float32)
-  sfx[int(0.08*sr):int(0.08*sr)+hook_size]+=(np.sin(hphase)*0.055+hnoise*0.018)*henv
+  sfx[int(0.08*sr):int(0.08*sr)+hook_size]+=(np.sin(hphase)*0.055+hnoise*0.025)*henv
  for idx,cut in enumerate(scene_starts[1:]):
   pos=max(0,int((cut-0.10)*sr));size=min(int(0.24*sr),n-pos)
   if size<=0:continue
@@ -162,7 +162,7 @@ def make_audio_layers(duration,scene_starts,topic=""):
   phase=2*np.pi*(startf*x+0.5*((endf-startf)/0.24)*x*x)
   sweep=np.sin(phase).astype(np.float32)
   noise=rng.normal(0,1,size).astype(np.float32)
-  sfx[pos:pos+size]+=(noise*0.022+sweep*0.035)*env
+  sfx[pos:pos+size]+=(noise*0.030+sweep*0.050)*env
  def write_stereo(path,mono):
   stereo=np.column_stack((mono,mono*0.91)).clip(-0.85,0.85)
   pcm=(stereo*32767).astype("<i2")
@@ -467,6 +467,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   "unique_footage_count":len({item["video_id"] for item in credits}),
   "all_scenes_have_source":all(bool(item.get("source")) and bool(item.get("video_id")) for item in credits),
   "music_track_seeded_by_daily_topic":True,
+  "background_music":"originally synthesized topic-responsive instrumental with voice-sidechain ducking",
+  "background_music_mix":"raised for audibility; sidechain ducking remains active",
   "caption_file":"captions.ass",
   "caption_animation":"ASS scale-pop entrance with word-level karaoke timing",
   "cinematic_motion_graphics":True,
