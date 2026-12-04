@@ -92,5 +92,26 @@ class GeminiVisionFallbackTests(unittest.TestCase):
                          [2, 4, 2, 4])
 
 
+class NarrationDurationTests(unittest.TestCase):
+    def test_short_narration_gets_pitch_preserving_slowdown_plan(self):
+        factor, target = video.narration_tempo_plan(41.1)
+        self.assertAlmostEqual(target, 46.0)
+        self.assertAlmostEqual(factor, 41.1 / 46.0)
+        self.assertLess(factor, 1.0)
+
+    def test_long_narration_gets_speedup_plan(self):
+        factor, target = video.narration_tempo_plan(61.0)
+        self.assertAlmostEqual(target, 59.0)
+        self.assertAlmostEqual(factor, 61.0 / 59.0)
+        self.assertGreater(factor, 1.0)
+
+    def test_duration_already_in_range_is_unchanged(self):
+        self.assertIsNone(video.narration_tempo_plan(52.0))
+
+    def test_extremely_short_narration_fails_clearly(self):
+        with self.assertRaisesRegex(RuntimeError, "too far"):
+            video.narration_tempo_plan(35.0)
+
+
 if __name__ == "__main__":
     unittest.main()
