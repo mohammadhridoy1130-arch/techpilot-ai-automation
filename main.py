@@ -245,8 +245,8 @@ def generate_short():
             new_title = normalize(result["title"])
             new_topic = normalize(result["topic"])
             word_count = len(str(result["script"]).split())
-            if not 90 <= word_count <= 150:
-                raise ValueError(f"Script must be 90-150 words; got {word_count}")
+            if not 105 <= word_count <= 130:
+                raise ValueError(f"Script must be 105-130 words for the 45-60 second target; got {word_count}")
             if len(str(result["title"])) > 70:
                 raise ValueError("Title is too long; keep it under 70 characters")
             if not isinstance(result["tags"], list):
