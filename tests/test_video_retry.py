@@ -36,9 +36,8 @@ class GeminiVisionFallbackTests(unittest.TestCase):
     @patch("video.time.sleep")
     def test_switches_to_fallback_after_primary_503(self, sleep):
         expected = object()
-        # The primary gets three total attempts (two retries), then fallback is tried.
+        # One retry for the primary, then one fallback attempt.
         client = FakeClient([
-            TemporaryGeminiError(503, "503 UNAVAILABLE"),
             TemporaryGeminiError(503, "503 UNAVAILABLE"),
             TemporaryGeminiError(503, "503 UNAVAILABLE"),
             expected,
@@ -50,8 +49,8 @@ class GeminiVisionFallbackTests(unittest.TestCase):
 
         self.assertIs(result, expected)
         self.assertEqual(client.models.calls,
-                         ["primary-model", "primary-model", "primary-model", "fallback-model"])
-        self.assertEqual([call.args[0] for call in sleep.call_args_list], [2, 4])
+                         ["primary-model", "primary-model", "fallback-model"])
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [3])
 
     @patch.dict("os.environ", {
         "GEMINI_VISION_MODEL": "primary-model",
@@ -78,18 +77,18 @@ class GeminiVisionFallbackTests(unittest.TestCase):
     @patch("video.time.sleep")
     def test_fails_safely_if_both_models_unavailable(self, sleep):
         client = FakeClient([
-            TemporaryGeminiError(503, "503 UNAVAILABLE") for _ in range(6)
+            TemporaryGeminiError(503, "503 UNAVAILABLE"),
+            TemporaryGeminiError(503, "503 UNAVAILABLE"),
         ])
 
-        with self.assertRaisesRegex(RuntimeError, "primary and fallback"):
+        with self.assertRaisesRegex(video.GeminiVisionUnavailable, "primary and fallback"):
             video.gemini_vision_generate_with_retry(
                 client, model="primary-model", contents=[]
             )
 
         self.assertEqual(client.models.calls,
-                         ["primary-model"] * 3 + ["fallback-model"] * 3)
-        self.assertEqual([call.args[0] for call in sleep.call_args_list],
-                         [2, 4, 2, 4])
+                         ["primary-model", "primary-model", "fallback-model"])
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [3])
 
 
 class NarrationDurationTests(unittest.TestCase):
