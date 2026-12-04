@@ -30,39 +30,66 @@ def load(p,d):
  try:return json.loads(Path(p).read_text(encoding="utf-8"))
  except:return d
 def save(p,x):Path(p).write_text(json.dumps(x,indent=2,ensure_ascii=False),encoding="utf-8")
+class GeminiVisionUnavailable(RuntimeError):
+ pass
+
+def is_gemini_quota_error(error):
+ message=str(error).upper()
+ code=str(getattr(error,"code","") or getattr(error,"status_code",""))
+ return code=="429" or "RESOURCE_EXHAUSTED" in message or "QUOTA" in message
+
+def pixabay_tag_relevance(search_query, spoken_text, hit):
+ stop={"the","and","for","with","from","into","that","this","you","your","can","could","would","should","have","has","are","was","were","will","what","when","where","which","their","they","them","then","than","about","also","just","more","most","very","instead","people","person","looking","using","use","used","make","made","get","got","like","such","than","while","because","there","here","these","those","its","our","but","not","all","one","two","how","why","who","his","her","she","him","them"}
+ core=set(w for w in re.findall(r"[a-z]{3,}",str(search_query).lower()) if w not in stop)
+ if not core:
+  core=set(w for w in re.findall(r"[a-z]{3,}",str(spoken_text).lower()) if w not in stop)
+ tags=set(re.findall(r"[a-z]{3,}",str(hit.get("tags","")).lower()))
+ expanded=set(tags)
+ for token in list(tags):
+  if token.endswith("ies") and len(token)>4:expanded.add(token[:-3]+"y")
+  elif token.endswith("s") and len(token)>4:expanded.add(token[:-1])
+  else:expanded.add(token+"s")
+ for token in list(core):
+  if token.endswith("ies") and len(token)>4:core.add(token[:-3]+"y")
+  elif token.endswith("s") and len(token)>4:core.add(token[:-1])
+  else:core.add(token+"s")
+ overlap=core & expanded
+ return len(overlap), sorted(overlap)
+
 def gemini_vision_generate_with_retry(client, **kwargs):
- # Use a second supported multimodal model if the primary model is temporarily unavailable.
+ # 429 quota errors are project-wide: do not waste time retrying every scene/model.
  primary=kwargs.get("model") or os.getenv("GEMINI_VISION_MODEL","gemini-3.8-flash")
  fallback=os.getenv("GEMINI_VISION_FALLBACK_MODEL","gemini-3.5-flash-lite")
  models=list(dict.fromkeys([primary,fallback]))
- transient_codes={"429","500","502","503","504"}
  last_error=None
  for model_name in models:
-  for attempt in range(3):
+  attempts=1 if model_name==fallback else 2
+  for attempt in range(attempts):
    try:
     request=dict(kwargs);request["model"]=model_name
     return client.models.generate_content(**request)
    except Exception as error:
     last_error=error
+    if is_gemini_quota_error(error):
+     raise GeminiVisionUnavailable(
+      "Gemini Vision quota is exhausted for this API project (HTTP 429). "
+      "Switching this run to the clearly-labelled Pixabay tag-relevance fallback."
+     ) from error
     code=str(getattr(error,"code","") or getattr(error,"status_code",""))
     message=str(error).upper()
-    transient=(code in transient_codes or any(
-     (str(n)+" ") in message or (" "+str(n)) in message for n in transient_codes
-    ) or "RESOURCE_EXHAUSTED" in message or "UNAVAILABLE" in message or "INTERNAL" in message)
-    if not transient:
+    unavailable=(code in {"500","502","503","504"} or any(
+     (str(n)+" ") in message or (" "+str(n)) in message for n in (500,502,503,504)
+    ) or "UNAVAILABLE" in message or "INTERNAL" in message)
+    if not unavailable:
      raise
-    if attempt<2:
-     delay=2**(attempt+1)
-     print("Gemini Vision model",model_name,"temporarily unavailable; retry",
-           attempt+1,"of 2 in",delay,"seconds:",str(error)[:200],flush=True)
-     time.sleep(delay)
+    if attempt+1<attempts:
+     print("Gemini Vision model",model_name,"temporarily unavailable; one retry in 3 seconds:",str(error)[:200],flush=True)
+     time.sleep(3)
     else:
-     print("Gemini Vision model",model_name,"still unavailable after 3 attempts.",flush=True)
-  if model_name!=models[-1]:
-   print("Switching Gemini Vision to fallback model:",fallback,flush=True)
- raise RuntimeError(
-  "Gemini Vision primary and fallback models were unavailable. "
-  "No unverified footage was accepted. Last error: "+str(last_error)
+     print("Gemini Vision model",model_name,"unavailable; trying fallback if available.",flush=True)
+ raise GeminiVisionUnavailable(
+  "Gemini Vision primary and fallback models are unavailable. "
+  "Switching this run to the clearly-labelled Pixabay tag-relevance fallback. Last error: "+str(last_error)
  ) from last_error
 
 def inspect_candidates_with_vision(client, scene_text, search_query, candidates):
@@ -147,7 +174,7 @@ def build_scene_search_terms(planned_query, spoken_text):
                 if w not in {"the","and","for","with","from","into","that","this","you","your","can","use","using","instead","people","most","just","about"}]
  add(" ".join(planned_words[:4]))
  spoken_words=[w for w in re.findall(r"[A-Za-z]{3,}",spoken.lower())
-               if w not in {"the","and","for","with","from","into","that","this","you","your","can","could","would","should","have","has","are","was","were","will","what","when","where","which","their","they","them","then","than","about","also","just","more","most","very"}]
+               if w not in {"the","and","for","with","from","into","that","this","you","your","can","could","would","should","have","has","are","was","were","will","what","when","where","which","their","they","them","then","than","about","also","just","more","most","very","instead","people","person","looking","using","use","used","make","made","get","got","like","such","while","because","there","here","these","those","its","our","but","not","all","one","two","how","why","who","his","her","she","him"}]
  add(" ".join(spoken_words[:6]))
  combined=(planned+" "+spoken).lower()
  if any(k in combined for k in ("dhaka","bangladesh","rickshaw","rickshaws")):
@@ -376,6 +403,7 @@ def main():
  # Preserve lifetime footage history; a clip already used by this channel is never selected again.
  clip_history=[item for item in clip_history if isinstance(item,dict)]
  recent_clip_ids={str(item.get("video_id")) for item in clip_history}
+ vision_disabled=False
  transition=0.18
  for i,(g,q) in enumerate(zip(groups,queries)):
   start=g[0]["start"]; end=groups[i+1][0]["start"] if i+1<len(groups) else duration
@@ -384,9 +412,10 @@ def main():
   # Search the exact scene first, then broader relevant terms if Pixabay has no unused match.
   search_list=build_scene_search_terms(q,texts[i])
   q_tokens=set()
+  search_stop={"the","and","for","with","from","into","that","this","you","your","can","could","would","should","have","has","are","was","were","will","what","when","where","which","their","they","them","then","than","about","also","just","more","most","very","instead","people","person","looking","using","use","used","make","made","get","got","like","such","while","because","there","here","these","those","its","our","but","not","all","one","two","how","why","who","his","her","she","him"}
   for token in re.findall(r"[a-z]{3,}",(q+" "+texts[i]).lower()):
+   if token in search_stop:continue
    q_tokens.add(token)
-   # Match common singular/plural variations in Pixabay tags.
    if token.endswith("ies") and len(token)>4:q_tokens.add(token[:-3]+"y")
    elif token.endswith("s") and len(token)>4:q_tokens.add(token[:-1])
    else:q_tokens.add(token+"s")
@@ -424,9 +453,7 @@ def main():
    vv=hit.get("videos",{});med=vv.get("medium",{}) or vv.get("small",{})
    pixels=int(med.get("width",0))*int(med.get("height",0))
    return (len(q_tokens & expanded),pixels,int(hit.get("likes",0)),int(hit.get("downloads",0)))
-  vision_client=genai.Client(api_key=GK) if GK else None
-  if vision_client is None:
-   raise RuntimeError("GEMINI_API_KEY is required for frame-level visual verification.")
+  vision_client=genai.Client(api_key=GK) if GK and not vision_disabled else None
   accepted=[]; rejected=[]; successful_query=""
   # If the first query returns visually irrelevant clips, retry once with a
   # narration-derived alternative instead of immediately failing the whole render.
@@ -449,15 +476,42 @@ def main():
    if not choices or clip_score(choices[0])[0] < 1:
     print("No keyword-relevant candidates for scene",i+1,"query:",search_term)
     continue
-   vision_candidates=inspect_candidates_with_vision(vision_client,texts[i],search_term,choices[:4])
-   for candidate_id,entry in vision_candidates.items():
-    verdict=entry["vision"]
-    if verdict["verdict"]=="match" and verdict["relevance_score"]>=78:
-     accepted.append((verdict["relevance_score"],entry))
-    else:
-     rejected.append({"video_id":candidate_id,"score":verdict["relevance_score"],
-                      "verdict":verdict["verdict"],"visual_summary":verdict["visual_summary"],
-                      "query":search_term})
+   if vision_client is not None:
+    try:
+     vision_candidates=inspect_candidates_with_vision(vision_client,texts[i],search_term,choices[:4])
+     for candidate_id,entry in vision_candidates.items():
+      verdict=entry["vision"]
+      if verdict["verdict"]=="match" and verdict["relevance_score"]>=78:
+       accepted.append((verdict["relevance_score"],entry))
+      else:
+       rejected.append({"video_id":candidate_id,"score":verdict["relevance_score"],
+                        "verdict":verdict["verdict"],"visual_summary":verdict["visual_summary"],
+                        "query":search_term})
+    except GeminiVisionUnavailable as error:
+     vision_disabled=True
+     print(str(error),flush=True)
+   if vision_client is None:
+    # Honest degraded mode: only use a candidate with meaningful overlap between
+    # its Pixabay tags and the actual scene phrase. Never label this as frame-verified.
+    ranked=[]
+    for hit in choices:
+     overlap,matched=pixabay_tag_relevance(search_term,texts[i],hit)
+     if overlap>=2:
+      vid=str(hit["id"]);vv=hit.get("videos",{});med=vv.get("medium",{}) or vv.get("small",{})
+      url=med.get("url") or vv.get("small",{}).get("url")
+      if not url:continue
+      src=T/f"vision_candidate_{vid}.mp4"
+      response=get_retry(url,timeout=70);src.write_bytes(response.content)
+      entry={"candidate":hit,"src":src,"vision":{
+       "relevance_score":0,"verdict":"metadata_match","visual_summary":"Not frame-inspected; Pixabay tags overlap: "+", ".join(matched),
+       "reason":"Gemini Vision unavailable; selected using scene-keyword overlap only."
+      },"metadata_overlap":overlap,"metadata_matched_tags":matched}
+      ranked.append((overlap,entry))
+    if ranked:
+     ranked.sort(key=lambda item:item[0],reverse=True)
+     accepted.append(ranked[0])
+     rejected.extend({"video_id":str(hit["id"]),"score":0,"verdict":"metadata_below_threshold",
+                      "query":search_term} for hit in choices if str(hit["id"])!=str(ranked[0][1]["candidate"]["id"]))
    if accepted:
     successful_query=search_term
     break
@@ -495,7 +549,7 @@ def main():
       f"zoompan=z='{zoom}':x='{x}':y='{y}':d=1:s=1080x1920:fps=30,"
       "format=yuv420p")
   run([FF,"-y","-stream_loop","-1","-i",str(src),"-t",str(part_length),"-vf",vf,"-an","-c:v","libx264","-preset","veryfast","-crf","21",str(part)])
-  parts.append(part);credits.append({"scene":i+1,"start_seconds":round(start,3),"end_seconds":round(end,3),"spoken_text":texts[i],"search_query":successful_query or q,"video_id":vid,"creator":h.get("user","Unknown"),"source":h.get("pageURL",""),"tag_match_score":clip_score(h)[0],"visual_match_score":vision_score,"visual_verdict":h_entry["vision"]["verdict"],"visual_description":h_entry["vision"]["visual_summary"],"visual_match_reason":h_entry["vision"]["reason"]})
+  parts.append(part);credits.append({"scene":i+1,"start_seconds":round(start,3),"end_seconds":round(end,3),"spoken_text":texts[i],"search_query":successful_query or q,"video_id":vid,"creator":h.get("user","Unknown"),"source":h.get("pageURL",""),"tag_match_score":clip_score(h)[0],"visual_match_score":vision_score,"visual_verdict":h_entry["vision"]["verdict"],"visual_description":h_entry["vision"]["visual_summary"],"visual_match_reason":h_entry["vision"]["reason"],"metadata_tag_overlap":h_entry.get("metadata_overlap",0),"metadata_matched_tags":h_entry.get("metadata_matched_tags",[])})
  silent=T/"silent.mp4"
  if len(parts)==1:
   run([FF,"-y","-i",str(parts[0]),"-c","copy",str(silent)])
@@ -588,12 +642,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   "cinematic_color_grade":"contrast-saturation-colorbalance-vignette",
   "opening_impact_sfx":True,
   "transition_whoosh_sfx":True,
-  "visual_match_verification":"Gemini inspected two extracted frames from up to four shortlisted Pixabay clips per narration segment",
+  "visual_match_verification":"Gemini inspected two frames per candidate when available; otherwise a clearly-labelled Pixabay tag relevance fallback was used",
   "visual_match_threshold":78,
   "all_scenes_passed_frame_verification":all(item.get("visual_verdict")=="match" and item.get("visual_match_score",0)>=78 for item in credits),
+  "all_scenes_passed_relevance_gate":all((item.get("visual_verdict")=="match" and item.get("visual_match_score",0)>=78) or (item.get("visual_verdict")=="metadata_match" and item.get("metadata_tag_overlap",0)>=2) for item in credits),
+  "visual_verification_mode":"pixabay_metadata_fallback" if any(item.get("visual_verdict")=="metadata_match" for item in credits) else "gemini_frame_inspection",
   "visual_scene_records":credits
  }
- save(O/"visual_match_report.json",{"status":"PASS","verification_model":os.getenv("GEMINI_VISION_MODEL","gemini-3.8-flash"),"minimum_score":78,"sampling":"two frames per candidate clip","scenes":credits})
+ save(O/"visual_match_report.json",{"status":"PASS_WITH_METADATA_FALLBACK" if any(item.get("visual_verdict")=="metadata_match" for item in credits) else "PASS","verification_model":os.getenv("GEMINI_VISION_MODEL","gemini-3.8-flash"),"minimum_score":78,"sampling":"two frames per candidate clip when Gemini Vision is available","verification_mode":"pixabay_metadata_fallback" if any(item.get("visual_verdict")=="metadata_match" for item in credits) else "gemini_frame_inspection","scenes":credits})
  if len(groups)<12:
   raise RuntimeError(f"Too few visual changes ({len(groups)} scenes); expected at least 12 for a 45-60 second Short.")
  if len({item["video_id"] for item in credits})!=len(credits):
