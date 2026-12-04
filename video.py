@@ -125,8 +125,42 @@ def inspect_candidates_with_vision(client, scene_text, search_query, candidates)
    "reason":str(verdict.get("reason","No reliable vision verdict returned."))
   }
  return frame_map
-def stamp(t):
- n=int(max(0,t)*100); h,n=divmod(n,360000); m,n=divmod(n,6000); s,c=divmod(n,100); return f"{h}:{m:02d}:{s:02d}.{c:02d}"
+def normalize_pixabay_query(value):
+ # Correct common speech/planner spelling drift before calling Pixabay.
+ text=" ".join(re.sub(r"[^A-Za-z0-9 ]"," ",str(value)).split())
+ corrections={"daca":"Dhaka","dhaka":"Dhaka","rickshaws":"rickshaw","rickshaw":"rickshaw",
+              "bangladeshi":"Bangladesh","bangladesh":"Bangladesh"}
+ return " ".join(corrections.get(token.lower(),token) for token in text.split())
+
+def build_scene_search_terms(planned_query, spoken_text):
+ # Search with the planned phrase, then narration-derived and visual-concept fallbacks.
+ # Curated fallbacks widen discovery without accepting footage that fails frame inspection.
+ planned=normalize_pixabay_query(planned_query)
+ spoken=normalize_pixabay_query(spoken_text)
+ terms=[]
+ def add(value):
+  value=" ".join(normalize_pixabay_query(value).split())[:70]
+  if value and value.lower() not in {x.lower() for x in terms}:
+   terms.append(value)
+ add(planned)
+ planned_words=[w for w in re.findall(r"[A-Za-z]{3,}",planned.lower())
+                if w not in {"the","and","for","with","from","into","that","this","you","your","can","use","using","instead","people","most","just","about"}]
+ add(" ".join(planned_words[:4]))
+ spoken_words=[w for w in re.findall(r"[A-Za-z]{3,}",spoken.lower())
+               if w not in {"the","and","for","with","from","into","that","this","you","your","can","could","would","should","have","has","are","was","were","will","what","when","where","which","their","they","them","then","than","about","also","just","more","most","very"}]
+ add(" ".join(spoken_words[:6]))
+ combined=(planned+" "+spoken).lower()
+ if any(k in combined for k in ("dhaka","bangladesh","rickshaw","rickshaws")):
+  for term in ("rickshaw","Dhaka traffic","Bangladesh street","Asian city traffic","busy street traffic"):
+   add(term)
+ if any(k in combined for k in ("traffic","street","road","vehicle","car","bus")):
+  for term in ("city traffic","busy street traffic","urban road traffic"):
+   add(term)
+ if any(k in combined for k in ("spreadsheet","invoice","office","business","paperwork")):
+  for term in ("office paperwork","business computer","person working on laptop"):
+   add(term)
+ return terms[:8]
+
 def narration_tempo_plan(duration):
  # Keep the finished Short inside 45-60 seconds without changing pitch.
  # Small duration differences are corrected with FFmpeg's pitch-preserving atempo filter.
@@ -348,14 +382,14 @@ def main():
   # Keep every scene on the narration timeline; never truncate a scene and desync later footage.
   length=max(0.8,end-start); print("Scene",i+1,q)
   # Search the exact scene first, then broader relevant terms if Pixabay has no unused match.
-  words=[w for w in re.findall(r"[A-Za-z]{3,}",q.lower()) if w not in {"the","and","for","with","from","into","that","this","you","your","can","use","using","instead","people","most","just","about"}]
-  shortq=" ".join(words[:4]) or "technology computer"
-  search_list=[]
-  for term in [q,shortq]:
-   term=" ".join(term.split())[:70]
-   if term and term not in search_list:search_list.append(term)
-  # Expand concrete concepts into close visual synonyms, not generic unrelated footage.
-  q_tokens=set(re.findall(r"[a-z]{3,}",(q+" "+texts[i]).lower()))
+  search_list=build_scene_search_terms(q,texts[i])
+  q_tokens=set()
+  for token in re.findall(r"[a-z]{3,}",(q+" "+texts[i]).lower()):
+   q_tokens.add(token)
+   # Match common singular/plural variations in Pixabay tags.
+   if token.endswith("ies") and len(token)>4:q_tokens.add(token[:-3]+"y")
+   elif token.endswith("s") and len(token)>4:q_tokens.add(token[:-1])
+   else:q_tokens.add(token+"s")
   visual_synonyms={
    "spreadsheet":{"computer","office","business","data","laptop"},
    "invoice":{"business","office","computer","paperwork","finance"},
@@ -372,15 +406,24 @@ def main():
    "phone":{"mobile","smartphone","device"},
    "data":{"computer","analytics","business"},
    "presentation":{"office","computer","meeting"},
-   "workflow":{"business","computer","office","software"}
+   "workflow":{"business","computer","office","software"},
+   "dhaka":{"bangladesh","rickshaw","traffic","street"},
+   "bangladesh":{"dhaka","rickshaw","traffic","street"},
+   "rickshaw":{"bicycle","traffic","street","vehicle"},
+   "traffic":{"street","road","vehicle","city"},
   }
   for term in list(q_tokens):
    q_tokens.update(visual_synonyms.get(term,set()))
   def clip_score(hit):
    tags=set(re.findall(r"[a-z]{3,}",str(hit.get("tags","")).lower()))
+   expanded=set(tags)
+   for token in list(tags):
+    if token.endswith("ies") and len(token)>4:expanded.add(token[:-3]+"y")
+    elif token.endswith("s") and len(token)>4:expanded.add(token[:-1])
+    else:expanded.add(token+"s")
    vv=hit.get("videos",{});med=vv.get("medium",{}) or vv.get("small",{})
    pixels=int(med.get("width",0))*int(med.get("height",0))
-   return (len(q_tokens & tags),pixels,int(hit.get("likes",0)),int(hit.get("downloads",0)))
+   return (len(q_tokens & expanded),pixels,int(hit.get("likes",0)),int(hit.get("downloads",0)))
   vision_client=genai.Client(api_key=GK) if GK else None
   if vision_client is None:
    raise RuntimeError("GEMINI_API_KEY is required for frame-level visual verification.")
@@ -392,10 +435,10 @@ def main():
   narration_query=" ".join(narration_terms[:5])
   if narration_query and narration_query not in search_list:
    search_list.append(narration_query[:70])
-  for search_term in search_list[:3]:
+  for search_term in search_list:
    item=cache.get(search_term.lower(),{})
    if time.time()-item.get("time",0)>86400:
-    r=get_retry("https://pixabay.com/api/videos/",params={"key":PK,"q":search_term,"per_page":50,"safesearch":"true","video_type":"all"},timeout=35)
+    r=get_retry("https://pixabay.com/api/videos/",params={"key":PK,"q":search_term,"per_page":100,"safesearch":"true","video_type":"all"},timeout=35)
     item={"time":time.time(),"hits":r.json().get("hits",[])};cache[search_term.lower()]=item
    choices=[]
    for hit in item.get("hits",[]):
@@ -420,7 +463,7 @@ def main():
     break
   if not accepted:
    save(O/"visual_match_report.json",{"status":"FAILED_SCENE_MATCH","failed_scene":i+1,
-        "spoken_text":texts[i],"search_queries_attempted":search_list[:3],"rejected_candidates":rejected})
+        "spoken_text":texts[i],"search_queries_attempted":search_list,"rejected_candidates":rejected})
    raise RuntimeError("No Pixabay clip passed frame-level visual matching for scene "+str(i+1)+
                       " after alternate scene-specific searches. Refusing unrelated footage.");
   accepted.sort(key=lambda item:item[0],reverse=True)
