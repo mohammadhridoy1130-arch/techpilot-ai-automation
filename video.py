@@ -434,16 +434,16 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   lines.append(f"Dialogue: 0,{stamp(g[0]['start'])},{stamp(min(duration,g[-1]['end']+.15))},Default,,0,0,0,,{{\\an2\\fad(90,90)\\fscx88\\fscy88\\t(0,150,\\fscx100\\fscy100)}}{karaoke}\n")
  (O/"captions.ass").write_text("".join(lines),encoding="utf-8")
  # Add a restrained branded motion-graphics layer and a live progress sweep.
-# Captions are composited last so they remain legible above the graphics.
-vf=(
- "drawbox=x=46:y=64:w=410:h=58:color=0x071321@0.62:t=fill,"
- "drawbox=x=46:y=64:w=5:h=58:color=0x00D7FF@0.95:t=fill,"
- "drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='TECHPILOT AI':fontcolor=white:fontsize=26:x=70:y=79:shadowcolor=black@0.45:shadowx=1:shadowy=1,"
- "drawbox=x=48:y=1836:w=984:h=5:color=white@0.20:t=fill,"
- f"drawbox=x=48:y=1836:w='min(984,984*t/{duration:.3f})':h=5:color=0x00D7FF@0.95:t=fill,"
- "drawbox=x='mod(t*280,1180)-100':y=144:w=100:h=3:color=0x00D7FF@0.55:t=fill,"
- "subtitles=output/captions.ass:fontsdir=/usr/share/fonts/truetype/dejavu"
-)
+ # Captions are composited last so they remain legible above the graphics.
+ vf=(
+  "drawbox=x=46:y=64:w=410:h=58:color=0x071321@0.62:t=fill,"
+  "drawbox=x=46:y=64:w=5:h=58:color=0x00D7FF@0.95:t=fill,"
+  "drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='TECHPILOT AI':fontcolor=white:fontsize=26:x=70:y=79:shadowcolor=black@0.45:shadowx=1:shadowy=1,"
+  "drawbox=x=48:y=1836:w=984:h=5:color=white@0.20:t=fill,"
+  f"drawbox=x=48:y=1836:w='min(984,984*t/{duration:.3f})':h=5:color=0x00D7FF@0.95:t=fill,"
+  "drawbox=x='mod(t*280,1180)-100':y=144:w=100:h=3:color=0x00D7FF@0.55:t=fill,"
+  "subtitles=output/captions.ass:fontsdir=/usr/share/fonts/truetype/dejavu"
+ )
  make_audio_layers(duration,[g[0]["start"] for g in groups],content.get("topic",""))
  audio_graph=(f"[0:v]{vf}[vout];"
               "[2:a][1:a]sidechaincompress=threshold=0.025:ratio=8:attack=20:release=350[ducked];"
@@ -467,10 +467,10 @@ vf=(
   "music_track_seeded_by_daily_topic":True,
   "caption_file":"captions.ass",
   "caption_animation":"ASS scale-pop entrance with word-level karaoke timing",
-  "cinematic_motion_graphics":true,
-  "brand_corner_bug":true,
-  "animated_progress_bar":true,
-  "moving_light_sweep":true,
+  "cinematic_motion_graphics":True,
+  "brand_corner_bug":True,
+  "animated_progress_bar":True,
+  "moving_light_sweep":True,
   "scene_transition_types":["smoothleft","fade","wipeleft","smoothright"],
   "scene_kicker_labels":True,
   "cinematic_color_grade":"contrast-saturation-colorbalance-vignette",
