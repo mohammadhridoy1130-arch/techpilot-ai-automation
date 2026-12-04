@@ -362,6 +362,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   "all_scenes_have_source":all(bool(item.get("source")) and bool(item.get("video_id")) for item in credits),
   "music_track_seeded_by_daily_topic":True,
   "caption_file":"captions.ass",
+  "caption_animation":"ASS scale-pop entrance with word-level karaoke timing",
+  "scene_kicker_labels":True,
+  "cinematic_color_grade":"contrast-saturation-colorbalance-vignette",
+  "opening_impact_sfx":True,
+  "transition_whoosh_sfx":True,
   "visual_scene_records":credits
  }
  if len(groups)<12:
@@ -369,5 +374,5 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
  if len({item["video_id"] for item in credits})!=len(credits):
   raise RuntimeError("Repeated stock footage detected within this video.")
  save(O/"edit_quality_report.json",quality)
- print("SUCCESS: voice/script match, scene-specific footage, rapid scene pacing, varied original daily music, transition SFX, voice ducking, word captions, SEO metadata and thumbnail.")
+ print("SUCCESS: voice/script match, scene-specific footage, cinematic grade, animated captions and scene labels, opening/transition SFX, daily music, voice ducking, SEO metadata and thumbnail.")
 if __name__=="__main__":main()
