@@ -462,6 +462,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   "status":"PASS",
   "voice_script_match":round(transcript_match,4),
   "narration_duration_seconds":round(duration,2),
+  "target_duration_seconds":[45,60],
+  "script_word_count":len(script.split()),
   "scene_count":len(groups),
   "average_scene_seconds":round(sum(scene_lengths)/max(1,len(scene_lengths)),2),
   "unique_footage_count":len({item["video_id"] for item in credits}),
