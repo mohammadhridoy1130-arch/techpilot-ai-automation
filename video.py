@@ -398,7 +398,7 @@ def main():
   cmd=[FF,"-y"]
   for p in parts:cmd.extend(["-i",str(p)])
   filters=[]
-  for j in range(len(parts)):filters.append(f"[{j}:v]settb=AVTB,setpts=PTS-STARTPTS,format=yuv420p[v{j}]")
+  for j in range(len(parts)):filters.append(f"[{j}:v]setpts=N/(30*TB),fps=30,format=yuv420p[v{j}]")
   previous="v0";offset=scene_lengths[0]
   for j in range(1,len(parts)):
    output=f"x{j}"
