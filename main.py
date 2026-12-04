@@ -265,7 +265,7 @@ def generate_short():
                 raise ValueError("Repeated topic detected; generate a genuinely new subject")
 
             # Similarity guard catches lightly reworded repeats, not just exact duplicates.
-            for old_item in history[-120:]:
+            for old_item in history:
                 if not isinstance(old_item, dict):
                     continue
                 old_title = old_item.get("title", "")
