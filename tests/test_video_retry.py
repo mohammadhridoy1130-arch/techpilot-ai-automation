@@ -36,7 +36,9 @@ class GeminiVisionFallbackTests(unittest.TestCase):
     @patch("video.time.sleep")
     def test_switches_to_fallback_after_primary_503(self, sleep):
         expected = object()
+        # The primary gets three total attempts (two retries), then fallback is tried.
         client = FakeClient([
+            TemporaryGeminiError(503, "503 UNAVAILABLE"),
             TemporaryGeminiError(503, "503 UNAVAILABLE"),
             TemporaryGeminiError(503, "503 UNAVAILABLE"),
             expected,
@@ -48,7 +50,7 @@ class GeminiVisionFallbackTests(unittest.TestCase):
 
         self.assertIs(result, expected)
         self.assertEqual(client.models.calls,
-                         ["primary-model", "primary-model", "fallback-model"])
+                         ["primary-model", "primary-model", "primary-model", "fallback-model"])
         self.assertEqual([call.args[0] for call in sleep.call_args_list], [2, 4])
 
     @patch.dict("os.environ", {
