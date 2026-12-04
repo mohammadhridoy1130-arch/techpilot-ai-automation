@@ -355,10 +355,8 @@ def main():
   used.add(vid);recent_clip_ids.add(vid)
   clip_history.append({"video_id":vid,"selected_at":time.time(),"query":q,"vision_score":vision_score})
   save(clip_history_path,clip_history)
-  v=h["videos"];url=v.get("medium",{}).get("url") or v["small"]["url"]
+  # Keep the exact downloaded clip that passed the frame-level inspection.
   part=T/f"part{i}.mp4"
-  v=h["videos"];url=v.get("medium",{}).get("url") or v["small"]["url"]
-  src=T/f"src{i}.mp4";part=T/f"part{i}.mp4"
   # The source file was downloaded and frame-checked before selection.
   # Extend non-final scenes so crossfades preserve the narration timeline.
   part_length=length+(transition if i<len(groups)-1 else 0)
