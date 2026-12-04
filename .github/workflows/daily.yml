@@ -75,7 +75,8 @@ jobs:
           metadata = Path("output/metadata.json")
           captions = Path("output/captions.ass")
           quality = Path("output/edit_quality_report.json")
-          for path in (video, thumbnail, metadata, captions, quality):
+          visual = Path("output/visual_match_report.json")
+          for path in (video, thumbnail, metadata, captions, quality, visual):
               if not path.exists() or path.stat().st_size == 0:
                   raise SystemExit(f"Required output is missing or empty: {path}")
           if video.stat().st_size < 100_000:
@@ -91,6 +92,13 @@ jobs:
           if check.returncode:
               print(check.stderr[-4000:])
               raise SystemExit("Final video failed decode validation.")
+          audio_check = subprocess.run(
+              [ffmpeg, "-v", "error", "-i", str(video), "-map", "0:a:0", "-f", "null", "-"],
+              capture_output=True, text=True
+          )
+          if audio_check.returncode:
+              print(audio_check.stderr[-3000:])
+              raise SystemExit("Final video is missing a decodable narration/audio stream.")
           frame = Path("output/validation_frame.png")
           frame_check = subprocess.run(
               [ffmpeg, "-y", "-v", "error", "-i", str(video), "-frames:v", "1", str(frame)],
@@ -104,6 +112,9 @@ jobs:
           frame.unlink(missing_ok=True)
           import json
           report = json.loads(quality.read_text(encoding="utf-8"))
+          visual_report = json.loads(visual.read_text(encoding="utf-8"))
+          if visual_report.get("status") != "PASS" or len(visual_report.get("scenes", [])) != int(report.get("scene_count", 0)):
+              raise SystemExit("Visual-match report is missing or inconsistent with the final scene count.")
           if report.get("status") != "PASS" or int(report.get("scene_count", 0)) < 12:
               raise SystemExit("Automated edit quality gate did not pass.")
           if not report.get("all_scenes_passed_frame_verification"):
