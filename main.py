@@ -178,7 +178,7 @@ def generate_short():
         + "\nCreate a genuinely fresh idea, not just a new title for an old idea."
     )
 
-    starter_topics = [
+    # First complete the 15 newly requested starter topics in this exact order.\n    # Then continue with the earlier editorial queue and finally rotate across all combined pillars.\n    starter_topics = [
         "Could a poor rickshaw driver use AI to build a company that challenges billionaires? A realistic path, first customer, and hard limits.",
         "Could one person build a billion-dollar-scale company with AI agents? What would the first tiny team and business model look like?",
         "Could an AI-made movie ever earn 10 billion dollars? Explore the fictional blockbuster scenario and the real economics of filmmaking.",
@@ -193,7 +193,15 @@ def generate_short():
         "If an alien signal were detected, what benefits and risks might follow for humanity?",
         "If a fictional extraterrestrial threat affected Bangladesh, how could AI support early warning and civilian protection?",
         "Could AI run a city? Explore transport, hospitals, energy, public services, accountability, and failure risks.",
-        "What happens to money, education, creativity, and family life if AI becomes cheaper and more capable than many human services?"
+        "What happens to money, education, creativity, and family life if AI becomes cheaper and more capable than many human services?",
+        "If AI systems ever turned against humanity, what realistic warning signs, safeguards, and steps could protect ordinary people and Bangladesh?",
+        "Could one person build a major AI company using AI agents, a focused customer problem, and human oversight?",
+        "How do elite football teams use AI in scouting, tactics, training, and injury prevention? Use verified public examples.",
+        "Could AI help humanity search for or communicate with extraterrestrial intelligence? Separate real science from speculation.",
+        "If AI ever detected or communicated with alien intelligence, what realistic risks and benefits might humanity face?",
+        "If an imagined extraterrestrial threat affected Bangladesh, how could AI support early warning, emergency response, and civilian safety?",
+        "Could advanced AI systems act against human interests, and which safeguards could reduce that risk?",
+        "How could a small AI startup compete with giant technology companies, and what limits would it face?"
     ]
     queue_context = ""
     for starter in starter_topics:
