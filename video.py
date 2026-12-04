@@ -458,7 +458,7 @@ def main():
   # If the first query returns visually irrelevant clips, retry once with a
   # narration-derived alternative instead of immediately failing the whole render.
   narration_terms=[w for w in re.findall(r"[A-Za-z]{3,}",texts[i].lower())
-                  if w not in {"the","and","for","with","from","into","that","this","you","your","can","could","would","should","have","has","are","was","were","will","what","when","where","which","their","they","them","then","than","about","also","just","more","most","very"}]
+                  if w not in {"the","and","for","with","from","into","that","this","you","your","can","could","would","should","have","has","are","was","were","will","what","when","where","which","their","they","them","then","than","about","also","just","more","most","very","instead","people","person","looking","using","use","used","make","made","get","got","like","such","while","because","there","here","these","those","its","our","but","not","all","one","two","how","why","who","his","her","she","him"}]
   narration_query=" ".join(narration_terms[:5])
   if narration_query and narration_query not in search_list:
    search_list.append(narration_query[:70])
@@ -489,6 +489,7 @@ def main():
                         "query":search_term})
     except GeminiVisionUnavailable as error:
      vision_disabled=True
+     vision_client=None
      print(str(error),flush=True)
    if vision_client is None:
     # Honest degraded mode: only use a candidate with meaningful overlap between
@@ -518,7 +519,7 @@ def main():
   if not accepted:
    save(O/"visual_match_report.json",{"status":"FAILED_SCENE_MATCH","failed_scene":i+1,
         "spoken_text":texts[i],"search_queries_attempted":search_list,"rejected_candidates":rejected})
-   raise RuntimeError("No Pixabay clip passed frame-level visual matching for scene "+str(i+1)+
+   raise RuntimeError("No sufficiently relevant Pixabay clip was found for scene "+str(i+1)+
                       " after alternate scene-specific searches. Refusing unrelated footage.");
   accepted.sort(key=lambda item:item[0],reverse=True)
   vision_score,h_entry=accepted[0]
