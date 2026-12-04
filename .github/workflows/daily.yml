@@ -46,14 +46,6 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python main.py
 
-      - name: Preserve topic history immediately
-        run: |
-          git config user.name "TechPilot AI Bot"
-          git config user.email "bot@users.noreply.github.com"
-          git add output/content_history.json
-          git diff --cached --quiet || git commit -m "Record today's generated topic"
-          git push
-
       - name: Generate Zuri AI narration
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -114,6 +106,16 @@ jobs:
           report = json.loads(quality.read_text(encoding="utf-8"))
           if report.get("status") != "PASS" or int(report.get("scene_count", 0)) < 12:
               raise SystemExit("Automated edit quality gate did not pass.")
+          if not report.get("all_scenes_passed_frame_verification"):
+              raise SystemExit("At least one scene did not pass frame-level visual verification.")
+          if not report.get("all_scenes_have_source"):
+              raise SystemExit("A scene is missing its footage source attribution.")
+          if int(report.get("unique_footage_count", 0)) != int(report.get("scene_count", 0)):
+              raise SystemExit("The edit contains reused or missing footage.")
+          if not report.get("opening_impact_sfx") or not report.get("transition_whoosh_sfx"):
+              raise SystemExit("Required sound-design layers are missing.")
+          if not report.get("caption_file") or not report.get("music_track_seeded_by_daily_topic"):
+              raise SystemExit("Captions or background music layer are missing.")
           print(f"Vertical Shorts video, thumbnail and edit quality validation passed: {video.stat().st_size} bytes")
           PY
 
