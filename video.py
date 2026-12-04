@@ -230,9 +230,21 @@ def main():
   raise RuntimeError(f"Voice/script transcript mismatch ({transcript_match:.0%}); refusing to publish a badly synced edit.")
  if not 35 <= duration <= 75:
   raise RuntimeError(f"Narration duration outside Shorts target: {duration:.1f}s")
+ # Build meaning-led visual beats: honor punctuation and natural speech pauses,
+ # then use a bounded duration/word count so the edit stays visually dynamic.
  groups=[]; cur=[]; start=words[0]["start"]
+ continuation_words={"and","but","because","so","to","of","for","with","that","which","who","when","while","if","as","the","a","an","in","on","at","by","from","into"}
  for w in words:
-  if cur and (w["end"]-start>=2.2 or len(cur)>=7):groups.append(cur);cur=[];start=w["start"]
+  if cur:
+   previous=cur[-1]
+   gap=float(w["start"])-float(previous["end"])
+   elapsed=float(previous["end"])-float(start)
+   previous_token=re.sub(r"[^a-z']","",previous["word"].lower())
+   punctuation=bool(re.search(r"[.!?;:]$",previous["word"]))
+   natural_pause=gap>=0.32
+   max_beat=(elapsed>=2.55 or len(cur)>=9) and previous_token not in continuation_words
+   if punctuation or natural_pause or max_beat:
+    groups.append(cur);cur=[];start=w["start"]
   cur.append(w)
  if cur:groups.append(cur)
  texts=[" ".join(w["word"] for w in g) for g in groups]
