@@ -31,26 +31,39 @@ def load(p,d):
  except:return d
 def save(p,x):Path(p).write_text(json.dumps(x,indent=2,ensure_ascii=False),encoding="utf-8")
 def gemini_vision_generate_with_retry(client, **kwargs):
- # Gemini Vision can temporarily return 429/500/503/504 during demand spikes.
- # Retry only transient service/rate-limit failures; do not hide permanent errors.
+ # Use a second supported multimodal model if the primary model is temporarily unavailable.
+ primary=kwargs.get("model") or os.getenv("GEMINI_VISION_MODEL","gemini-3.8-flash")
+ fallback=os.getenv("GEMINI_VISION_FALLBACK_MODEL","gemini-3.5-flash-lite")
+ models=list(dict.fromkeys([primary,fallback]))
  transient_codes={"429","500","502","503","504"}
  last_error=None
- for attempt in range(5):
-  try:
-   return client.models.generate_content(**kwargs)
-  except Exception as error:
-   last_error=error
-   code=str(getattr(error,"code","") or getattr(error,"status_code",""))
-   message=str(error).upper()
-   transient=(code in transient_codes or any(
-    (str(n)+" ") in message or (" "+str(n)) in message for n in transient_codes
-   ) or "RESOURCE_EXHAUSTED" in message or "UNAVAILABLE" in message)
-   if not transient or attempt==4:
-    raise
-   delay=min(30,3*(2**attempt))
-   print("Gemini Vision temporary error; retry",attempt+1,"of 4 in",delay,"seconds:",str(error)[:240],flush=True)
-   time.sleep(delay)
- raise last_error
+ for model_name in models:
+  for attempt in range(3):
+   try:
+    request=dict(kwargs);request["model"]=model_name
+    return client.models.generate_content(**request)
+   except Exception as error:
+    last_error=error
+    code=str(getattr(error,"code","") or getattr(error,"status_code",""))
+    message=str(error).upper()
+    transient=(code in transient_codes or any(
+     (str(n)+" ") in message or (" "+str(n)) in message for n in transient_codes
+    ) or "RESOURCE_EXHAUSTED" in message or "UNAVAILABLE" in message or "INTERNAL" in message)
+    if not transient:
+     raise
+    if attempt<2:
+     delay=2**(attempt+1)
+     print("Gemini Vision model",model_name,"temporarily unavailable; retry",
+           attempt+1,"of 2 in",delay,"seconds:",str(error)[:200],flush=True)
+     time.sleep(delay)
+    else:
+     print("Gemini Vision model",model_name,"still unavailable after 3 attempts.",flush=True)
+  if model_name!=models[-1]:
+   print("Switching Gemini Vision to fallback model:",fallback,flush=True)
+ raise RuntimeError(
+  "Gemini Vision primary and fallback models were unavailable. "
+  "No unverified footage was accepted. Last error: "+str(last_error)
+ ) from last_error
 
 def inspect_candidates_with_vision(client, scene_text, search_query, candidates):
  # Inspect real frames from several Pixabay candidates in one multimodal request.
