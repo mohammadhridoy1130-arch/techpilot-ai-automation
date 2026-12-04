@@ -79,6 +79,7 @@ class GeminiVisionFallbackTests(unittest.TestCase):
         client = FakeClient([
             TemporaryGeminiError(503, "503 UNAVAILABLE"),
             TemporaryGeminiError(503, "503 UNAVAILABLE"),
+            TemporaryGeminiError(503, "503 UNAVAILABLE"),
         ])
 
         with self.assertRaisesRegex(video.GeminiVisionUnavailable, "primary and fallback"):
