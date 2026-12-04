@@ -15,9 +15,9 @@ Channel topics: practical AI tools, business software, automation,
 productivity, and useful technology.
 
 AUDIENCE AND VALUE:
-- Speak to curious everyday viewers, creators, students, and professionals.
+- Speak to curious everyday viewers, students, founders, football fans, and people interested in science and the future.
 - Choose one specific problem or surprising useful idea per video.
-- Give the viewer a concrete takeaway they can use immediately.
+- Give the viewer a clear insight, practical preparedness takeaway, realistic business step, or evidence-based conclusion.
 - Prefer topics with a clear demonstration, comparison, mistake to avoid,
   hidden workflow, or before-and-after result.
 - Avoid broad, generic topics that could describe hundreds of videos.
@@ -51,7 +51,7 @@ RETENTION-FIRST SCRIPT:
 - Do not make unsupported claims that a tool is free, saves a precise amount of time,
   replaces a job, or works with a particular integration. Clearly qualify paid, beta,
   region-limited, or changing features when relevant.
-- Prefer one useful idea explained deeply over a shallow list of unrelated tools.
+- Prefer one big question or scenario explained deeply over a shallow list of unrelated facts or tools.
   If a list is genuinely the best format, each item must solve a distinct problem.
 - Write for spoken delivery: varied sentence lengths, contractions, natural transitions,
   and one thought per breath. Avoid repetitive sentence openings and robotic phrasing.
@@ -238,11 +238,38 @@ def generate_short():
         + "\nCreate a genuinely fresh idea, not just a new title for an old idea."
     )
 
+    starter_topics = [
+        "If AI systems ever turned against humanity: realistic warning signs, safeguards, and what ordinary people and Bangladesh should do.",
+        "Could one person build a major AI company? A realistic step-by-step business model using AI agents, a narrow customer problem, and human oversight.",
+        "How elite football uses AI: verified public examples in scouting, tactics, training, and injury prevention.",
+        "Could AI help humanity search for or communicate with extraterrestrial intelligence? Separate real science from speculation.",
+        "If AI ever detected or communicated with alien intelligence, what realistic risks and benefits might humanity face?",
+        "If an imagined extraterrestrial threat affected Bangladesh, how could AI support early warning, emergency response, and civilian safety?",
+        "Could advanced AI systems act against human interests, and which safeguards could reduce that risk?",
+        "How could a small AI startup compete with giant technology companies, and what limits would it face?"
+    ]
+    queue_context = ""
+    for starter in starter_topics:
+        if not any(token_similarity(starter, old) >= 0.34 for old in recent_topics):
+            queue_context = (
+                "\\n\\nNEXT EDITORIAL PRIORITY — FOLLOW THIS TOPIC FOR THE NEXT VIDEO:\\n"
+                + starter
+                + "\\nBuild the entire Short around this exact subject. Do not switch back to generic "
+                  "productivity tutorials. Give it a strong, balanced, evidence-aware story angle."
+            )
+            break
+    if not queue_context:
+        queue_context = (
+            "\\n\\nEDITORIAL DIRECTION: Choose a fresh, high-curiosity topic about AI's future, "
+            "AI-powered entrepreneurship, elite sports, space/alien science, or Bangladesh-relevant "
+            "AI scenarios. Do not default to ordinary software tutorials."
+        )
+
     for attempt in range(3):
         try:
             response = client.interactions.create(
                 model=MODEL,
-                input=PROMPT + history_prompt + build_analytics_feedback() + (
+                input=PROMPT + history_prompt + queue_context + build_analytics_feedback() + (
                     "\n\nIMPORTANT: Your previous attempt repeated an existing title. "
                     "Choose a completely different topic, example, and title."
                     if attempt > 0 else ""
