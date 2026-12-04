@@ -178,7 +178,9 @@ def generate_short():
         + "\nCreate a genuinely fresh idea, not just a new title for an old idea."
     )
 
-    # First complete the 15 newly requested starter topics in this exact order.\n    # Then continue with the earlier editorial queue and finally rotate across all combined pillars.\n    starter_topics = [
+    # First complete the 15 newly requested starter topics in this exact order.
+    # Then continue with the earlier editorial queue and finally rotate across all combined pillars.
+    starter_topics = [
         "Could a poor rickshaw driver use AI to build a company that challenges billionaires? A realistic path, first customer, and hard limits.",
         "Could one person build a billion-dollar-scale company with AI agents? What would the first tiny team and business model look like?",
         "Could an AI-made movie ever earn 10 billion dollars? Explore the fictional blockbuster scenario and the real economics of filmmaking.",
@@ -207,14 +209,14 @@ def generate_short():
     for starter in starter_topics:
         if not any(token_similarity(starter, old) >= 0.34 for old in recent_topics):
             queue_context = (
-                "\\n\\nNEXT EDITORIAL PRIORITY — FOLLOW THIS TOPIC FOR THE NEXT VIDEO:\\n"
+                "\n\nNEXT EDITORIAL PRIORITY — FOLLOW THIS TOPIC FOR THE NEXT VIDEO:\n"
                 + starter
-                + "\\nBuild the entire Short around this exact subject. Keep it factual, vivid, balanced, and visually concrete. Do not switch back to generic productivity tutorials."
+                + "\nBuild the entire Short around this exact subject. Keep it factual, vivid, balanced, and visually concrete. Do not switch back to generic productivity tutorials."
             )
             break
     if not queue_context:
         queue_context = (
-            "\\n\\nEDITORIAL DIRECTION: Invent a new high-curiosity topic from the expanded TechPilot AI universe. "
+            "\n\nEDITORIAL DIRECTION: Invent a new high-curiosity topic from the expanded TechPilot AI universe. "
             "Combine different pillars, protagonists, settings, constraints, and consequences. Avoid repeating old premises."
         )
 
