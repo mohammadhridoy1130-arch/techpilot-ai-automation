@@ -84,8 +84,16 @@ def make_audio_layers(duration,scene_starts,topic=""):
    music[pos:pos+size]+=noise*0.0018
  fade=np.minimum(1.0,np.minimum(t/1.0,(duration-t)/1.3)).clip(0,1)
  music*=fade
- # Distinct original transition accents; timing and timbre vary by scene and day.
+ # Distinct original transition accents plus a restrained opening impact.
  sfx=np.zeros(n,dtype=np.float32)
+ hook_size=min(int(0.34*sr),n-int(0.08*sr))
+ if hook_size>0:
+  hx=np.arange(hook_size,dtype=np.float32)/sr
+  henv=np.exp(-hx*13)
+  hfreq=52+115*np.exp(-hx*18)
+  hphase=2*np.pi*np.cumsum(hfreq)/sr
+  hnoise=rng.normal(0,1,hook_size).astype(np.float32)
+  sfx[int(0.08*sr):int(0.08*sr)+hook_size]+=(np.sin(hphase)*0.055+hnoise*0.018)*henv
  for idx,cut in enumerate(scene_starts[1:]):
   pos=max(0,int((cut-0.10)*sr));size=min(int(0.24*sr),n-pos)
   if size<=0:continue
@@ -284,7 +292,9 @@ def main():
   else:
    zoom="min(zoom+0.00055,1.055)"; x="iw/2-(iw/zoom/2)"; y="ih/2-(ih/zoom/2)+(ih-ih/zoom)*0.32"
   vf=(f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
-      f"eq=contrast=1.10:saturation=1.16,unsharp=5:5:0.4,"
+      f"eq=contrast=1.12:saturation=1.18:gamma=1.02,"
+      "colorbalance=rs=0.025:gs=0.008:bs=-0.018:rm=0.012:gm=0.004:bm=-0.008,"
+      "vignette=PI/5,unsharp=5:5:0.45,"
       f"zoompan=z='{zoom}':x='{x}':y='{y}':d=1:s=1080x1920:fps=30,"
       "format=yuv420p")
   run([FF,"-y","-stream_loop","-1","-i",str(src),"-t",str(part_length),"-vf",vf,"-an","-c:v","libx264","-preset","veryfast","-crf","21",str(part)])
@@ -310,8 +320,9 @@ PlayResX: 1080
 PlayResY: 1920
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,DejaVu Sans,66,&H00FFFFFF,&H0000D7FF,&H00101010,&H90000000,-1,0,0,0,100,100,0,0,1,5,2,2,90,90,390,1
-Style: Hook,DejaVu Sans,78,&H0000E6FF,&H00FFFFFF,&H00101010,&H90000000,-1,0,0,0,100,100,0,0,1,5,3,8,80,80,260,1
+Style: Default,DejaVu Sans,72,&H00FFFFFF,&H0000D7FF,&H00101010,&H90000000,-1,0,0,0,100,100,0,0,1,6,3,2,76,76,430,1
+Style: Hook,DejaVu Sans,86,&H0000E6FF,&H00FFFFFF,&H00101010,&H90000000,-1,0,0,0,100,100,0,0,1,6,4,8,70,70,280,1
+Style: Kicker,DejaVu Sans,30,&H00FFFFFF,&H00FFFFFF,&H00101828,&HCC101828,-1,0,0,0,100,100,1,0,3,1,1,8,56,56,360,1
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
@@ -319,10 +330,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
  hook_text=" ".join(hook_words[:6]).replace("{","").replace("}","")
  lines=[header]
  if hook_text:
-  lines.append(f"Dialogue: 1,0:00:00.00,0:00:02.20,Hook,,0,0,0,,{{\\an8\\fad(120,180)}}{hook_text}\n")
- for g in groups:
+  lines.append(f"Dialogue: 1,0:00:00.00,0:00:02.20,Hook,,0,0,0,,{{\\an8\\fad(120,180)\\fscx78\\fscy78\\t(0,220,\\fscx100\\fscy100)}}{hook_text}\n")
+ for scene_index,g in enumerate(groups):
+  scene_end=min(duration,groups[scene_index+1][0]["start"] if scene_index+1<len(groups) else duration)
+  kicker=" ".join(re.sub(r"[^A-Za-z0-9 ]"," ",queries[scene_index]).split()[:4]).upper()[:30]
+  if kicker:
+   lines.append(f"Dialogue: 2,{stamp(g[0]['start'])},{stamp(scene_end)},Kicker,,0,0,0,,{{\\an8\\fad(140,160)\\fscx92\\fscy92\\t(0,160,\\fscx100\\fscy100)}}{kicker}\n")
   karaoke=" ".join(r"{\kf"+str(max(1,round((w["end"]-w["start"])*100)))+"}"+w["word"].replace("{","").replace("}","") for w in g)
-  lines.append(f"Dialogue: 0,{stamp(g[0]['start'])},{stamp(min(duration,g[-1]['end']+.15))},Default,,0,0,0,,{{\\an2\\fad(80,80)}}{karaoke}\n")
+  lines.append(f"Dialogue: 0,{stamp(g[0]['start'])},{stamp(min(duration,g[-1]['end']+.15))},Default,,0,0,0,,{{\\an2\\fad(90,90)\\fscx88\\fscy88\\t(0,150,\\fscx100\\fscy100)}}{karaoke}\n")
  (O/"captions.ass").write_text("".join(lines),encoding="utf-8")
  vf="subtitles=output/captions.ass:fontsdir=/usr/share/fonts/truetype/dejavu"
  make_audio_layers(duration,[g[0]["start"] for g in groups],content.get("topic",""))
