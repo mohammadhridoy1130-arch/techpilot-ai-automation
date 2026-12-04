@@ -117,6 +117,10 @@ jobs:
               raise SystemExit("Visual-match report is missing or inconsistent with the final scene count.")
           if report.get("status") != "PASS" or int(report.get("scene_count", 0)) < 12:
               raise SystemExit("Automated edit quality gate did not pass.")
+          if not 42 <= float(report.get("narration_duration_seconds", 0)) <= 65:
+              raise SystemExit("Narration duration is outside the approved Shorts tolerance.")
+          if not 105 <= int(report.get("script_word_count", 0)) <= 130:
+              raise SystemExit("Narration script is outside the 105-130 word target.")
           if not report.get("all_scenes_passed_frame_verification"):
               raise SystemExit("At least one scene did not pass frame-level visual verification.")
           if not report.get("all_scenes_have_source"):
