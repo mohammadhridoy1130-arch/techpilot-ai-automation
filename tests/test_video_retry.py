@@ -136,5 +136,35 @@ class PixabaySceneSearchTests(unittest.TestCase):
         self.assertTrue(any("invoice" in term.lower() for term in terms))
 
 
+class GeminiQuotaFallbackTests(unittest.TestCase):
+    def test_detects_project_quota_exhaustion(self):
+        error = TemporaryGeminiError(429, "429 RESOURCE_EXHAUSTED quota exceeded")
+        self.assertTrue(video.is_gemini_quota_error(error))
+
+    def test_does_not_treat_service_unavailable_as_quota(self):
+        error = TemporaryGeminiError(503, "503 UNAVAILABLE")
+        self.assertFalse(video.is_gemini_quota_error(error))
+
+    def test_pixabay_tag_relevance_ignores_filler_words(self):
+        hit = {"tags": "rickshaw, driver, smartphone, street, traffic"}
+        score, matched = video.pixabay_tag_relevance(
+            "rickshaw driver looking at a smartphone",
+            "The driver is looking at a smartphone instead of a map",
+            hit,
+        )
+        self.assertGreaterEqual(score, 3)
+        self.assertIn("rickshaw", matched)
+        self.assertIn("smartphone", matched)
+
+    def test_unrelated_pixabay_tags_do_not_pass_relevance_gate(self):
+        hit = {"tags": "abstract technology, glowing brain, digital network"}
+        score, _ = video.pixabay_tag_relevance(
+            "rickshaw driver looking at a smartphone",
+            "A rickshaw driver checks a phone",
+            hit,
+        )
+        self.assertLess(score, 2)
+
+
 if __name__ == "__main__":
     unittest.main()
