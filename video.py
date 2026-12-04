@@ -127,6 +127,20 @@ def inspect_candidates_with_vision(client, scene_text, search_query, candidates)
  return frame_map
 def stamp(t):
  n=int(max(0,t)*100); h,n=divmod(n,360000); m,n=divmod(n,6000); s,c=divmod(n,100); return f"{h}:{m:02d}:{s:02d}.{c:02d}"
+def narration_tempo_plan(duration):
+ # Keep the finished Short inside 45-60 seconds without changing pitch.
+ # Small duration differences are corrected with FFmpeg's pitch-preserving atempo filter.
+ duration=float(duration)
+ if 45.0 <= duration <= 60.0:
+  return None
+ target=46.0 if duration < 45.0 else 59.0
+ factor=duration/target
+ if not 0.85 <= factor <= 1.15:
+  raise RuntimeError(
+   f"Narration is {duration:.1f}s, too far from the 45-60s target for a natural tempo correction. "
+   "Regenerate a longer/shorter script and voice."
+  )
+ return factor,target
 def make_audio_layers(duration,scene_starts,topic=""):
  # Create an original, varied instrumental bed. Daily seed + topic changes tempo,
  # harmony, timbre and percussion so consecutive uploads do not reuse one loop.
@@ -253,9 +267,19 @@ def main():
  if T.exists():shutil.rmtree(T)
  T.mkdir(parents=True)
  content=load(O/"short_content.json",{}); script=content.get("script","").strip()
- duration=MP3(str(V)).info.length
+ original_duration=MP3(str(V)).info.length
+ voice_path=V
+ tempo_plan=narration_tempo_plan(original_duration)
+ if tempo_plan:
+  tempo_factor,target_duration=tempo_plan
+  voice_path=T/"voice_timed.mp3"
+  run([FF,"-y","-i",str(V),"-filter:a",f"atempo={tempo_factor:.6f}",
+       "-codec:a","libmp3lame","-q:a","2",str(voice_path)])
+  print(f"Adjusting narration duration from {original_duration:.1f}s to the 45-60s target "
+        f"using pitch-preserving tempo factor {tempo_factor:.3f}.",flush=True)
+ duration=MP3(str(voice_path)).info.length
  model=WhisperModel("base.en",device="cpu",compute_type="int8")
- segs,_=model.transcribe(str(V),word_timestamps=True,vad_filter=True,beam_size=3)
+ segs,_=model.transcribe(str(voice_path),word_timestamps=True,vad_filter=True,beam_size=3)
  words=[{"word":w.word.strip(),"start":float(w.start),"end":float(w.end)} for s in segs for w in (s.words or []) if w.word.strip()]
  if not words:raise RuntimeError("Speech timing failed")
  # Confirm that the spoken audio still matches the approved script before editing.
@@ -264,8 +288,8 @@ def main():
  transcript_match=difflib.SequenceMatcher(None,expected.split(),spoken.split()).ratio()
  if transcript_match < 0.68:
   raise RuntimeError(f"Voice/script transcript mismatch ({transcript_match:.0%}); refusing to publish a badly synced edit.")
- if not 42 <= duration <= 65:
-  raise RuntimeError(f"Narration duration outside the 45-60 second target tolerance (42-65s): {duration:.1f}s")
+ if not 45 <= duration <= 60:
+  raise RuntimeError(f"Narration duration could not be normalized into the 45-60 second target: {duration:.1f}s")
  # Build meaning-led visual beats: honor punctuation and natural speech pauses,
  # then use a bounded duration/word count so the edit stays visually dynamic.
  groups=[]; cur=[]; start=words[0]["start"]
@@ -488,7 +512,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
               "[1:a]volume=1.0[voice];[3:a]volume=0.55[sfx];"
               "[voice][ducked][sfx]amix=inputs=3:duration=first:dropout_transition=0:normalize=0,"
               "alimiter=limit=0.95[aout]")
- run([FF,"-y","-i",str(silent),"-i",str(V),"-i",str(O/"music_bed.wav"),"-i",str(O/"scene_sfx.wav"),
+ run([FF,"-y","-i",str(silent),"-i",str(voice_path),"-i",str(O/"music_bed.wav"),"-i",str(O/"scene_sfx.wav"),
       "-filter_complex",audio_graph,"-map","[vout]","-map","[aout]","-t",str(duration),"-r","30",
       "-c:v","libx264","-preset","veryfast","-crf","20","-c:a","aac","-b:a","192k","-movflags","+faststart",str(OUT)])
  create_thumbnail(OUT,content.get("title","TechPilot AI"))
@@ -498,6 +522,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   "status":"PASS",
   "voice_script_match":round(transcript_match,4),
   "narration_duration_seconds":round(duration,2),
+  "original_narration_duration_seconds":round(original_duration,2),
+  "narration_tempo_adjustment_applied":bool(tempo_plan),
+  "narration_tempo_factor":round(tempo_plan[0],4) if tempo_plan else 1.0,
   "target_duration_seconds":[45,60],
   "script_word_count":len(script.split()),
   "scene_count":len(groups),
