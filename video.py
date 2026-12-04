@@ -30,6 +30,28 @@ def load(p,d):
  try:return json.loads(Path(p).read_text(encoding="utf-8"))
  except:return d
 def save(p,x):Path(p).write_text(json.dumps(x,indent=2,ensure_ascii=False),encoding="utf-8")
+def gemini_vision_generate_with_retry(client, **kwargs):
+ # Gemini Vision can temporarily return 429/500/503/504 during demand spikes.
+ # Retry only transient service/rate-limit failures; do not hide permanent errors.
+ transient_codes={"429","500","502","503","504"}
+ last_error=None
+ for attempt in range(5):
+  try:
+   return client.models.generate_content(**kwargs)
+  except Exception as error:
+   last_error=error
+   code=str(getattr(error,"code","") or getattr(error,"status_code",""))
+   message=str(error).upper()
+   transient=(code in transient_codes or any(
+    (str(n)+" ") in message or (" "+str(n)) in message for n in transient_codes
+   ) or "RESOURCE_EXHAUSTED" in message or "UNAVAILABLE" in message)
+   if not transient or attempt==4:
+    raise
+   delay=min(30,3*(2**attempt))
+   print("Gemini Vision temporary error; retry",attempt+1,"of 4 in",delay,"seconds:",str(error)[:240],flush=True)
+   time.sleep(delay)
+ raise last_error
+
 def inspect_candidates_with_vision(client, scene_text, search_query, candidates):
  # Inspect real frames from several Pixabay candidates in one multimodal request.
  # This is stronger than tag matching, but remains an AI estimate rather than a guarantee.
@@ -68,7 +90,8 @@ def inspect_candidates_with_vision(client, scene_text, search_query, candidates)
    contents.append(types.Part.from_bytes(data=jpg.read_bytes(),mime_type="image/jpeg"))
  if not frame_map:
   raise RuntimeError("No candidate frames could be prepared for visual matching.")
- response=client.models.generate_content(
+ response=gemini_vision_generate_with_retry(
+  client,
   model=os.getenv("GEMINI_VISION_MODEL","gemini-3.8-flash"),
   contents=contents,
   config={"response_mime_type":"application/json","temperature":0.1}
