@@ -294,25 +294,8 @@ def main():
   for term in [q,shortq]:
    term=" ".join(term.split())[:70]
    if term and term not in search_list:search_list.append(term)
-  choices=[]; all_hits=[]
-  for term in search_list:
-   item=cache.get(term.lower(),{})
-   if time.time()-item.get("time",0)>86400:
-    r=get_retry("https://pixabay.com/api/videos/",params={"key":PK,"q":term,"per_page":50,"safesearch":"true","video_type":"all"},timeout=35)
-    item={"time":time.time(),"hits":r.json().get("hits",[])};cache[term.lower()]=item
-   for hit in item.get("hits",[]):
-    vv=hit.get("videos",{});uu=vv.get("medium",{}).get("url") or vv.get("small",{}).get("url")
-    if uu and uu.startswith("https://cdn.pixabay.com/video/"):
-     all_hits.append(hit)
-     if str(hit.get("id")) not in used and str(hit.get("id")) not in recent_clip_ids:choices.append(hit)
-   if choices:break
-  # Never reuse a clip already used in this video or any previous daily package.
-  # If Pixabay has no fresh matching clip, fail clearly rather than repeat old footage.
-  if not choices:
-   raise RuntimeError("No unused, scene-relevant Pixabay footage found for scene "+str(i+1)+": "+q+". Refusing to insert generic or previously used footage.")
-  # Prefer semantic tag overlap first; resolution/popularity only break ties.
-  q_tokens=set(re.findall(r"[a-z]{3,}",(q+" "+texts[i]).lower()))
   # Expand concrete concepts into close visual synonyms, not generic unrelated footage.
+  q_tokens=set(re.findall(r"[a-z]{3,}",(q+" "+texts[i]).lower()))
   visual_synonyms={
    "spreadsheet":{"computer","office","business","data","laptop"},
    "invoice":{"business","office","computer","paperwork","finance"},
@@ -338,29 +321,48 @@ def main():
    vv=hit.get("videos",{});med=vv.get("medium",{}) or vv.get("small",{})
    pixels=int(med.get("width",0))*int(med.get("height",0))
    return (len(q_tokens & tags),pixels,int(hit.get("likes",0)),int(hit.get("downloads",0)))
-  choices.sort(key=clip_score,reverse=True)
-  # Pixabay tags are only a shortlist signal. Gemini vision must inspect actual frames
-  # before any clip can enter the final edit.
-  if clip_score(choices[0])[0] < 1:
-   raise RuntimeError("Pixabay candidates did not match narration keywords for scene "+str(i+1)+": "+q)
   vision_client=genai.Client(api_key=GK) if GK else None
   if vision_client is None:
    raise RuntimeError("GEMINI_API_KEY is required for frame-level visual verification.")
-  shortlist=choices[:4]
-  vision_candidates=inspect_candidates_with_vision(vision_client,texts[i],q,shortlist)
-  accepted=[]
-  for candidate_id,entry in vision_candidates.items():
-   verdict=entry["vision"]
-   if verdict["verdict"]=="match" and verdict["relevance_score"]>=78:
-    accepted.append((verdict["relevance_score"],entry))
+  accepted=[]; rejected=[]; successful_query=""
+  # If the first query returns visually irrelevant clips, retry once with a
+  # narration-derived alternative instead of immediately failing the whole render.
+  narration_terms=[w for w in re.findall(r"[A-Za-z]{3,}",texts[i].lower())
+                  if w not in {"the","and","for","with","from","into","that","this","you","your","can","could","would","should","have","has","are","was","were","will","what","when","where","which","their","they","them","then","than","about","also","just","more","most","very"}]
+  narration_query=" ".join(narration_terms[:5])
+  if narration_query and narration_query not in search_list:
+   search_list.append(narration_query[:70])
+  for search_term in search_list[:3]:
+   item=cache.get(search_term.lower(),{})
+   if time.time()-item.get("time",0)>86400:
+    r=get_retry("https://pixabay.com/api/videos/",params={"key":PK,"q":search_term,"per_page":50,"safesearch":"true","video_type":"all"},timeout=35)
+    item={"time":time.time(),"hits":r.json().get("hits",[])};cache[search_term.lower()]=item
+   choices=[]
+   for hit in item.get("hits",[]):
+    vv=hit.get("videos",{});uu=vv.get("medium",{}).get("url") or vv.get("small",{}).get("url")
+    if uu and uu.startswith("https://cdn.pixabay.com/video/") and str(hit.get("id")) not in used and str(hit.get("id")) not in recent_clip_ids:
+     choices.append(hit)
+   choices.sort(key=clip_score,reverse=True)
+   if not choices or clip_score(choices[0])[0] < 1:
+    print("No keyword-relevant candidates for scene",i+1,"query:",search_term)
+    continue
+   vision_candidates=inspect_candidates_with_vision(vision_client,texts[i],search_term,choices[:4])
+   for candidate_id,entry in vision_candidates.items():
+    verdict=entry["vision"]
+    if verdict["verdict"]=="match" and verdict["relevance_score"]>=78:
+     accepted.append((verdict["relevance_score"],entry))
+    else:
+     rejected.append({"video_id":candidate_id,"score":verdict["relevance_score"],
+                      "verdict":verdict["verdict"],"visual_summary":verdict["visual_summary"],
+                      "query":search_term})
+   if accepted:
+    successful_query=search_term
+    break
   if not accepted:
-   rejected=[{"video_id":vid,"score":entry["vision"]["relevance_score"],
-              "verdict":entry["vision"]["verdict"],"visual_summary":entry["vision"]["visual_summary"]}
-             for vid,entry in vision_candidates.items()]
    save(O/"visual_match_report.json",{"status":"FAILED_SCENE_MATCH","failed_scene":i+1,
-        "spoken_text":texts[i],"search_query":q,"rejected_candidates":rejected})
+        "spoken_text":texts[i],"search_queries_attempted":search_list[:3],"rejected_candidates":rejected})
    raise RuntimeError("No Pixabay clip passed frame-level visual matching for scene "+str(i+1)+
-                      ". The engine refused unrelated footage instead of forcing a bad match.")
+                      " after alternate scene-specific searches. Refusing unrelated footage.");
   accepted.sort(key=lambda item:item[0],reverse=True)
   vision_score,h_entry=accepted[0]
   h=h_entry["candidate"];vid=str(h["id"]);src=h_entry["src"]
@@ -390,7 +392,7 @@ def main():
       f"zoompan=z='{zoom}':x='{x}':y='{y}':d=1:s=1080x1920:fps=30,"
       "format=yuv420p")
   run([FF,"-y","-stream_loop","-1","-i",str(src),"-t",str(part_length),"-vf",vf,"-an","-c:v","libx264","-preset","veryfast","-crf","21",str(part)])
-  parts.append(part);credits.append({"scene":i+1,"start_seconds":round(start,3),"end_seconds":round(end,3),"spoken_text":texts[i],"search_query":q,"video_id":vid,"creator":h.get("user","Unknown"),"source":h.get("pageURL",""),"tag_match_score":clip_score(h)[0],"visual_match_score":vision_score,"visual_verdict":h_entry["vision"]["verdict"],"visual_description":h_entry["vision"]["visual_summary"],"visual_match_reason":h_entry["vision"]["reason"]})
+  parts.append(part);credits.append({"scene":i+1,"start_seconds":round(start,3),"end_seconds":round(end,3),"spoken_text":texts[i],"search_query":successful_query or q,"video_id":vid,"creator":h.get("user","Unknown"),"source":h.get("pageURL",""),"tag_match_score":clip_score(h)[0],"visual_match_score":vision_score,"visual_verdict":h_entry["vision"]["verdict"],"visual_description":h_entry["vision"]["visual_summary"],"visual_match_reason":h_entry["vision"]["reason"]})
  silent=T/"silent.mp4"
  if len(parts)==1:
   run([FF,"-y","-i",str(parts[0]),"-c","copy",str(silent)])
