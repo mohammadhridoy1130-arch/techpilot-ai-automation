@@ -30,6 +30,65 @@ def load(p,d):
  try:return json.loads(Path(p).read_text(encoding="utf-8"))
  except:return d
 def save(p,x):Path(p).write_text(json.dumps(x,indent=2,ensure_ascii=False),encoding="utf-8")
+def inspect_candidates_with_vision(client, scene_text, search_query, candidates):
+ # Inspect real frames from several Pixabay candidates in one multimodal request.
+ # This is stronger than tag matching, but remains an AI estimate rather than a guarantee.
+ from google.genai import types
+ contents=[
+  "You are checking whether stock-video footage literally illustrates a spoken narration segment. "
+  "For each candidate, inspect BOTH supplied frames. Judge visible objects/actions, not metadata or filename. "
+  "Do not give credit for generic computers, office workers, or abstract technology unless the narration asks for them. "
+  "Return JSON only: {\"candidates\":[{\"video_id\":\"...\",\"relevance_score\":0-100,"
+  "\"verdict\":\"match|partial|mismatch\",\"visual_summary\":\"...\",\"reason\":\"...\"}]}. "
+  "A match means the visible scene clearly supports the actual spoken idea; partial means only broadly related. "
+  "Be strict. Narration: "+scene_text+". Pixabay search phrase: "+search_query+"."
+ ]
+ frame_map={}
+ for candidate in candidates:
+  vid=str(candidate["id"])
+  vv=candidate.get("videos",{})
+  med=vv.get("medium",{}) or vv.get("small",{})
+  url=med.get("url") or vv.get("small",{}).get("url")
+  if not url: continue
+  src=T/f"vision_candidate_{vid}.mp4"
+  r=get_retry(url,timeout=70)
+  src.write_bytes(r.content)
+  duration=float(med.get("duration") or vv.get("small",{}).get("duration") or candidate.get("duration") or 0)
+  points=[max(0.1,duration*0.25),max(0.2,duration*0.72)] if duration>0 else [0.7,1.7]
+  frame_paths=[]
+  for frame_no,point in enumerate(points):
+   jpg=T/f"vision_{vid}_{frame_no}.jpg"
+   run([FF,"-y","-ss",str(point),"-i",str(src),"-frames:v","1","-vf","scale=512:-2","-q:v","5",str(jpg)])
+   if not jpg.exists() or jpg.stat().st_size<1000:
+    raise RuntimeError("Could not extract visual-check frame for Pixabay clip "+vid)
+   frame_paths.append(jpg)
+  frame_map[vid]={"candidate":candidate,"src":src,"frames":frame_paths}
+  contents.append("Candidate video_id="+vid+"; frame 1 then frame 2 follow.")
+  for jpg in frame_paths:
+   contents.append(types.Part.from_bytes(data=jpg.read_bytes(),mime_type="image/jpeg"))
+ if not frame_map:
+  raise RuntimeError("No candidate frames could be prepared for visual matching.")
+ response=client.models.generate_content(
+  model=os.getenv("GEMINI_VISION_MODEL","gemini-3.8-flash"),
+  contents=contents,
+  config={"response_mime_type":"application/json","temperature":0.1}
+ )
+ raw=(response.text or "").strip()
+ raw=raw.replace(chr(96)*3+"json","").replace(chr(96)*3,"").strip()
+ data=json.loads(raw)
+ results=data.get("candidates",[]) if isinstance(data,dict) else []
+ indexed={str(x.get("video_id")):x for x in results if isinstance(x,dict)}
+ for vid,entry in frame_map.items():
+  verdict=indexed.get(vid,{})
+  try: score=max(0,min(100,int(verdict.get("relevance_score",0))))
+  except: score=0
+  entry["vision"]={
+   "relevance_score":score,
+   "verdict":str(verdict.get("verdict","mismatch")).lower(),
+   "visual_summary":str(verdict.get("visual_summary","")),
+   "reason":str(verdict.get("reason","No reliable vision verdict returned."))
+  }
+ return frame_map
 def stamp(t):
  n=int(max(0,t)*100); h,n=divmod(n,360000); m,n=divmod(n,6000); s,c=divmod(n,100); return f"{h}:{m:02d}:{s:02d}.{c:02d}"
 def make_audio_layers(duration,scene_starts,topic=""):
@@ -268,16 +327,39 @@ def main():
    pixels=int(med.get("width",0))*int(med.get("height",0))
    return (len(q_tokens & tags),pixels,int(hit.get("likes",0)),int(hit.get("downloads",0)))
   choices.sort(key=clip_score,reverse=True)
-  # Reject clips whose tags provide no evidence of relevance to the spoken scene.
-  best_overlap=clip_score(choices[0])[0]
-  if best_overlap < 1:
+  # Pixabay tags are only a shortlist signal. Gemini vision must inspect actual frames
+  # before any clip can enter the final edit.
+  if clip_score(choices[0])[0] < 1:
    raise RuntimeError("Pixabay candidates did not match narration keywords for scene "+str(i+1)+": "+q)
-  h=choices[0]; vid=str(h["id"]);used.add(vid); recent_clip_ids.add(vid)
-  clip_history.append({"video_id":vid,"selected_at":time.time(),"query":q})
+  vision_client=genai.Client(api_key=GK) if GK else None
+  if vision_client is None:
+   raise RuntimeError("GEMINI_API_KEY is required for frame-level visual verification.")
+  shortlist=choices[:4]
+  vision_candidates=inspect_candidates_with_vision(vision_client,texts[i],q,shortlist)
+  accepted=[]
+  for candidate_id,entry in vision_candidates.items():
+   verdict=entry["vision"]
+   if verdict["verdict"]=="match" and verdict["relevance_score"]>=78:
+    accepted.append((verdict["relevance_score"],entry))
+  if not accepted:
+   rejected=[{"video_id":vid,"score":entry["vision"]["relevance_score"],
+              "verdict":entry["vision"]["verdict"],"visual_summary":entry["vision"]["visual_summary"]}
+             for vid,entry in vision_candidates.items()]
+   save(O/"visual_match_report.json",{"status":"FAILED_SCENE_MATCH","failed_scene":i+1,
+        "spoken_text":texts[i],"search_query":q,"rejected_candidates":rejected})
+   raise RuntimeError("No Pixabay clip passed frame-level visual matching for scene "+str(i+1)+
+                      ". The engine refused unrelated footage instead of forcing a bad match.")
+  accepted.sort(key=lambda item:item[0],reverse=True)
+  vision_score,h_entry=accepted[0]
+  h=h_entry["candidate"];vid=str(h["id"]);src=h_entry["src"]
+  used.add(vid);recent_clip_ids.add(vid)
+  clip_history.append({"video_id":vid,"selected_at":time.time(),"query":q,"vision_score":vision_score})
   save(clip_history_path,clip_history)
   v=h["videos"];url=v.get("medium",{}).get("url") or v["small"]["url"]
+  part=T/f"part{i}.mp4"
+  v=h["videos"];url=v.get("medium",{}).get("url") or v["small"]["url"]
   src=T/f"src{i}.mp4";part=T/f"part{i}.mp4"
-  r=get_retry(url,timeout=70);src.write_bytes(r.content)
+  # The source file was downloaded and frame-checked before selection.
   # Extend non-final scenes so crossfades preserve the narration timeline.
   part_length=length+(transition if i<len(groups)-1 else 0)
   scene_lengths.append(length)
@@ -298,7 +380,7 @@ def main():
       f"zoompan=z='{zoom}':x='{x}':y='{y}':d=1:s=1080x1920:fps=30,"
       "format=yuv420p")
   run([FF,"-y","-stream_loop","-1","-i",str(src),"-t",str(part_length),"-vf",vf,"-an","-c:v","libx264","-preset","veryfast","-crf","21",str(part)])
-  parts.append(part);credits.append({"scene":i+1,"spoken_text":texts[i],"search_query":q,"video_id":vid,"creator":h.get("user","Unknown"),"source":h.get("pageURL",""),"tag_match_score":clip_score(h)[0]})
+  parts.append(part);credits.append({"scene":i+1,"start_seconds":round(start,3),"end_seconds":round(end,3),"spoken_text":texts[i],"search_query":q,"video_id":vid,"creator":h.get("user","Unknown"),"source":h.get("pageURL",""),"tag_match_score":clip_score(h)[0],"visual_match_score":vision_score,"visual_verdict":h_entry["vision"]["verdict"],"visual_description":h_entry["vision"]["visual_summary"],"visual_match_reason":h_entry["vision"]["reason"]})
  silent=T/"silent.mp4"
  if len(parts)==1:
   run([FF,"-y","-i",str(parts[0]),"-c","copy",str(silent)])
@@ -367,8 +449,12 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   "cinematic_color_grade":"contrast-saturation-colorbalance-vignette",
   "opening_impact_sfx":True,
   "transition_whoosh_sfx":True,
+  "visual_match_verification":"Gemini inspected two extracted frames from up to four shortlisted Pixabay clips per narration segment",
+  "visual_match_threshold":78,
+  "all_scenes_passed_frame_verification":all(item.get("visual_verdict")=="match" and item.get("visual_match_score",0)>=78 for item in credits),
   "visual_scene_records":credits
  }
+ save(O/"visual_match_report.json",{"status":"PASS","verification_model":os.getenv("GEMINI_VISION_MODEL","gemini-3.8-flash"),"minimum_score":78,"sampling":"two frames per candidate clip","scenes":credits})
  if len(groups)<12:
   raise RuntimeError(f"Too few visual changes ({len(groups)} scenes); expected at least 12 for a 45-60 second Short.")
  if len({item["video_id"] for item in credits})!=len(credits):
