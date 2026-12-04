@@ -22,5 +22,11 @@
     "title": "Stop manually sorting client emails into folders",
     "topic": "Business software / Everyday digital problem-solving (Email automation rules)",
     "script": "Client emails are probably burying your inbox right now. Instead of dragging every message into a folder manually, you can set up a basic filter rule in Gmail or Outlook that handles it automatically. Open your email settings, choose filters, and set a rule based on the sender's domain or specific subject keywords. Tell it to skip the inbox and apply a specific label instantly. The catch is that overly broad rules can hide urgent messages, so always add a secondary keyword check. Test it with one client thread today to reclaim twenty minutes of focus."
+  },
+  {
+    "date": "2026-12-04T03:43:57.245701+00:00",
+    "title": "Clean up messy meeting transcripts in one click",
+    "topic": "Business software / Everyday digital problem-solving (Meeting transcript cleanup)",
+    "script": "Your AI meeting notes are full of filler words and rambling paragraphs that nobody will ever read. Instead of editing them manually, drop the raw transcript into Claude or ChatGPT and use this exact cleanup prompt: Rewrite this transcript into a strict decision log. Group by owner, deadline, and next step, and remove all conversational filler. Within seconds, you get a clean, actionable summary instead of a wall of text. The catch is that AI still hallucinates details occasionally, so always scan the action items before sending them to your team. Try this on your next call."
   }
 ]
