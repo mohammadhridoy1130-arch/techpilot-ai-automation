@@ -14,6 +14,38 @@ class CaptionTimestampTests(unittest.TestCase):
         self.assertEqual(video.stamp(-1), "0:00:00.00")
 
 
+
+class ThumbnailStyleTests(unittest.TestCase):
+    def test_automation_topic_uses_workflow_graphics_palette(self):
+        category, accent, accent2, motif = video.thumbnail_style(
+            "AI Automation", "Automate repetitive tasks"
+        )
+        self.assertEqual(category, "AUTOMATION")
+        self.assertEqual(motif, "flow")
+        self.assertNotEqual(accent, accent2)
+
+    def test_productivity_topic_uses_task_graphics(self):
+        category, _, _, motif = video.thumbnail_style(
+            "Productivity", "Clean up meeting transcripts in one click"
+        )
+        self.assertEqual(category, "PRODUCTIVITY")
+        self.assertEqual(motif, "task")
+
+    def test_software_topic_uses_app_window_graphics(self):
+        category, _, _, motif = video.thumbnail_style(
+            "Useful Software", "A better spreadsheet app"
+        )
+        self.assertEqual(category, "SOFTWARE")
+        self.assertEqual(motif, "window")
+
+    def test_unknown_technology_topic_has_safe_default(self):
+        category, _, _, motif = video.thumbnail_style(
+            "Technology", "A new computing idea"
+        )
+        self.assertEqual(category, "AI & TECH")
+        self.assertEqual(motif, "chip")
+
+
 class TemporaryGeminiError(Exception):
     def __init__(self, code, message):
         super().__init__(message)
