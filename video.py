@@ -490,29 +490,33 @@ def main():
     except GeminiVisionUnavailable as error:
      vision_disabled=True
      vision_client=None
+     # A quota failure may happen after several candidate downloads. Remove all
+     # inspection media immediately so fallback cannot exhaust runner storage.
+     for stale in list(T.glob("vision_candidate_*.mp4"))+list(T.glob("vision_*.jpg")):
+      stale.unlink(missing_ok=True)
      print(str(error),flush=True)
    if vision_client is None:
-    # Honest degraded mode: only use a candidate with meaningful overlap between
-    # its Pixabay tags and the actual scene phrase. Never label this as frame-verified.
+    # Rank metadata first; download ONLY the winning clip, never every Pixabay hit.
     ranked=[]
     for hit in choices:
      overlap,matched=pixabay_tag_relevance(search_term,texts[i],hit)
      if overlap>=2:
-      vid=str(hit["id"]);vv=hit.get("videos",{});med=vv.get("medium",{}) or vv.get("small",{})
-      url=med.get("url") or vv.get("small",{}).get("url")
-      if not url:continue
+      ranked.append((overlap,hit,matched))
+    if ranked:
+     ranked.sort(key=lambda item:(item[0],clip_score(item[1])[1],int(item[1].get("downloads",0))),reverse=True)
+     overlap,hit,matched=ranked[0]
+     vid=str(hit["id"]);vv=hit.get("videos",{});med=vv.get("medium",{}) or vv.get("small",{})
+     url=med.get("url") or vv.get("small",{}).get("url")
+     if url:
       src=T/f"vision_candidate_{vid}.mp4"
       response=get_retry(url,timeout=70);src.write_bytes(response.content)
       entry={"candidate":hit,"src":src,"vision":{
        "relevance_score":0,"verdict":"metadata_match","visual_summary":"Not frame-inspected; Pixabay tags overlap: "+", ".join(matched),
        "reason":"Gemini Vision unavailable; selected using scene-keyword overlap only."
       },"metadata_overlap":overlap,"metadata_matched_tags":matched}
-      ranked.append((overlap,entry))
-    if ranked:
-     ranked.sort(key=lambda item:item[0],reverse=True)
-     accepted.append(ranked[0])
-     rejected.extend({"video_id":str(hit["id"]),"score":0,"verdict":"metadata_below_threshold",
-                      "query":search_term} for hit in choices if str(hit["id"])!=str(ranked[0][1]["candidate"]["id"]))
+      accepted.append((overlap,entry))
+      rejected.extend({"video_id":str(other["id"]),"score":0,"verdict":"metadata_below_threshold",
+                       "query":search_term} for other in choices if str(other["id"])!=vid)
    if accepted:
     successful_query=search_term
     break
@@ -524,6 +528,10 @@ def main():
   accepted.sort(key=lambda item:item[0],reverse=True)
   vision_score,h_entry=accepted[0]
   h=h_entry["candidate"];vid=str(h["id"]);src=h_entry["src"]
+  # Keep only the chosen source file; discard all rejected inspection downloads.
+  for stale in list(T.glob("vision_candidate_*.mp4")):
+   if stale != src: stale.unlink(missing_ok=True)
+  for stale in T.glob("vision_*.jpg"): stale.unlink(missing_ok=True)
   used.add(vid);recent_clip_ids.add(vid)
   clip_history.append({"video_id":vid,"selected_at":time.time(),"query":q,"vision_score":vision_score})
   save(clip_history_path,clip_history)
@@ -550,6 +558,8 @@ def main():
       f"zoompan=z='{zoom}':x='{x}':y='{y}':d=1:s=1080x1920:fps=30,"
       "format=yuv420p")
   run([FF,"-y","-stream_loop","-1","-i",str(src),"-t",str(part_length),"-vf",vf,"-an","-c:v","libx264","-preset","veryfast","-crf","21",str(part)])
+  # The scene has been transcoded; the large original Pixabay download is no longer needed.
+  src.unlink(missing_ok=True)
   parts.append(part);credits.append({"scene":i+1,"start_seconds":round(start,3),"end_seconds":round(end,3),"spoken_text":texts[i],"search_query":successful_query or q,"video_id":vid,"creator":h.get("user","Unknown"),"source":h.get("pageURL",""),"tag_match_score":clip_score(h)[0],"visual_match_score":vision_score,"visual_verdict":h_entry["vision"]["verdict"],"visual_description":h_entry["vision"]["visual_summary"],"visual_match_reason":h_entry["vision"]["reason"],"metadata_tag_overlap":h_entry.get("metadata_overlap",0),"metadata_matched_tags":h_entry.get("metadata_matched_tags",[])})
  silent=T/"silent.mp4"
  if len(parts)==1:
@@ -568,6 +578,9 @@ def main():
    previous=output;offset+=scene_lengths[j]
   cmd.extend(["-filter_complex",";".join(filters),"-map",f"[{previous}]","-an","-c:v","libx264","-preset","veryfast","-crf","21",str(silent)])
   run(cmd)
+ # Intermediate scene encodes are no longer needed after the silent master exists.
+ for temporary_part in parts:
+  temporary_part.unlink(missing_ok=True)
  header="""[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
@@ -656,5 +669,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
  if len({item["video_id"] for item in credits})!=len(credits):
   raise RuntimeError("Repeated stock footage detected within this video.")
  save(O/"edit_quality_report.json",quality)
+ # Remove the Whisper-adjusted narration, candidate frames, source clips and silent master.
+ shutil.rmtree(T,ignore_errors=True)
  print("SUCCESS: voice/script match, scene-specific footage, cinematic grade, animated captions and scene labels, opening/transition SFX, daily music, voice ducking, SEO metadata and thumbnail.")
 if __name__=="__main__":main()
