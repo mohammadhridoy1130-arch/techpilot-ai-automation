@@ -291,6 +291,18 @@ def make_audio_layers(duration,scene_starts,topic=""):
  write_stereo(O/"music_bed.wav",music)
  write_stereo(O/"scene_sfx.wav",sfx)
 
+def thumbnail_style(topic,title):
+ subject=(str(topic)+" "+str(title)).lower()
+ if any(k in subject for k in ("automation","workflow","zapier","make.com","automate")):
+  return "AUTOMATION",(0,231,190),(0,139,255),"flow"
+ if any(k in subject for k in ("productivity","focus","task","meeting","calendar","note","transcript")):
+  return "PRODUCTIVITY",(255,190,65),(255,105,85),"task"
+ if any(k in subject for k in ("software","app","tool","browser","website","spreadsheet","document")):
+  return "SOFTWARE",(80,190,255),(143,105,255),"window"
+ if any(k in subject for k in ("security","privacy","password","cyber")):
+  return "SECURITY",(70,235,190),(55,135,255),"shield"
+ return "AI & TECH",(0,220,255),(145,105,255),"chip"
+
 def create_thumbnail(video_path,title,topic=""):
  # Create a subject-aware, cinematic Shorts cover using the actual finished video frame.
  frame=T/"thumbnail_frame.jpg"
@@ -298,17 +310,7 @@ def create_thumbnail(video_path,title,topic=""):
  image=Image.open(frame).convert("RGB")
  image=ImageOps.fit(image,(1080,1920),method=Image.Resampling.LANCZOS)
  title_text=" ".join(re.sub(r"[^A-Za-z0-9 ?!'-]"," ",str(title)).split())
- subject=(str(topic)+" "+title_text).lower()
- if any(k in subject for k in ("automation","workflow","zapier","make.com","automate")):
-  category="AUTOMATION"; accent=(0,231,190); accent2=(0,139,255); motif="flow"
- elif any(k in subject for k in ("productivity","focus","task","meeting","calendar","note","transcript")):
-  category="PRODUCTIVITY"; accent=(255,190,65); accent2=(255,105,85); motif="task"
- elif any(k in subject for k in ("software","app","tool","browser","website","spreadsheet","document")):
-  category="SOFTWARE"; accent=(80,190,255); accent2=(143,105,255); motif="window"
- elif any(k in subject for k in ("security","privacy","password","cyber")):
-  category="SECURITY"; accent=(70,235,190); accent2=(55,135,255); motif="shield"
- else:
-  category="AI & TECH"; accent=(0,220,255); accent2=(145,105,255); motif="chip"
+ category,accent,accent2,motif=thumbnail_style(topic,title_text)
  # Rich dark grade preserves the source frame while creating a clean text-safe zone.
  image=ImageOps.autocontrast(image,cutoff=1)
  image=ImageEnhance.Color(image).enhance(1.20) if "ImageEnhance" in globals() else image
