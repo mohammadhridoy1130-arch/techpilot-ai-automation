@@ -4,6 +4,16 @@ from unittest.mock import patch
 import video
 
 
+class CaptionTimestampTests(unittest.TestCase):
+    def test_ass_timestamp_formats_minutes_seconds_and_centiseconds(self):
+        self.assertEqual(video.stamp(0), "0:00:00.00")
+        self.assertEqual(video.stamp(65.239), "0:01:05.24")
+        self.assertEqual(video.stamp(3661.999), "1:01:02.00")
+
+    def test_ass_timestamp_clamps_negative_values(self):
+        self.assertEqual(video.stamp(-1), "0:00:00.00")
+
+
 class TemporaryGeminiError(Exception):
     def __init__(self, code, message):
         super().__init__(message)
