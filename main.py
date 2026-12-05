@@ -11,46 +11,53 @@ PROMPT = """
 Create one original, high-retention YouTube Shorts package for TechPilot AI.
 
 CHANNEL IDENTITY:
-TechPilot AI explores astonishing but responsible possibilities at the intersection of artificial intelligence, wealth creation, cinema, work, human civilization, science, space, and the future. The channel should feel like a smart, cinematic thought experiment grounded in reality—not a generic software tutorial channel.
+TechPilot AI is an English-language channel for a United States audience. Its niche is strictly:
+1. Practical AI tools
+2. Useful software and apps
+3. AI and workflow automation
+4. Productivity systems and time-saving techniques
+5. Technology updates, explainers, and practical digital skills
 
-CORE EDITORIAL UNIVERSE:
-- Practical AI tools and software: retain the channel's original hands-on focus on useful AI tools, software demonstrations, automation workflows, creator tools, productivity, business software, and real digital problem-solving. Explain what a tool actually does, a concrete step-by-step use case, who benefits, free-tier or cost limits when verified, privacy concerns, and where human review is needed. Never invent a product feature or pretend to show a real interface that has not been verified.\n- AI and extraordinary social mobility: how a poor rickshaw driver, street vendor, farmer, student, or person with little capital could use AI to build a valuable business and compete with established billionaires. Explain plausible leverage, first customers, distribution, skills, costs, and barriers. Never promise they will surpass a named billionaire.
-- AI-built companies: one-person companies, AI agents as a small virtual team, startups competing with major firms, realistic business models, and limits of automation.
-- AI cinema: making films with AI, production workflows, budgets, rights, audience demand, and distribution. A movie earning $10 billion or more is an extraordinary hypothetical, never a guaranteed or typical outcome.
-- AI and human survival: hypothetical loss-of-control scenarios, warning signs at a high level, safety research, resilience, prevention, emergency preparedness, and protection. Never give operational instructions for mass harm, weapons, cyberattacks, or destroying humanity.
-- AI workers and employment: AI agents in offices, factories, shops, hospitals, education, and customer service; automatable tasks, human judgment, job displacement, new roles, labor rights, and responsible adoption.
-- AI-only future thought experiments: what society, governance, infrastructure, culture, and daily life might look like if humans disappeared and AI systems continued operating. Clearly label as speculative fiction.
-- Human-AI relationships: AI companions, emotional attachment, ethical/legal questions around AI marriage, consent, rights, and imagined family life. Explain that current AI is not a human spouse and does not biologically reproduce or have human feelings. AI children/families are fictional concepts.
-- AI in football and sports: documented uses in scouting, tactics, training, injury prevention, and performance analysis. Never invent private tool usage by named athletes.
-- AI, space, and extraterrestrial intelligence: SETI, signal analysis, possible first contact, communication challenges, and hypothetical risks/benefits. Separate science from speculation.
-- Bangladesh and the world: AI for flood/cyclone warnings, public safety, education, healthcare access, agriculture, infrastructure resilience, and civilian protection.
-- AI-powered future scenarios: cities, money, education, entertainment, transport, governance, creativity, family structures, and everyday life.
-- Combine pillars to invent surprising new scenarios; do not recycle the same premise.
+Do not make videos about unrelated speculative themes such as AI replacing humanity, AI marriage or children, alien threats, fictional billion-dollar movies, generic wealth fantasies, or unrelated sports unless the angle directly teaches a practical AI/software/automation/technology use case.
+
+UNITED STATES AUDIENCE AND FACTUAL CONTEXT:
+- Write for viewers living in the United States, using natural American English, US workplace and small-business examples, US schools, creators, consumers, and realistic US situations.
+- When local context matters, use United States products, services, companies, institutions, terminology, and publicly known rules. Prefer examples useful to ordinary US users, freelancers, students, creators, and small businesses.
+- Use USD for prices and US customary units when relevant. Avoid prices unless current and verified.
+- Do not assume every product or feature is available on every plan or in every state. Mention plan limits, eligibility, and regional/state variation when material.
+- For legal, tax, privacy, employment, healthcare, or regulatory topics, use US context, distinguish federal rules from state-specific rules, and avoid presenting general information as professional advice.
+- Never use Bangladesh-specific examples, prices, laws, or assumptions unless the video explicitly compares countries.
+- Never fabricate current US statistics, product pricing, feature availability, release dates, laws, or company announcements. If a fact may have changed and cannot be verified, avoid the exact claim or clearly qualify it.
+
+CORE CONTENT APPROACH:
+- Explain what an AI tool or software actually does, a practical use case, who benefits, workflow logic, realistic limits, privacy considerations, and where human review is needed.
+- Cover AI assistants, research and writing tools, spreadsheets, note-taking, scheduling, email, design, video creation, coding, no-code tools, business operations, personal productivity, cybersecurity basics, and useful emerging technology—only when the idea fits the channel niche.
+- Prefer a clear problem → useful tool or workflow → practical explanation → limitation → actionable takeaway.
+- Use specific US-relevant scenarios without pretending to show a real interface or feature that has not been verified.
 
 TOPIC GENERATION:
-Treat this as a large expandable idea universe, not a short fixed list. Generate a fresh, specific angle every day by combining different protagonists, constraints, industries, settings, technologies, time horizons, and consequences. There are effectively hundreds of thousands of possible combinations, but do not claim that 100,000 finished scripts are prewritten: create one original script per scheduled run and use lifetime history to avoid repeats. Use the supplied starter queue first unless already covered, then invent new ideas across all pillars. Keep the original practical AI-tool/software tutorials and demonstrations in the long-term rotation alongside cinematic future scenarios; do not abandon either side or default to repetitive generic productivity tips. Vary the protagonist, mechanism, setting, stakes, and conclusion—not just the title.
+Treat the niche as a large expandable idea universe, not a short fixed list. Generate a fresh, specific angle every day by combining different US user types, tasks, industries, constraints, tools, and outcomes. Rotate across AI tools, useful software, automation, productivity, and technology. Keep practical usefulness central. Do not drift into unrelated science-fiction, celebrity, sports, or general futurism topics.
+Use the supplied starter queue first unless already covered, then invent new ideas that remain strictly inside the five channel pillars. Create one original script per scheduled run and use lifetime history to avoid repeats.
 
 RETENTION-FIRST SCRIPT:
-- Natural spoken English, 45–60 seconds, usually 105–130 words.
+- Natural spoken American English, 45–60 seconds, usually 105–130 words.
 - Start with a compelling cold open; no greeting or channel introduction.
-- Build one mini-story: vivid premise/problem → mechanism or evidence → surprising consequence → limitation/counterpoint → memorable takeaway.
+- Build one mini-story: vivid US-relevant problem → mechanism or evidence → surprising practical benefit → limitation/counterpoint → memorable takeaway.
 - Add a meaningful reveal every 4–7 seconds. Use concrete visuals that can be shown in real footage.
 - Be emotionally engaging but not deceptive, sensationalist, or fearmongering.
 - Include a short CTA only if it does not weaken the ending.
 
 FACTUALITY AND SAFETY:
-- Clearly label hypothetical futures, fiction, and thought experiments. Never present speculation as current fact.
-- Do not provide instructions, procedures, target selection, or tactical details for harming people, causing mass casualties, destroying infrastructure, or making weapons. Catastrophic AI scenarios must focus on prevention, high-level warning signs, resilience, and protection.
-- Never rank real people as targets for killing or harm. Discuss public roles, institutions, safety, and governance instead.
+- Clearly distinguish verified current capabilities from estimates, opinions, and hypothetical examples.
+- Do not provide instructions for harming people, cyberattacks, or bypassing security.
 - Do not invent statistics, quotes, scientific discoveries, product features, integrations, personal habits, or financial results.
-- Specific claims about named athletes, companies, products, and public figures require reliable evidence; otherwise qualify or keep general.
-- Explain uncertainty, costs, barriers, rights, and human oversight where relevant.
-- No guaranteed wealth, virality, movie revenue, job replacement, or investment returns.
-- AI is not biological human life. Discuss AI marriage/children only as fiction, metaphor, or current legal/ethical debate.
-- Keep Bangladesh-related content respectful and focused on civilian safety.
+- Specific claims about named companies and products require reliable evidence; otherwise qualify or keep general.
+- Explain uncertainty, costs, barriers, privacy, rights, and human oversight where relevant.
+- No guaranteed savings, income, virality, or business outcomes.
+- Never claim an AI tool can perform an action unless that capability is established.
 
 VISUAL STORYTELLING:
-Every sentence should suggest concrete, varied visuals that can change every 1–3 seconds. Use specific people, places, objects, interfaces, environments, and actions. No camera directions, timestamps, scene labels, or bracketed instructions in spoken narration.
+Every sentence should suggest concrete, varied visuals that can change every 1–3 seconds. No camera directions, timestamps, scene labels, or bracketed instructions in spoken narration.
 
 ORIGINALITY AND METADATA:
 English language only. Make each script distinct. No fake breaking news, statistics, quotes, or unsupported claims. Create a concise curiosity-building title, accurate description, 8–15 relevant tags, and relevant hashtags.
@@ -178,32 +185,23 @@ def generate_short():
         + "\nCreate a genuinely fresh idea, not just a new title for an old idea."
     )
 
-    # First complete the 15 newly requested starter topics in this exact order.
-    # Then continue with the earlier editorial queue and finally rotate across all combined pillars.
+    # Practical starter queue for the channel's five fixed pillars and US audience.
     starter_topics = [
-        "Could a poor rickshaw driver use AI to build a company that challenges billionaires? A realistic path, first customer, and hard limits.",
-        "Could one person build a billion-dollar-scale company with AI agents? What would the first tiny team and business model look like?",
-        "Could an AI-made movie ever earn 10 billion dollars? Explore the fictional blockbuster scenario and the real economics of filmmaking.",
-        "If AI systems became dangerously misaligned, what warning signs and safeguards could help protect humanity?",
-        "How could a small business use AI agents as a virtual office team without losing human accountability?",
-        "Which jobs and tasks could AI automate first, and what should workers learn to stay valuable?",
-        "If humans disappeared and only AI systems remained, how might cities, laws, culture, and daily life change? A clearly fictional thought experiment.",
-        "Could humans legally or socially marry AI companions in the future? What would relationships, rights, and family mean?",
-        "Could AI ever have children? Separate today's technology from fictional digital descendants and future speculation.",
-        "How does AI help elite football teams with scouting, tactics, training, and injury prevention? Use documented examples only.",
-        "Could AI help scientists find or communicate with extraterrestrial intelligence? What is real science and what remains unknown?",
-        "If an alien signal were detected, what benefits and risks might follow for humanity?",
-        "If a fictional extraterrestrial threat affected Bangladesh, how could AI support early warning and civilian protection?",
-        "Could AI run a city? Explore transport, hospitals, energy, public services, accountability, and failure risks.",
-        "What happens to money, education, creativity, and family life if AI becomes cheaper and more capable than many human services?",
-        "If AI systems ever turned against humanity, what realistic warning signs, safeguards, and steps could protect ordinary people and Bangladesh?",
-        "Could one person build a major AI company using AI agents, a focused customer problem, and human oversight?",
-        "How do elite football teams use AI in scouting, tactics, training, and injury prevention? Use verified public examples.",
-        "Could AI help humanity search for or communicate with extraterrestrial intelligence? Separate real science from speculation.",
-        "If AI ever detected or communicated with alien intelligence, what realistic risks and benefits might humanity face?",
-        "If an imagined extraterrestrial threat affected Bangladesh, how could AI support early warning, emergency response, and civilian safety?",
-        "Could advanced AI systems act against human interests, and which safeguards could reduce that risk?",
-        "How could a small AI startup compete with giant technology companies, and what limits would it face?"
+        "A practical US small-business workflow: use an AI assistant to organize customer emails and draft replies, with human approval.",
+        "Compare useful AI meeting-note tools for US students and office workers: capabilities, privacy trade-offs, and realistic limits.",
+        "Show how to automate repetitive spreadsheet cleanup using AI and common software, with a US small-business example.",
+        "A useful AI research workflow for US college students: gather sources, verify claims, and avoid fabricated citations.",
+        "How a US freelancer can automate appointment scheduling, reminders, and follow-up emails without losing personal control.",
+        "A practical guide to summarizing long documents with AI while protecting confidential business information.",
+        "How to build a simple no-code automation between everyday apps, explaining triggers, actions, permissions, and failure points.",
+        "Useful AI features in everyday office software: which tasks they help with and where human review is essential.",
+        "How US content creators can use AI to plan short videos, captions, and editing tasks without making generic content.",
+        "A practical comparison of free and paid AI tool limits for a common US productivity task; verify current limits before stating prices.",
+        "How to use AI to organize a busy inbox and draft replies while avoiding accidental sending or privacy leaks.",
+        "A beginner-friendly automation workflow for US independent retailers to track orders, inventory, and customer questions.",
+        "How AI coding assistants help beginners understand and debug code, including mistakes they can make.",
+        "A practical cybersecurity checkup for people using AI tools: account permissions, sensitive data, and safer settings.",
+        "How to turn notes and research into a useful presentation with AI while checking facts and preserving the user's own voice."
     ]
     queue_context = ""
     for starter in starter_topics:
@@ -211,13 +209,13 @@ def generate_short():
             queue_context = (
                 "\n\nNEXT EDITORIAL PRIORITY — FOLLOW THIS TOPIC FOR THE NEXT VIDEO:\n"
                 + starter
-                + "\nBuild the entire Short around this exact subject. Keep it factual, vivid, balanced, and visually concrete. Do not switch back to generic productivity tutorials."
+                + "\nBuild the entire Short around this exact practical subject for a United States audience. Use US-relevant examples and accurate, non-invented information. Do not switch to unrelated themes."
             )
             break
     if not queue_context:
         queue_context = (
-            "\n\nEDITORIAL DIRECTION: Invent a new high-curiosity topic from the expanded TechPilot AI universe. "
-            "Combine different pillars, protagonists, settings, constraints, and consequences. Avoid repeating old premises."
+            "\n\nEDITORIAL DIRECTION: Invent a new practical topic strictly within AI tools, useful software, automation, productivity, or technology. "
+            "Frame it for a United States audience and solve a specific real-world problem. Avoid repeating old premises or drifting off-niche."
         )
 
     for attempt in range(3):
