@@ -30,6 +30,15 @@ def load(p,d):
  try:return json.loads(Path(p).read_text(encoding="utf-8"))
  except:return d
 def save(p,x):Path(p).write_text(json.dumps(x,indent=2,ensure_ascii=False),encoding="utf-8")
+
+def stamp(seconds):
+ # Convert seconds to the ASS subtitle timestamp format H:MM:SS.cc.
+ value=max(0.0,float(seconds))
+ centiseconds=int(round(value*100))
+ hours, remainder=divmod(centiseconds,360000)
+ minutes, remainder=divmod(remainder,6000)
+ whole_seconds, fraction=divmod(remainder,100)
+ return f"{hours}:{minutes:02d}:{whole_seconds:02d}.{fraction:02d}"
 class GeminiVisionUnavailable(RuntimeError):
  pass
 
