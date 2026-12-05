@@ -2,7 +2,7 @@ import os,re,json,time,subprocess,shutil,difflib
 from pathlib import Path
 import requests,imageio_ffmpeg,wave,textwrap
 import numpy as np
-from PIL import Image,ImageDraw,ImageFont,ImageFilter,ImageOps
+from PIL import Image,ImageDraw,ImageFont,ImageFilter,ImageOps,ImageEnhance
 from mutagen.mp3 import MP3
 from faster_whisper import WhisperModel
 from google import genai
@@ -291,46 +291,129 @@ def make_audio_layers(duration,scene_starts,topic=""):
  write_stereo(O/"music_bed.wav",music)
  write_stereo(O/"scene_sfx.wav",sfx)
 
-def create_thumbnail(video_path,title):
+def create_thumbnail(video_path,title,topic=""):
+ # Create a subject-aware, cinematic Shorts cover using the actual finished video frame.
  frame=T/"thumbnail_frame.jpg"
  run([FF,"-y","-ss","1","-i",str(video_path),"-frames:v","1","-q:v","2",str(frame)])
  image=Image.open(frame).convert("RGB")
- # Native vertical 9:16 Shorts artwork, not a landscape long-form thumbnail.
  image=ImageOps.fit(image,(1080,1920),method=Image.Resampling.LANCZOS)
- # Keep the main title and branding in a central safe zone for different Shorts surfaces.
- shade=Image.new("RGBA",image.size,(0,0,0,0))
+ title_text=" ".join(re.sub(r"[^A-Za-z0-9 ?!'-]"," ",str(title)).split())
+ subject=(str(topic)+" "+title_text).lower()
+ if any(k in subject for k in ("automation","workflow","zapier","make.com","automate")):
+  category="AUTOMATION"; accent=(0,231,190); accent2=(0,139,255); motif="flow"
+ elif any(k in subject for k in ("productivity","focus","task","meeting","calendar","note","transcript")):
+  category="PRODUCTIVITY"; accent=(255,190,65); accent2=(255,105,85); motif="task"
+ elif any(k in subject for k in ("software","app","tool","browser","website","spreadsheet","document")):
+  category="SOFTWARE"; accent=(80,190,255); accent2=(143,105,255); motif="window"
+ elif any(k in subject for k in ("security","privacy","password","cyber")):
+  category="SECURITY"; accent=(70,235,190); accent2=(55,135,255); motif="shield"
+ else:
+  category="AI & TECH"; accent=(0,220,255); accent2=(145,105,255); motif="chip"
+ # Rich dark grade preserves the source frame while creating a clean text-safe zone.
+ image=ImageOps.autocontrast(image,cutoff=1)
+ image=ImageEnhance.Color(image).enhance(1.20) if "ImageEnhance" in globals() else image
+ base=image.convert("RGBA")
+ shade=Image.new("RGBA",base.size,(0,0,0,0))
  pixels=np.zeros((1920,1080,4),dtype=np.uint8)
  for y in range(1920):
-  alpha=int(145+65*(y/1919))
-  pixels[y,:, :]=[2,8,20,alpha]
+  a=int(72+148*(y/1919))
+  pixels[y,:,:]=[3,8,22,a]
  shade=Image.fromarray(pixels,"RGBA")
- image=Image.alpha_composite(image.convert("RGBA"),shade)
- draw=ImageDraw.Draw(image)
+ base=Image.alpha_composite(base,shade)
+ # Accent glow on the right gives every category its own visual signature.
+ glow=Image.new("RGBA",base.size,(0,0,0,0))
+ gd=ImageDraw.Draw(glow)
+ gd.ellipse((590,430,1260,1100),fill=(*accent,62))
+ gd.ellipse((710,560,1190,1040),fill=(*accent2,42))
+ glow=glow.filter(ImageFilter.GaussianBlur(105))
+ base=Image.alpha_composite(base,glow)
+ draw=ImageDraw.Draw(base)
+ # Subtle technical grid and edge framing.
+ for x in range(70,1080,90):
+  draw.line((x,390,x,1470),fill=(255,255,255,13),width=1)
+ for y in range(420,1470,90):
+  draw.line((55,y,1025,y),fill=(255,255,255,12),width=1)
+ draw.rounded_rectangle((34,34,1046,1886),radius=48,outline=(*accent,155),width=3)
  bold="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
- badge_font=ImageFont.truetype(bold,34)
- draw.rounded_rectangle((76,270,530,350),radius=24,fill=(0,210,255,240))
- draw.text((108,287),"TECHPILOT AI",font=badge_font,fill=(3,12,25,255))
- clean=" ".join(re.sub(r"[^A-Za-z0-9 ?!'-]"," ",str(title)).split())
- lines=textwrap.wrap(clean,width=18)[:4]
- font_size=92 if len(lines)<=2 else 78
+ regular="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+ brand=ImageFont.truetype(bold,32)
+ small=ImageFont.truetype(bold,27)
+ # Brand capsule.
+ draw.rounded_rectangle((72,112,470,194),radius=25,fill=(5,16,34,225),outline=(*accent,230),width=3)
+ draw.ellipse((96,137,130,171),fill=accent)
+ draw.text((151,132),"TECHPILOT AI",font=brand,fill=(248,252,255,255))
+ # Subject-specific vector illustration, intentionally simple and high contrast.
+ cx,cy=820,760
+ if motif=="flow":
+  nodes=[(650,650),(830,520),(990,690),(830,880)]
+  for a,b in zip(nodes,nodes[1:]):
+   draw.line((a[0],a[1],b[0],b[1]),fill=(*accent,220),width=12)
+  for nx,ny in nodes:
+   draw.rounded_rectangle((nx-58,ny-48,nx+58,ny+48),radius=22,fill=(7,24,48,245),outline=(*accent,255),width=7)
+   draw.ellipse((nx-15,ny-15,nx+15,ny+15),fill=accent2)
+ elif motif=="task":
+  draw.rounded_rectangle((650,500,1000,970),radius=36,fill=(7,20,43,238),outline=(*accent,245),width=8)
+  for yy in (610,735,860):
+   draw.rounded_rectangle((700,yy-28,752,yy+24),radius=12,outline=(*accent,255),width=6)
+   draw.line((710,yy,726,yy+14,748,yy-18),fill=accent,width=7)
+   draw.rounded_rectangle((785,yy-17,950,yy+16),radius=12,fill=(220,235,255,185))
+ elif motif=="window":
+  draw.rounded_rectangle((620,520,1030,930),radius=32,fill=(7,20,43,245),outline=(*accent,255),width=8)
+  draw.rounded_rectangle((620,520,1030,610),radius=28,fill=(*accent2,205))
+  for j in range(3):
+   draw.ellipse((650+j*38,552,670+j*38,572),fill=(255,255,255,230))
+  draw.rounded_rectangle((675,665,975,850),radius=18,fill=(18,44,76,255),outline=(*accent,160),width=4)
+  draw.line((715,800,780,735,835,770,920,690),fill=accent,width=15)
+ elif motif=="shield":
+  pts=[(820,500),(1000,580),(970,820),(820,960),(670,820),(640,580)]
+  draw.polygon(pts,fill=(7,20,43,240),outline=(*accent,255),width=8)
+  draw.line((735,735,795,795,910,660),fill=accent,width=24)
+ else:
+  draw.rounded_rectangle((650,530,990,900),radius=42,fill=(7,20,43,242),outline=(*accent,255),width=9)
+  for xx in range(700,951,83):
+   for yy in range(585,851,83):
+    draw.rounded_rectangle((xx,yy,xx+48,yy+48),radius=10,fill=(*accent2,210))
+  for xx in (690,775,860,945):
+   draw.line((xx,500,xx,530),fill=accent,width=8)
+   draw.line((xx,900,xx,930),fill=accent,width=8)
+  for yy in (590,675,760,845):
+   draw.line((620,yy,650,yy),fill=accent,width=8)
+   draw.line((990,yy,1020,yy),fill=accent,width=8)
+ # Eyebrow label.
+ draw.rounded_rectangle((76,1110,450,1180),radius=20,fill=(*accent,238))
+ draw.text((103,1128),category,font=small,fill=(4,14,29,255))
+ # Strong headline, left aligned and dynamically fitted for mobile readability.
+ words=title_text.split() or ["SMARTER","TECH"]
+ lines=[]; current=""
+ max_width=880
+ for word in words:
+  trial=(current+" "+word).strip()
+  test_font=ImageFont.truetype(bold,88)
+  if current and draw.textbbox((0,0),trial,font=test_font,stroke_width=1)[2]>max_width:
+   lines.append(current);current=word
+  else:current=trial
+ if current:lines.append(current)
+ lines=lines[:4]
+ while len(lines)>3 and len(lines[-1])<4:
+  lines[-2]+=" "+lines[-1];lines.pop()
+ font_size=86 if len(lines)<=2 else 76
  font=ImageFont.truetype(bold,font_size)
- # Center the headline in the portrait safe area; large type remains legible on mobile.
- total_h=len(lines)*(font_size+24)
- y=(1920-total_h)//2
- for line in lines:
-  box=draw.textbbox((0,0),line,font=font,stroke_width=2)
-  w=box[2]-box[0]
-  x=max(64,(1080-w)//2)
-  draw.text((x+4,y+6),line,font=font,fill=(0,0,0,225),stroke_width=5,stroke_fill=(0,0,0,200))
-  draw.text((x,y),line,font=font,fill=(255,255,255,255),stroke_width=2,stroke_fill=(10,20,35,220))
-  y+=font_size+24
- foot=ImageFont.truetype(bold,30)
- label="AI TOOLS  •  TECH  •  AUTOMATION"
- box=draw.textbbox((0,0),label,font=foot)
- w=box[2]-box[0]
- draw.rounded_rectangle(((1080-w)//2-28,1510,(1080+w)//2+28,1580),radius=22,fill=(255,190,35,245))
- draw.text(((1080-w)//2,1526),label,font=foot,fill=(15,20,30,255))
- image.convert("RGB").save(O/"thumbnail.png",quality=94,optimize=True)
+ line_heights=[draw.textbbox((0,0),line,font=font,stroke_width=2)[3] for line in lines]
+ total=sum(line_heights)+22*(len(lines)-1)
+ y=1215 if total<390 else max(1190,1510-total)
+ for idx,line in enumerate(lines):
+  draw.text((78,y+9),line,font=font,fill=(0,0,0,220),stroke_width=7,stroke_fill=(0,0,0,220))
+  fill=accent if idx==len(lines)-1 else (255,255,255,255)
+  draw.text((72,y),line,font=font,fill=fill,stroke_width=2,stroke_fill=(5,13,28,255))
+  y+=line_heights[idx]+22
+ # Footer stripe and small descriptor.
+ draw.rounded_rectangle((76,1740,1004,1818),radius=24,fill=(5,16,34,225),outline=(*accent2,190),width=2)
+ footer=ImageFont.truetype(bold,25)
+ draw.text((108,1763),"SMART TOOLS. REAL-WORLD RESULTS.",font=footer,fill=(235,244,255,255))
+ # Fine finishing: crisp edges, controlled saturation, no washed-out white filter.
+ final=base.convert("RGB")
+ final=ImageEnhance.Contrast(final).enhance(1.08) if "ImageEnhance" in globals() else final
+ final.save(O/"thumbnail.png",quality=96,optimize=True)
 
 def main():
  if not PK:raise RuntimeError("PIXABAY_API_KEY missing")
@@ -635,7 +718,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
  run([FF,"-y","-i",str(silent),"-i",str(voice_path),"-i",str(O/"music_bed.wav"),"-i",str(O/"scene_sfx.wav"),
       "-filter_complex",audio_graph,"-map","[vout]","-map","[aout]","-t",str(duration),"-r","30",
       "-c:v","libx264","-preset","veryfast","-crf","20","-c:a","aac","-b:a","192k","-movflags","+faststart",str(OUT)])
- create_thumbnail(OUT,content.get("title","TechPilot AI"))
+ create_thumbnail(OUT,content.get("title","TechPilot AI"),content.get("topic",""))
  save(O/"metadata.json",{"topic":content.get("topic",""),"title":content.get("title",""),"description":content.get("description",""),"hashtags":content.get("hashtags",""),"tags":content.get("tags",[])})
  save(O/"pixabay_cache.json",cache);save(O/"pixabay_credits.json",credits)
  quality={
