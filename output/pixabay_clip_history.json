@@ -243,5 +243,119 @@
     "video_id": "268230",
     "selected_at": 1796355922.872627,
     "query": "business people smiling during video call"
+  },
+  {
+    "video_id": "3175",
+    "selected_at": 1796446397.8771484,
+    "query": "rickshaw driver waiting on busy street",
+    "vision_score": 6
+  },
+  {
+    "video_id": "183136",
+    "selected_at": 1796446413.7985919,
+    "query": "close up person using modern smartphone",
+    "vision_score": 4
+  },
+  {
+    "video_id": "29879",
+    "selected_at": 1796446424.2441432,
+    "query": "delivery person planning route on phone",
+    "vision_score": 4
+  },
+  {
+    "video_id": "3176",
+    "selected_at": 1796446430.487308,
+    "query": "hands tapping route on mobile device",
+    "vision_score": 6
+  },
+  {
+    "video_id": "169445",
+    "selected_at": 1796446441.1306472,
+    "query": "checking weather data app on phone",
+    "vision_score": 4
+  },
+  {
+    "video_id": "202987",
+    "selected_at": 1796446452.1311193,
+    "query": "digital map navigation on smartphone screen",
+    "vision_score": 6
+  },
+  {
+    "video_id": "90752",
+    "selected_at": 1796446462.6922975,
+    "query": "delivery courier riding bicycle through traffic",
+    "vision_score": 4
+  },
+  {
+    "video_id": "34109",
+    "selected_at": 1796446468.2717137,
+    "query": "group of couriers packing delivery boxes",
+    "vision_score": 4
+  },
+  {
+    "video_id": "3019",
+    "selected_at": 1796446477.92419,
+    "query": "stopwatch timing fast package delivery",
+    "vision_score": 4
+  },
+  {
+    "video_id": "153458",
+    "selected_at": 1796446485.0193274,
+    "query": "counting paper money at street stall",
+    "vision_score": 4
+  },
+  {
+    "video_id": "110719",
+    "selected_at": 1796446498.343308,
+    "query": "padlocked metal gate of storage unit",
+    "vision_score": 4
+  },
+  {
+    "video_id": "1372",
+    "selected_at": 1796446508.1458752,
+    "query": "empty dark industrial warehouse interior",
+    "vision_score": 6
+  },
+  {
+    "video_id": "63970",
+    "selected_at": 1796446518.082075,
+    "query": "empty street after smartphone stolen",
+    "vision_score": 4
+  },
+  {
+    "video_id": "9724",
+    "selected_at": 1796446530.1832607,
+    "query": "broken mobile phone screen on ground",
+    "vision_score": 8
+  },
+  {
+    "video_id": "370140",
+    "selected_at": 1796446537.369004,
+    "query": "driver looking at GPS map outdoors",
+    "vision_score": 4
+  },
+  {
+    "video_id": "19627",
+    "selected_at": 1796446551.892929,
+    "query": "luxury skyscraper exterior representing wealth",
+    "vision_score": 4
+  },
+  {
+    "video_id": "144452",
+    "selected_at": 1796446564.3450797,
+    "query": "empty pockets showing lack of money",
+    "vision_score": 2
+  },
+  {
+    "video_id": "19316",
+    "selected_at": 1796446571.486757,
+    "query": "hand opening heavy wooden entrance door",
+    "vision_score": 6
+  },
+  {
+    "video_id": "7407",
+    "selected_at": 1796446580.2615712,
+    "query": "busy city street traffic with trucks",
+    "vision_score": 10
   }
 ]

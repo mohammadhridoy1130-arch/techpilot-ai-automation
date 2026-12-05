@@ -28,5 +28,11 @@
     "title": "Clean up messy meeting transcripts in one click",
     "topic": "Business software / Everyday digital problem-solving (Meeting transcript cleanup)",
     "script": "Your AI meeting notes are full of filler words and rambling paragraphs that nobody will ever read. Instead of editing them manually, drop the raw transcript into Claude or ChatGPT and use this exact cleanup prompt: Rewrite this transcript into a strict decision log. Group by owner, deadline, and next step, and remove all conversational filler. Within seconds, you get a clean, actionable summary instead of a wall of text. The catch is that AI still hallucinates details occasionally, so always scan the action items before sending them to your team. Try this on your next call."
+  },
+  {
+    "date": "2026-12-05T04:52:40.180619+00:00",
+    "title": "Can a rickshaw driver outcompete billionaires using AI?",
+    "topic": "AI and extraordinary social mobility: a rickshaw driver leveraging AI tools for a logistics micro-business",
+    "script": "A rickshaw driver in Dhaka has zero capital, but he has a smartphone and a free AI logistics planner. Instead of guessing profitable routes, he feeds daily passenger density and weather data into an open-source mapping agent. Within weeks, his neighborhood courier syndicate cuts delivery times by forty percent, undercutting a regional delivery giant on local fees. But the advantage has hard limits. He cannot afford warehouse space, and a single smartphone theft wipes out his entire operating system. AI gives him elite route planning for free, but outcompeting a billionaire requires capital he simply does not have. Smart leverage opens doors, but physical infrastructure still owns the street."
   }
 ]
