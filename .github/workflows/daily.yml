@@ -3,7 +3,7 @@ name: TechPilot AI - Daily Video Package
 on:
   workflow_dispatch:
   schedule:
-    - cron: '10 2 * * *' # 08:10 Bangladesh time (UTC+6); avoid the busy top of the hour
+    - cron: '0 1 * * *' # 07:00 Bangladesh time; one-hour buffer for GitHub's variable schedule queue
 
 permissions:
   contents: write
@@ -55,6 +55,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y fonts-dejavu-core
+          sudo apt-get clean
+          sudo rm -rf /var/lib/apt/lists/*
+          pip cache purge || true
+          echo "Disk space available before rendering:"
+          df -h
 
       - name: Generate finished vertical Short
         env:
