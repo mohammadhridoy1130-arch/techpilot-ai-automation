@@ -329,6 +329,23 @@ def create_thumbnail(video_path,title,topic=""):
  gd.ellipse((710,560,1190,1040),fill=(*accent2,42))
  glow=glow.filter(ImageFilter.GaussianBlur(105))
  base=Image.alpha_composite(base,glow)
+ # Cinematic poster treatment: diagonal light shafts, lens bloom and layered halo rings.
+ beams=Image.new("RGBA",base.size,(0,0,0,0))
+ bd=ImageDraw.Draw(beams)
+ for offset,alpha,width in ((-260,34,95),(-80,24,58),(150,18,38),(360,13,24)):
+  bd.line((520+offset,250,1040+offset,1180),fill=(*accent,alpha),width=width)
+ for radius,alpha,width in ((330,72,7),(275,58,5),(220,42,3)):
+  bd.ellipse((820-radius,760-radius,820+radius,760+radius),outline=(*accent2,alpha),width=width)
+ beams=beams.filter(ImageFilter.GaussianBlur(13))
+ base=Image.alpha_composite(base,beams)
+ # Cinematic edge falloff keeps the poster artwork and headline visually dominant.
+ vignette=Image.new("RGBA",base.size,(0,0,0,0))
+ vd=ImageDraw.Draw(vignette)
+ for inset,alpha,width in ((0,145,70),(35,75,36),(75,35,18)):
+  vd.rounded_rectangle((inset,inset,1080-inset,1920-inset),radius=55,
+                       outline=(0,0,0,alpha),width=width)
+ vignette=vignette.filter(ImageFilter.GaussianBlur(42))
+ base=Image.alpha_composite(base,vignette)
  draw=ImageDraw.Draw(base)
  # Subtle technical grid and edge framing.
  for x in range(70,1080,90):
