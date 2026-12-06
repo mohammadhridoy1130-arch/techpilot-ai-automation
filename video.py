@@ -567,7 +567,7 @@ def create_motion_graphic_scene(scene_text, query, output_path, duration, scene_
   f"drawbox=x='1180-mod(t*52,1300)':y='520+55*cos(t*1.1)':w=22:h=22:color={c2}@0.28:t=fill",
  ])
  # Turn numeric and step-led narration into an additional animated infographic layer.
- numbers=re.findall(r"(?<![A-Za-z])\\d+(?:\\.\\d+)?%?",str(scene_text))[:3]
+ numbers=re.findall(r"(?<![A-Za-z])\d+(?:\.\d+)?%?",str(scene_text))[:3]
  if numbers:
   for number_index,number in enumerate(numbers):
    safe_number=number.replace("%"," percent")
