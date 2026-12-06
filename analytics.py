@@ -62,6 +62,23 @@ def main():
         rows = [dict(zip(columns, row)) for row in response.get("rows", [])]
         rows.sort(key=lambda item: item.get("views", 0) or 0, reverse=True)
 
+        # Manual uploads are discovered from Analytics video IDs; no upload automation is enabled.
+        video_ids = list(dict.fromkeys(str(row.get("video", "")) for row in rows if row.get("video")))
+        youtube = build("youtube", "v3", credentials=creds, cache_discovery=False)
+        upload_history = []
+        for offset in range(0, len(video_ids), 50):
+            batch = video_ids[offset:offset + 50]
+            details = youtube.videos().list(part="snippet", id=",".join(batch), maxResults=50).execute()
+            for item in details.get("items", []):
+                snippet = item.get("snippet", {})
+                upload_history.append({
+                    "video_id": item.get("id", ""),
+                    "title": snippet.get("title", ""),
+                    "video_url": "https://www.youtube.com/watch?v=" + str(item.get("id", "")),
+                    "source": "manually_uploaded_channel_video",
+                })
+        HISTORY.write_text(json.dumps(upload_history, indent=2, ensure_ascii=False), encoding="utf-8")
+
         report = {
             "status": "success",
             "period": {"start": start.isoformat(), "end": end.isoformat()},
