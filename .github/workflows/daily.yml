@@ -163,6 +163,8 @@ jobs:
               raise SystemExit("Required sound-design layers are missing.")
           if not report.get("caption_file") or not report.get("music_track_seeded_by_daily_topic"):
               raise SystemExit("Captions or background music layer are missing.")
+          if not report.get("voice_mastering") or report.get("visual_engine") != "advanced_2_5d_motion_graphics":
+              raise SystemExit("Advanced motion graphics or professional voice mastering metadata is missing.")
           print("Vertical Shorts video, thumbnail and edit quality validation passed: {} bytes; visual mode={}".format(video.stat().st_size, report.get("visual_verification_mode")))
           PY
 
