@@ -39,11 +39,7 @@ jobs:
       - name: Preflight Python syntax check
         run: python -m compileall -q main.py voice.py video.py package_output.py monetization_check.py analytics.py research.py
 
-      - name: Refresh channel analytics (optional, manual uploads only)
-        env:
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+      - name: Record analytics mode (manual YouTube uploads; no OAuth)
         run: python analytics.py
 
       - name: Research current US technology topics (free RSS)
