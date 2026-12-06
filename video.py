@@ -12,6 +12,22 @@ FF=imageio_ffmpeg.get_ffmpeg_exe(); PK=os.getenv("PIXABAY_API_KEY"); GK=os.geten
 def run(a):
  p=subprocess.run(a,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
  if p.returncode: raise RuntimeError(p.stderr[-3000:])
+
+def master_voice(input_path, output_path):
+ # Broadcast-style voice cleanup using the bundled FFmpeg binary; no paid service.
+ filters=(
+  "highpass=f=75,"
+  "equalizer=f=220:t=q:w=1:g=-1.5,"
+  "equalizer=f=3200:t=q:w=1:g=1.4,"
+  "lowpass=f=15500,"
+  "acompressor=threshold=0.12:ratio=2.4:attack=12:release=160:makeup=1.4,"
+  "loudnorm=I=-16:TP=-1.5:LRA=11,"
+  "alimiter=limit=0.92"
+ )
+ run([FF,"-y","-i",str(input_path),"-vn","-af",filters,"-codec:a","libmp3lame","-b:a","192k",str(output_path)])
+ if not Path(output_path).exists() or Path(output_path).stat().st_size<1000:
+  raise RuntimeError("Professional voice mastering did not produce a valid audio file.")
+ return Path(output_path)
 def get_retry(url,**kwargs):
  last=None
  for attempt in range(4):
@@ -543,7 +559,26 @@ def create_motion_graphic_scene(scene_text, query, output_path, duration, scene_
    f"drawbox=x='510+55*cos(t*1.6)':y='800+35*sin(t*1.6)':w=100:h=100:color={c2}@0.75:t=fill",
    f"drawtext=fontfile={font}:text='INTELLIGENCE':fontcolor=white:fontsize=24:x=425:y=925"
   ]
+ # Add independent depth layers and a slow virtual camera drift for a 2.5D parallax feel.
+ common.extend([
+  f"drawbox=x='mod(t*24,1320)-120':y='260+85*sin(t*0.55)':w=250:h=150:color={c1}@0.07:t=fill",
+  f"drawbox=x='1080-mod(t*42,1320)':y='1160+65*cos(t*0.72)':w=190:h=115:color={c2}@0.08:t=fill",
+  f"drawbox=x='mod(t*68,1250)-90':y='980+38*sin(t*1.4)':w=34:h=34:color={c1}@0.22:t=fill",
+  f"drawbox=x='1180-mod(t*52,1300)':y='520+55*cos(t*1.1)':w=22:h=22:color={c2}@0.28:t=fill",
+ ])
+ # Turn numeric and step-led narration into an additional animated infographic layer.
+ numbers=re.findall(r"(?<![A-Za-z])\\d+(?:\\.\\d+)?%?",str(scene_text))[:3]
+ if numbers:
+  for number_index,number in enumerate(numbers):
+   safe_number=number.replace("%"," percent")
+   y=1010+number_index*76
+   art.append(f"drawtext=fontfile={font}:text='{safe_number}':fontcolor={c1}:fontsize=38:x='760+12*sin(t*1.8)':y={y}:shadowcolor=black@0.8:shadowx=2:shadowy=2")
+ if any(token in combined for token in ("step","first","second","third","before","after","compare","versus")):
+  for step_index in range(3):
+   x=230+step_index*215
+   art.append(f"drawbox=x={x}:y=1050:w=170:h='24+mod(t*38+{step_index*18},78)':color={c1 if step_index%2==0 else c2}@0.75:t=fill")
  vf=",".join(common+art)
+ vf += ",zoompan=z='1.0+0.00035*on':x='iw/2-(iw/zoom/2)+7*sin(on/52)':y='ih/2-(ih/zoom/2)+5*cos(on/61)':d=1:s=1080x1920:fps=30"
  run([FF,"-y","-f","lavfi","-i",f"color=c=0x071426:s=1080x1920:r=30:d={duration}",
       "-vf",vf,"-an","-c:v","libx264","-preset","veryfast","-crf","21","-pix_fmt","yuv420p",str(output_path)])
  return {"id":"motion-graphics-"+str(scene_number),"user":"TechPilot AI",
@@ -698,6 +733,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   karaoke=" ".join(r"{\kf"+str(max(1,round((w["end"]-w["start"])*100)))+"}"+w["word"].replace("{","").replace("}","") for w in g)
   lines.append(f"Dialogue: 0,{stamp(g[0]['start'])},{stamp(min(duration,g[-1]['end']+.15))},Default,,0,0,0,,{{\\an2\\fad(90,90)\\fscx88\\fscy88\\t(0,150,\\fscx100\\fscy100)}}{karaoke}\n")
  (O/"captions.ass").write_text("".join(lines),encoding="utf-8")
+ # Master the narration before mixing; preserve the Whisper timing because processing is duration-neutral.
+ mastered_voice_path=master_voice(voice_path,T/"voice_mastered.mp3")
+ voice_path=mastered_voice_path
  # Add a restrained branded motion-graphics layer and a live progress sweep.
  # Captions are composited last so they remain legible above the graphics.
  vf=(
@@ -728,7 +766,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
  save(O/"pixabay_cache.json",cache);save(O/"pixabay_credits.json",credits)
  quality={
   "status":"PASS",
-  "voice_script_match":round(transcript_match,4),
+  "voice_script_match":round(transcript_match,4),\n  "voice_mastering":"high-pass, presence EQ, compression, -16 LUFS loudness normalization and true-peak limiting",
   "narration_duration_seconds":round(duration,2),
   "original_narration_duration_seconds":round(original_duration,2),
   "narration_tempo_adjustment_applied":bool(tempo_plan),
@@ -738,7 +776,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   "scene_count":len(groups),
   "average_scene_seconds":round(sum(scene_lengths)/max(1,len(scene_lengths)),2),
   "unique_footage_count":len({item["video_id"] for item in credits}),
-  "visual_engine":"full_motion_graphics",
+  "visual_engine":"advanced_2_5d_motion_graphics",\n  "depth_motion":"multi-speed parallax layers with slow virtual camera drift and scene-specific infographic overlays",
   "all_scenes_are_motion_graphics":all(item.get("visual_verdict")=="motion_graphics" for item in credits),
   "all_scenes_have_source":all(bool(item.get("source")) and bool(item.get("video_id")) for item in credits),
   "music_track_seeded_by_daily_topic":True,
@@ -770,5 +808,5 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
  save(O/"edit_quality_report.json",quality)
  # Remove the Whisper-adjusted narration, candidate frames, source clips and silent master.
  shutil.rmtree(T,ignore_errors=True)
- print("SUCCESS: voice/script match, scene-specific footage, cinematic grade, animated captions and scene labels, opening/transition SFX, daily music, voice ducking, SEO metadata and thumbnail.")
+ print("SUCCESS: voice/script match, 2.5D motion graphics, scene-specific infographic overlays, cinematic transitions, word-synced captions, mastered voice, opening/transition SFX, daily music, voice ducking, SEO metadata and thumbnail.")
 if __name__=="__main__":main()
