@@ -35,9 +35,9 @@ CORE CONTENT APPROACH:
 - Prefer a clear problem → useful tool or workflow → practical explanation → limitation → actionable takeaway.
 - Use specific US-relevant scenarios without pretending to show a real interface or feature that has not been verified.
 
-TOPIC GENERATION:
-Treat the niche as a large expandable idea universe, not a short fixed list. Generate a fresh, specific angle every day by combining different US user types, tasks, industries, constraints, tools, and outcomes. Rotate across AI tools, useful software, automation, productivity, and technology. Keep practical usefulness central. Do not drift into unrelated science-fiction, celebrity, sports, or general futurism topics.
-Use the supplied starter queue first unless already covered, then invent new ideas that remain strictly inside the five channel pillars. Create one original script per scheduled run and use lifetime history to avoid repeats.
+TOPIC GENERATION — STRICT CHANNEL PILLARS:
+Every video MUST belong to exactly ONE of these five pillars, and the pillar must be returned in the JSON field `pillar`: AI, Software, Automation, Productivity, or Technology. These are the channel's permanent niche boundaries, not optional inspiration. Do not select a topic merely because it is trending if it does not clearly fit one of these five pillars. Do not make generic US news, politics, celebrity, sports, entertainment, unrelated science, or general viral topics.
+Generate the topic only within the assigned pillar supplied below. Current US RSS headlines are supporting research evidence only; they must NEVER override or change the assigned pillar. Choose a practical, specific subtopic within that pillar and explain its usefulness to a US audience. Rotate the five pillars over time while avoiding repeated topic angles using the full history. If a research item does not fit the assigned pillar, ignore it.
 
 RETENTION-FIRST SCRIPT:
 - Natural spoken American English, 45–60 seconds, usually 105–130 words.
@@ -63,7 +63,8 @@ ORIGINALITY AND METADATA:
 English language only. Make each script distinct. No fake breaking news, statistics, quotes, or unsupported claims. Create a concise curiosity-building title, accurate description, 8–15 relevant tags, and relevant hashtags.
 
 Return valid JSON only with exactly these keys:
-topic, title, script, description, hashtags, tags
+pillar, topic, title, script, description, hashtags, tags
+The `pillar` value MUST be exactly one of: AI, Software, Automation, Productivity, Technology.
 """
 
 def build_analytics_feedback():
@@ -283,38 +284,48 @@ def generate_short():
         + "\nCreate a genuinely fresh idea, not just a new title for an old idea."
     )
 
-    # Practical starter queue for the channel's five fixed pillars and US audience.
-    starter_topics = [
-        "A practical US small-business workflow: use an AI assistant to organize customer emails and draft replies, with human approval.",
-        "Compare useful AI meeting-note tools for US students and office workers: capabilities, privacy trade-offs, and realistic limits.",
-        "Show how to automate repetitive spreadsheet cleanup using AI and common software, with a US small-business example.",
-        "A useful AI research workflow for US college students: gather sources, verify claims, and avoid fabricated citations.",
-        "How a US freelancer can automate appointment scheduling, reminders, and follow-up emails without losing personal control.",
-        "A practical guide to summarizing long documents with AI while protecting confidential business information.",
-        "How to build a simple no-code automation between everyday apps, explaining triggers, actions, permissions, and failure points.",
-        "Useful AI features in everyday office software: which tasks they help with and where human review is essential.",
-        "How US content creators can use AI to plan short videos, captions, and editing tasks without making generic content.",
-        "A practical comparison of free and paid AI tool limits for a common US productivity task; verify current limits before stating prices.",
-        "How to use AI to organize a busy inbox and draft replies while avoiding accidental sending or privacy leaks.",
-        "A beginner-friendly automation workflow for US independent retailers to track orders, inventory, and customer questions.",
-        "How AI coding assistants help beginners understand and debug code, including mistakes they can make.",
-        "A practical cybersecurity checkup for people using AI tools: account permissions, sensitive data, and safer settings.",
-        "How to turn notes and research into a useful presentation with AI while checking facts and preserving the user's own voice."
-    ]
-    queue_context = ""
-    for starter in starter_topics:
-        if not any(token_similarity(starter, old) >= 0.34 for old in recent_topics):
-            queue_context = (
-                "\n\nNEXT EDITORIAL PRIORITY — FOLLOW THIS TOPIC FOR THE NEXT VIDEO:\n"
-                + starter
-                + "\nBuild the entire Short around this exact practical subject for a United States audience. Use US-relevant examples and accurate, non-invented information. Do not switch to unrelated themes."
-            )
-            break
-    if not queue_context:
-        queue_context = (
-            "\n\nEDITORIAL DIRECTION: Invent a new practical topic strictly within AI tools, useful software, automation, productivity, or technology. "
-            "Frame it for a United States audience and solve a specific real-world problem. Avoid repeating old premises or drifting off-niche."
-        )
+    # Strictly rotate through the five user-approved channel pillars.
+    pillars = ["AI", "Software", "Automation", "Productivity", "Technology"]
+    pillar_starters = {
+        "AI": [
+            "A practical AI assistant workflow for US students or small businesses, including human review and privacy limits.",
+            "How to use AI research and writing tools responsibly for a specific everyday US task.",
+            "A useful comparison of AI assistant capabilities for a real US work or study problem."
+        ],
+        "Software": [
+            "A useful software app or website that solves a specific problem for US workers, students, creators, or small businesses.",
+            "A practical comparison of software features and limitations for an everyday US productivity task.",
+            "An underused feature in a popular software product and how a US user can apply it."
+        ],
+        "Automation": [
+            "A practical no-code workflow automation for a US small business, freelancer, or creator, with triggers and safeguards.",
+            "How to automate a repetitive digital task using common apps while retaining human approval.",
+            "A step-by-step AI or software automation that saves manual work, including failure points and privacy considerations."
+        ],
+        "Productivity": [
+            "A practical productivity system for US students or office workers using everyday digital tools.",
+            "How to organize tasks, notes, email, or meetings more effectively with a realistic workflow.",
+            "A useful time-management technique supported by software, with practical limitations."
+        ],
+        "Technology": [
+            "A practical technology development or product update that changes how ordinary US users work or use digital services.",
+            "A beginner-friendly explanation of a useful technology concept and its real-world US applications.",
+            "A meaningful technology or cybersecurity development explained with practical steps for US consumers."
+        ]
+    }
+    counts = {
+        pillar: sum(1 for item in history if isinstance(item, dict) and item.get("pillar") == pillar)
+        for pillar in pillars
+    }
+    # Select the least-covered pillar; fixed order breaks ties and naturally rotates categories.
+    target_pillar = min(pillars, key=lambda pillar: (counts[pillar], pillars.index(pillar)))
+    queue_context = (
+        "\\n\\nMANDATORY CHANNEL PILLAR FOR THIS VIDEO: " + target_pillar
+        + "\\nThe final topic MUST clearly and directly belong to this exact pillar. "
+        + "Do not switch pillars because another news item is more popular. "
+        + "If current research does not support this pillar, create an evergreen practical topic within it. "
+        + "\\nSuggested starting angle: " + pillar_starters[target_pillar][counts[target_pillar] % len(pillar_starters[target_pillar])]
+    )
 
     for attempt in range(3):
         try:
@@ -332,10 +343,16 @@ def generate_short():
             raw = raw.removeprefix("```json").removesuffix("```").strip()
             result = json.loads(raw)
 
-            required = ["topic", "title", "script", "description", "hashtags", "tags"]
+            required = ["pillar", "topic", "title", "script", "description", "hashtags", "tags"]
             for key in required:
                 if not result.get(key):
                     raise ValueError(f"Missing or empty field: {key}")
+            allowed_pillars = {"AI", "Software", "Automation", "Productivity", "Technology"}
+            result["pillar"] = str(result.get("pillar", "")).strip()
+            if result["pillar"] not in allowed_pillars:
+                raise ValueError("Topic is outside the five approved TechPilot AI pillars")
+            if result["pillar"] != target_pillar:
+                raise ValueError(f"Wrong channel pillar: expected {target_pillar}, got {result['pillar']}")
             result = review_script_with_sources(client, result)
 
             normalize = lambda value: " ".join(str(value).lower().split())
@@ -398,6 +415,7 @@ def generate_short():
             history.append({
                 "date": datetime.now(timezone.utc).isoformat(),
                 "title": result["title"],
+                "pillar": result["pillar"],
                 "topic": result.get("topic", result["title"]),
                 "script": result["script"]
             })
