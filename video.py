@@ -802,7 +802,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   "visual_verification_mode":"full_motion_graphics_engine",
   "visual_scene_records":credits
  }
- save(O/"visual_match_report.json",{"status":"PASS_WITH_MOTION_GRAPHICS","verification_model":os.getenv("GEMINI_VISION_MODEL","gemini-3.8-flash"),"minimum_score":78,"sampling":"two frames per candidate clip when Gemini Vision is available","verification_mode":"full_motion_graphics_engine","scenes":credits})
+ save(O/"visual_match_report.json",{"status":"PASS_WITH_MOTION_GRAPHICS","verification_model":"not_applicable_generated_motion_graphics","minimum_score":78,"sampling":"scene-level generated animation records plus final video decode validation","verification_mode":"full_motion_graphics_engine","scenes":credits})
  if len(groups)<12:
   raise RuntimeError(f"Too few visual changes ({len(groups)} scenes); expected at least 12 for a 45-60 second Short.")
  if len({item["video_id"] for item in credits})!=len(credits):
