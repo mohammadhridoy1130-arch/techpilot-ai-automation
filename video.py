@@ -766,7 +766,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
  save(O/"pixabay_cache.json",cache);save(O/"pixabay_credits.json",credits)
  quality={
   "status":"PASS",
-  "voice_script_match":round(transcript_match,4),\n  "voice_mastering":"high-pass, presence EQ, compression, -16 LUFS loudness normalization and true-peak limiting",
+  "voice_script_match":round(transcript_match,4),
+  "voice_mastering":"high-pass, presence EQ, compression, -16 LUFS loudness normalization and true-peak limiting",
   "narration_duration_seconds":round(duration,2),
   "original_narration_duration_seconds":round(original_duration,2),
   "narration_tempo_adjustment_applied":bool(tempo_plan),
