@@ -46,6 +46,23 @@ class ThumbnailStyleTests(unittest.TestCase):
         self.assertEqual(motif, "chip")
 
 
+
+class MotionGraphicsFallbackTests(unittest.TestCase):
+    def test_motion_graphic_scene_is_created_as_vertical_video(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "motion.mp4"
+            hit = video.create_motion_graphic_scene(
+                "Clean up a messy email inbox with an AI assistant",
+                "email inbox workflow", target, 1.2, 1
+            )
+            self.assertTrue(target.exists())
+            self.assertGreater(target.stat().st_size, 1000)
+            self.assertEqual(hit["pageURL"], "generated://techpilot-ai/motion-graphics")
+            self.assertEqual(hit["id"], "motion-graphics-1")
+
+
 class TemporaryGeminiError(Exception):
     def __init__(self, code, message):
         super().__init__(message)
