@@ -105,8 +105,10 @@ jobs:
           metadata = Path("output/metadata.json")
           captions = Path("output/captions.ass")
           quality = Path("output/edit_quality_report.json")
+          research = Path("output/research_brief.json")
+          fact_check = Path("output/fact_check_report.json")
           visual = Path("output/visual_match_report.json")
-          for path in (video, thumbnail, metadata, captions, quality, visual):
+          for path in (video, thumbnail, metadata, captions, quality, visual, research, fact_check):
               if not path.exists() or path.stat().st_size == 0:
                   raise SystemExit(f"Required output is missing or empty: {path}")
           if video.stat().st_size < 100_000:
