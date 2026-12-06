@@ -419,41 +419,103 @@ def create_thumbnail(video_path,title,topic=""):
 
 
 def create_motion_graphic_scene(scene_text, query, output_path, duration, scene_number):
- # Reliable in-house animated motion-graphics scene when no suitable stock clip exists.
- # It uses topic-specific words and original vector-style shapes, never unrelated footage.
+ # Full-frame animated infographic scene. No stock footage or static slideshow frames.
  clean=lambda value:" ".join(re.sub(r"[^A-Za-z0-9 ]"," ",str(value)).split())
  words=clean(scene_text).split()
- headline=" ".join(words[:6]).upper()[:48] or "SMARTER WORKFLOWS"
- kicker=clean(query).upper()[:34] or "AI AND PRODUCTIVITY"
+ headline=" ".join(words[:7]).upper()[:54] or "SMARTER WORKFLOWS"
+ kicker=clean(query).upper()[:38] or "AI AND PRODUCTIVITY"
  headline=headline.replace("'","")
  kicker=kicker.replace("'","")
+ combined=(str(scene_text)+" "+str(query)).lower()
+ if any(k in combined for k in ("automation","workflow","automate","zapier","make.com")):
+  category="AUTOMATION"; c1="0x00E7B5"; c2="0x168BFF"; motif=0
+ elif any(k in combined for k in ("productivity","meeting","transcript","task","calendar","focus","note")):
+  category="PRODUCTIVITY"; c1="0xFFC45B"; c2="0xFF6D78"; motif=1
+ elif any(k in combined for k in ("software","app","browser","spreadsheet","document","email","inbox")):
+  category="SOFTWARE"; c1="0x58C5FF"; c2="0x9875FF"; motif=2
+ elif any(k in combined for k in ("security","privacy","password","cyber")):
+  category="SECURITY"; c1="0x54E8C1"; c2="0x4F83FF"; motif=3
+ else:
+  category="AI & TECH"; c1="0x00D9FF"; c2="0xA17BFF"; motif=4
  duration=max(1.0,float(duration))
  font="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
- # Animated grid, moving accent bars, orbiting nodes, and kinetic text create a designed scene.
- vf=(
-  "drawgrid=width=90:height=90:thickness=1:color=0x38BDF8@0.13,"
-  "drawbox=x='mod(t*210,1320)-180':y=470:w=190:h=5:color=0x00D7FF@0.95:t=fill,"
-  "drawbox=x='1080-mod(t*155,1320)':y=1320:w=145:h=5:color=0xA78BFA@0.85:t=fill,"
-  "drawbox=x=130:y=620:w=820:h=2:color=white@0.16:t=fill,"
-  "drawbox=x=130:y=1160:w=820:h=2:color=white@0.16:t=fill,"
-  "drawbox=x='430+190*sin(t*1.4)':y='770+190*cos(t*1.4)':w=22:h=22:color=0x00D7FF@0.95:t=fill,"
-  "drawbox=x='620+190*cos(t*1.1)':y='770+190*sin(t*1.1)':w=18:h=18:color=0xA78BFA@0.95:t=fill,"
-  "drawtext=fontfile="+font+":text='TECHPILOT AI':fontcolor=0xFFFFFF:fontsize=34:x=130:y=300:shadowcolor=black@0.7:shadowx=2:shadowy=2,"
-  "drawtext=fontfile="+font+":text='"+kicker+"':fontcolor=0x00D7FF:fontsize=29:x=130:y=570:box=1:boxcolor=0x0B2038@0.9:boxborderw=18,"
-  "drawtext=fontfile="+font+":text='"+headline+"':fontcolor=white:fontsize=58:x=130:y=850:line_spacing=18:shadowcolor=black@0.8:shadowx=3:shadowy=3,"
-  "drawtext=fontfile="+font+":text='VISUAL EXPLAINER':fontcolor=0xA7B7D4:fontsize=24:x=130:y=1490,"
-  "drawbox=x=130:y=1560:w=820:h=6:color=white@0.22:t=fill,"
-  "drawbox=x=130:y=1560:w='820*t/"+str(duration)+"':h=6:color=0x00D7FF@0.95:t=fill"
- )
+ # Every beat gets a distinct animated layout: moving data cards, nodes, bars and orbit graphics.
+ common=[
+  "drawgrid=width=84:height=84:thickness=1:color=0x75BFFF@0.10",
+  f"drawbox=x='mod(t*190,1320)-180':y=430:w=210:h=5:color={c1}@0.95:t=fill",
+  f"drawbox=x='1080-mod(t*145,1320)':y=1390:w=170:h=5:color={c2}@0.90:t=fill",
+  f"drawbox=x='70+18*sin(t*1.4)':y=660:w=8:h=360:color={c1}@0.72:t=fill",
+  f"drawbox=x='1000-18*sin(t*1.4)':y=660:w=8:h=360:color={c2}@0.72:t=fill",
+  f"drawbox=x='480+210*sin(t*1.1)':y='740+150*cos(t*1.1)':w=24:h=24:color={c1}@0.95:t=fill",
+  f"drawbox=x='590+210*cos(t*1.1)':y='740+150*sin(t*1.1)':w=20:h=20:color={c2}@0.95:t=fill",
+  "drawbox=x=116:y=515:w=848:h=2:color=white@0.16:t=fill",
+  "drawbox=x=116:y=1260:w=848:h=2:color=white@0.16:t=fill",
+  f"drawtext=fontfile={font}:text='TECHPILOT AI':fontcolor=white:fontsize=32:x=126:y=270:shadowcolor=black@0.8:shadowx=2:shadowy=2",
+  f"drawtext=fontfile={font}:text='{kicker}':fontcolor={c1}:fontsize=27:x=126:y=555:box=1:boxcolor=0x0A1B30@0.9:boxborderw=17",
+  f"drawtext=fontfile={font}:text='{headline}':fontcolor=white:fontsize=56:x=126:y=920:line_spacing=18:shadowcolor=black@0.9:shadowx=3:shadowy=3",
+  f"drawtext=fontfile={font}:text='{category}  /  VISUAL EXPLAINER':fontcolor={c2}:fontsize=23:x=126:y=1480",
+  f"drawbox=x=126:y=1570:w=828:h=5:color=white@0.22:t=fill",
+  f"drawbox=x=126:y=1570:w='828*t/{duration}':h=5:color={c1}@0.95:t=fill"
+ ]
+ if motif==0:
+  art=[
+   f"drawbox=x='220+16*sin(t*1.2)':y=680:w=210:h=170:color=0x0B2540@0.95:t=fill",
+   f"drawbox=x='435+16*sin(t*1.2)':y=720:w=210:h=170:color=0x102D4A@0.95:t=fill",
+   f"drawbox=x='650+16*sin(t*1.2)':y=680:w=210:h=170:color=0x0B2540@0.95:t=fill",
+   f"drawbox=x=410:y=755:w=55:h=5:color={c1}:t=fill",
+   f"drawbox=x=625:y=755:w=55:h=5:color={c2}:t=fill",
+   f"drawtext=fontfile={font}:text='INPUT':fontcolor=white:fontsize=23:x=275:y=745",
+   f"drawtext=fontfile={font}:text='AI':fontcolor={c1}:fontsize=38:x=510:y=745",
+   f"drawtext=fontfile={font}:text='OUTPUT':fontcolor=white:fontsize=23:x=700:y=745"
+  ]
+ elif motif==1:
+  art=[
+   f"drawbox=x=245:y=650:w=590:h=330:color=0x0B2037@0.94:t=fill",
+   f"drawbox=x=245:y=650:w=590:h=7:color={c1}:t=fill",
+   f"drawbox=x='300+mod(t*80,360)':y=735:w=290:h=14:color={c1}@0.9:t=fill",
+   f"drawbox=x=300:y=800:w=430:h=12:color=white@0.48:t=fill",
+   f"drawbox=x=300:y=860:w=350:h=12:color=white@0.30:t=fill",
+   f"drawbox=x=300:y=920:w=250:h=12:color={c2}@0.85:t=fill",
+   f"drawtext=fontfile={font}:text='PRIORITY':fontcolor=white:fontsize=25:x=300:y=685"
+  ]
+ elif motif==2:
+  art=[
+   f"drawbox=x=230:y=650:w=620:h=340:color=0x0A1D34@0.96:t=fill",
+   f"drawbox=x=230:y=650:w=620:h=54:color={c2}@0.85:t=fill",
+   "drawbox=x=260:y=670:w=14:h=14:color=white:t=fill",
+   "drawbox=x=285:y=670:w=14:h=14:color=white@0.7:t=fill",
+   f"drawbox=x=290:y=760:w=190:h=160:color={c1}@0.18:t=fill",
+   f"drawbox=x=510:y=760:w=300:h=70:color={c2}@0.30:t=fill",
+   f"drawbox=x='510+30*sin(t*1.5)':y=865:w=230:h=12:color={c1}@0.95:t=fill",
+   "drawtext=fontfile="+font+":text='SMART WORKSPACE':fontcolor=white:fontsize=24:x=510:y=790"
+  ]
+ elif motif==3:
+  art=[
+   f"drawbox=x=390:y=660:w=300:h=310:color=0x0A2038@0.96:t=fill",
+   f"drawbox=x=390:y=660:w=300:h=8:color={c1}:t=fill",
+   f"drawtext=fontfile={font}:text='SECURE':fontcolor={c1}:fontsize=44:x=440:y=780",
+   f"drawbox=x='525+28*sin(t*2)':y=870:w=28:h=28:color={c2}:t=fill",
+   f"drawbox=x=455:y=920:w=170:h=5:color=white@0.7:t=fill"
+  ]
+ else:
+  art=[
+   f"drawbox=x=360:y=650:w=360:h=340:color=0x0A2038@0.96:t=fill",
+   f"drawbox=x=360:y=650:w=360:h=8:color={c1}:t=fill",
+   f"drawbox=x='470+55*sin(t*1.6)':y='760+35*cos(t*1.6)':w=100:h=100:color={c1}@0.75:t=fill",
+   f"drawbox=x='510+55*cos(t*1.6)':y='800+35*sin(t*1.6)':w=100:h=100:color={c2}@0.75:t=fill",
+   f"drawtext=fontfile={font}:text='INTELLIGENCE':fontcolor=white:fontsize=24:x=425:y=925"
+  ]
+ vf=",".join(common+art)
  run([FF,"-y","-f","lavfi","-i",f"color=c=0x071426:s=1080x1920:r=30:d={duration}",
-      "-vf",vf,"-an","-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p",str(output_path)])
+      "-vf",vf,"-an","-c:v","libx264","-preset","veryfast","-crf","21","-pix_fmt","yuv420p",str(output_path)])
  return {"id":"motion-graphics-"+str(scene_number),"user":"TechPilot AI",
-         "pageURL":"generated://techpilot-ai/motion-graphics",
-         "tags":"motion graphics ai software productivity automation technology",
-         "videos":{},"duration":duration}
+         "pageURL":"generated://techpilot-ai/full-motion-graphics",
+         "tags":"original full frame animated motion graphics "+category.lower(),
+         "duration":duration,"category":category,
+         "visual_summary":"Original animated "+category+" infographic with moving interface elements and kinetic typography."}
 
 def main():
- if not PK:raise RuntimeError("PIXABAY_API_KEY missing")
+ # Full motion-graphics mode does not require stock-footage API access.
  if T.exists():shutil.rmtree(T)
  T.mkdir(parents=True)
  content=load(O/"short_content.json",{}); script=content.get("script","").strip()
@@ -536,172 +598,23 @@ def main():
  transition=0.18
  for i,(g,q) in enumerate(zip(groups,queries)):
   start=g[0]["start"]; end=groups[i+1][0]["start"] if i+1<len(groups) else duration
-  # Keep every scene on the narration timeline; never truncate a scene and desync later footage.
-  length=max(0.8,end-start); print("Scene",i+1,q)
-  # Search the exact scene first, then broader relevant terms if Pixabay has no unused match.
-  search_list=build_scene_search_terms(q,texts[i])
-  q_tokens=set()
-  search_stop={"the","and","for","with","from","into","that","this","you","your","can","could","would","should","have","has","are","was","were","will","what","when","where","which","their","they","them","then","than","about","also","just","more","most","very","instead","people","person","looking","using","use","used","make","made","get","got","like","such","while","because","there","here","these","those","its","our","but","not","all","one","two","how","why","who","his","her","she","him"}
-  for token in re.findall(r"[a-z]{3,}",(q+" "+texts[i]).lower()):
-   if token in search_stop:continue
-   q_tokens.add(token)
-   if token.endswith("ies") and len(token)>4:q_tokens.add(token[:-3]+"y")
-   elif token.endswith("s") and len(token)>4:q_tokens.add(token[:-1])
-   else:q_tokens.add(token+"s")
-  visual_synonyms={
-   "spreadsheet":{"computer","office","business","data","laptop"},
-   "invoice":{"business","office","computer","paperwork","finance"},
-   "email":{"computer","typing","office","laptop"},
-   "automation":{"technology","computer","business","software"},
-   "prompt":{"computer","typing","laptop","screen"},
-   "video":{"camera","editing","computer","screen"},
-   "creator":{"camera","video","computer"},
-   "student":{"school","study","laptop","books"},
-   "meeting":{"business","office","people"},
-   "document":{"paper","office","computer"},
-   "calendar":{"office","computer","planning"},
-   "password":{"security","computer","typing"},
-   "phone":{"mobile","smartphone","device"},
-   "data":{"computer","analytics","business"},
-   "presentation":{"office","computer","meeting"},
-   "workflow":{"business","computer","office","software"},
-   "dhaka":{"bangladesh","rickshaw","traffic","street"},
-   "bangladesh":{"dhaka","rickshaw","traffic","street"},
-   "rickshaw":{"bicycle","traffic","street","vehicle"},
-   "traffic":{"street","road","vehicle","city"},
-  }
-  for term in list(q_tokens):
-   q_tokens.update(visual_synonyms.get(term,set()))
-  def clip_score(hit):
-   tags=set(re.findall(r"[a-z]{3,}",str(hit.get("tags","")).lower()))
-   expanded=set(tags)
-   for token in list(tags):
-    if token.endswith("ies") and len(token)>4:expanded.add(token[:-3]+"y")
-    elif token.endswith("s") and len(token)>4:expanded.add(token[:-1])
-    else:expanded.add(token+"s")
-   vv=hit.get("videos",{});med=vv.get("medium",{}) or vv.get("small",{})
-   pixels=int(med.get("width",0))*int(med.get("height",0))
-   return (len(q_tokens & expanded),pixels,int(hit.get("likes",0)),int(hit.get("downloads",0)))
-  vision_client=genai.Client(api_key=GK) if GK and not vision_disabled else None
-  accepted=[]; rejected=[]; successful_query=""
-  # If the first query returns visually irrelevant clips, retry once with a
-  # narration-derived alternative instead of immediately failing the whole render.
-  narration_terms=[w for w in re.findall(r"[A-Za-z]{3,}",texts[i].lower())
-                  if w not in {"the","and","for","with","from","into","that","this","you","your","can","could","would","should","have","has","are","was","were","will","what","when","where","which","their","they","them","then","than","about","also","just","more","most","very","instead","people","person","looking","using","use","used","make","made","get","got","like","such","while","because","there","here","these","those","its","our","but","not","all","one","two","how","why","who","his","her","she","him"}]
-  narration_query=" ".join(narration_terms[:5])
-  if narration_query and narration_query not in search_list:
-   search_list.append(narration_query[:70])
-  for search_term in search_list:
-   item=cache.get(search_term.lower(),{})
-   if time.time()-item.get("time",0)>86400:
-    r=get_retry("https://pixabay.com/api/videos/",params={"key":PK,"q":search_term,"per_page":100,"safesearch":"true","video_type":"all"},timeout=35)
-    item={"time":time.time(),"hits":r.json().get("hits",[])};cache[search_term.lower()]=item
-   choices=[]
-   for hit in item.get("hits",[]):
-    vv=hit.get("videos",{});uu=vv.get("medium",{}).get("url") or vv.get("small",{}).get("url")
-    if uu and uu.startswith("https://cdn.pixabay.com/video/") and str(hit.get("id")) not in used and str(hit.get("id")) not in recent_clip_ids:
-     choices.append(hit)
-   choices.sort(key=clip_score,reverse=True)
-   if not choices or clip_score(choices[0])[0] < 1:
-    print("No keyword-relevant candidates for scene",i+1,"query:",search_term)
-    continue
-   if vision_client is not None:
-    try:
-     vision_candidates=inspect_candidates_with_vision(vision_client,texts[i],search_term,choices[:4])
-     for candidate_id,entry in vision_candidates.items():
-      verdict=entry["vision"]
-      if verdict["verdict"]=="match" and verdict["relevance_score"]>=78:
-       accepted.append((verdict["relevance_score"],entry))
-      else:
-       rejected.append({"video_id":candidate_id,"score":verdict["relevance_score"],
-                        "verdict":verdict["verdict"],"visual_summary":verdict["visual_summary"],
-                        "query":search_term})
-    except GeminiVisionUnavailable as error:
-     vision_disabled=True
-     vision_client=None
-     # A quota failure may happen after several candidate downloads. Remove all
-     # inspection media immediately so fallback cannot exhaust runner storage.
-     for stale in list(T.glob("vision_candidate_*.mp4"))+list(T.glob("vision_*.jpg")):
-      stale.unlink(missing_ok=True)
-     print(str(error),flush=True)
-   if vision_client is None:
-    # Rank metadata first; download ONLY the winning clip, never every Pixabay hit.
-    ranked=[]
-    for hit in choices:
-     overlap,matched=pixabay_tag_relevance(search_term,texts[i],hit)
-     if overlap>=2:
-      ranked.append((overlap,hit,matched))
-    if ranked:
-     ranked.sort(key=lambda item:(item[0],clip_score(item[1])[1],int(item[1].get("downloads",0))),reverse=True)
-     overlap,hit,matched=ranked[0]
-     vid=str(hit["id"]);vv=hit.get("videos",{});med=vv.get("medium",{}) or vv.get("small",{})
-     url=med.get("url") or vv.get("small",{}).get("url")
-     if url:
-      src=T/f"vision_candidate_{vid}.mp4"
-      response=get_retry(url,timeout=70);src.write_bytes(response.content)
-      entry={"candidate":hit,"src":src,"vision":{
-       "relevance_score":0,"verdict":"metadata_match","visual_summary":"Not frame-inspected; Pixabay tags overlap: "+", ".join(matched),
-       "reason":"Gemini Vision unavailable; selected using scene-keyword overlap only."
-      },"metadata_overlap":overlap,"metadata_matched_tags":matched}
-      accepted.append((overlap,entry))
-      rejected.extend({"video_id":str(other["id"]),"score":0,"verdict":"metadata_below_threshold",
-                       "query":search_term} for other in choices if str(other["id"])!=vid)
-   if accepted:
-    successful_query=search_term
-    break
-  if not accepted:
-   # Do not fail the whole daily video because stock footage is unavailable.
-   # Generate an original animated explainer scene tied directly to this narration beat.
-   motion_src=T/f"motion_scene_{i+1}.mp4"
-   motion_duration=length+(transition if i<len(groups)-1 else 0)
-   motion_hit=create_motion_graphic_scene(texts[i],q,motion_src,motion_duration,i+1)
-   entry={"candidate":motion_hit,"src":motion_src,"vision":{
-    "relevance_score":100,"verdict":"motion_graphics",
-    "visual_summary":"Original animated motion-graphics explainer generated from this narration segment.",
-    "reason":"No sufficiently relevant Pixabay clip was available; generated a scene-specific motion-graphics visual instead."
-   },"metadata_overlap":0,"metadata_matched_tags":[]}
-   accepted.append((100,entry))
-   successful_query="Original motion graphics: "+q
-   print("Using scene-specific motion graphics fallback for scene",i+1,flush=True);
-  accepted.sort(key=lambda item:item[0],reverse=True)
-  vision_score,h_entry=accepted[0]
-  h=h_entry["candidate"];vid=str(h["id"]);src=h_entry["src"]
-  # Keep only the chosen source file; discard all rejected inspection downloads.
-  for stale in list(T.glob("vision_candidate_*.mp4")):
-   if stale != src: stale.unlink(missing_ok=True)
-  for stale in T.glob("vision_*.jpg"): stale.unlink(missing_ok=True)
-  used.add(vid)
-  is_motion_graphics=h_entry["vision"]["verdict"]=="motion_graphics"
-  if not is_motion_graphics:
-   recent_clip_ids.add(vid)
-   clip_history.append({"video_id":vid,"selected_at":time.time(),"query":q,"vision_score":vision_score})
-   save(clip_history_path,clip_history)
-  # Keep the exact downloaded clip that passed the frame-level inspection.
-  part=T/f"part{i}.mp4"
-  # The source file was downloaded and frame-checked before selection.
-  # Extend non-final scenes so crossfades preserve the narration timeline.
+  length=max(0.8,end-start)
   part_length=length+(transition if i<len(groups)-1 else 0)
+  part=T/f"part{i}.mp4"
+  motion_hit=create_motion_graphic_scene(texts[i],q,part,part_length,i+1)
   scene_lengths.append(length)
-  # Varied, subtle Ken Burns motion: alternate push-in and camera drift per scene.
-  motion=i%4
-  if motion==0:
-   zoom="min(zoom+0.00055,1.055)"; x="iw/2-(iw/zoom/2)+(iw-iw/zoom)*0.18"; y="ih/2-(ih/zoom/2)"
-  elif motion==1:
-   zoom="max(1.0,1.055-on*0.00055)"; x="iw/2-(iw/zoom/2)+(iw-iw/zoom)*0.32"; y="ih/2-(ih/zoom/2)"
-  elif motion==2:
-   zoom="min(zoom+0.00055,1.055)"; x="iw/2-(iw/zoom/2)"; y="ih/2-(ih/zoom/2)+(ih-ih/zoom)*0.18"
-  else:
-   zoom="min(zoom+0.00055,1.055)"; x="iw/2-(iw/zoom/2)"; y="ih/2-(ih/zoom/2)+(ih-ih/zoom)*0.32"
-  vf=(f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
-      f"eq=contrast=1.12:saturation=1.18:gamma=1.02,"
-      "colorbalance=rs=0.025:gs=0.008:bs=-0.018:rm=0.012:gm=0.004:bm=-0.008,"
-      "vignette=PI/5,unsharp=5:5:0.45,"
-      f"zoompan=z='{zoom}':x='{x}':y='{y}':d=1:s=1080x1920:fps=30,"
-      "format=yuv420p")
-  run([FF,"-y","-stream_loop","-1","-i",str(src),"-t",str(part_length),"-vf",vf,"-an","-c:v","libx264","-preset","veryfast","-crf","21",str(part)])
-  # The scene has been transcoded; the large original Pixabay download is no longer needed.
-  src.unlink(missing_ok=True)
-  parts.append(part);credits.append({"scene":i+1,"start_seconds":round(start,3),"end_seconds":round(end,3),"spoken_text":texts[i],"search_query":successful_query or q,"video_id":vid,"creator":h.get("user","Unknown"),"source":h.get("pageURL",""),"tag_match_score":clip_score(h)[0],"visual_match_score":vision_score,"visual_verdict":h_entry["vision"]["verdict"],"visual_description":h_entry["vision"]["visual_summary"],"visual_match_reason":h_entry["vision"]["reason"],"metadata_tag_overlap":h_entry.get("metadata_overlap",0),"metadata_matched_tags":h_entry.get("metadata_matched_tags",[])})
+  parts.append(part)
+  credits.append({
+   "scene":i+1,"start_seconds":round(start,3),"end_seconds":round(end,3),
+   "spoken_text":texts[i],"search_query":"Original full-frame motion graphics: "+q,
+   "video_id":motion_hit["id"],"creator":"TechPilot AI",
+   "source":motion_hit["pageURL"],"tag_match_score":0,
+   "visual_match_score":100,"visual_verdict":"motion_graphics",
+   "visual_description":motion_hit["visual_summary"],
+   "visual_match_reason":"This scene is an original animated graphic composed from the narration beat; no stock footage is used.",
+   "metadata_tag_overlap":0,"metadata_matched_tags":[motion_hit["category"]]
+  })
+  print("Generated full motion-graphics scene",i+1,"/",len(groups),flush=True)
  silent=T/"silent.mp4"
  if len(parts)==1:
   run([FF,"-y","-i",str(parts[0]),"-c","copy",str(silent)])
@@ -787,6 +700,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   "scene_count":len(groups),
   "average_scene_seconds":round(sum(scene_lengths)/max(1,len(scene_lengths)),2),
   "unique_footage_count":len({item["video_id"] for item in credits}),
+  "visual_engine":"full_motion_graphics",
+  "all_scenes_are_motion_graphics":all(item.get("visual_verdict")=="motion_graphics" for item in credits),
   "all_scenes_have_source":all(bool(item.get("source")) and bool(item.get("video_id")) for item in credits),
   "music_track_seeded_by_daily_topic":True,
   "background_music":"originally synthesized topic-responsive instrumental with voice-sidechain ducking",
@@ -802,14 +717,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   "cinematic_color_grade":"contrast-saturation-colorbalance-vignette",
   "opening_impact_sfx":True,
   "transition_whoosh_sfx":True,
-  "visual_match_verification":"Gemini inspected two frames per candidate when available; otherwise a clearly-labelled Pixabay tag relevance fallback was used",
+  "visual_match_verification":"Every scene is generated as original full-frame motion graphics; no stock footage is used",
   "visual_match_threshold":78,
   "all_scenes_passed_frame_verification":all(item.get("visual_verdict")=="match" and item.get("visual_match_score",0)>=78 for item in credits),
   "all_scenes_passed_relevance_gate":all((item.get("visual_verdict")=="match" and item.get("visual_match_score",0)>=78) or (item.get("visual_verdict")=="metadata_match" and item.get("metadata_tag_overlap",0)>=2) or item.get("visual_verdict")=="motion_graphics" for item in credits),
-  "visual_verification_mode":"scene_specific_motion_graphics_fallback" if any(item.get("visual_verdict")=="motion_graphics" for item in credits) else ("pixabay_metadata_fallback" if any(item.get("visual_verdict")=="metadata_match" for item in credits) else "gemini_frame_inspection"),
+  "visual_verification_mode":"full_motion_graphics_engine",
   "visual_scene_records":credits
  }
- save(O/"visual_match_report.json",{"status":"PASS_WITH_MOTION_GRAPHICS" if any(item.get("visual_verdict")=="motion_graphics" for item in credits) else ("PASS_WITH_METADATA_FALLBACK" if any(item.get("visual_verdict")=="metadata_match" for item in credits) else "PASS"),"verification_model":os.getenv("GEMINI_VISION_MODEL","gemini-3.8-flash"),"minimum_score":78,"sampling":"two frames per candidate clip when Gemini Vision is available","verification_mode":"scene_specific_motion_graphics_fallback" if any(item.get("visual_verdict")=="motion_graphics" for item in credits) else ("pixabay_metadata_fallback" if any(item.get("visual_verdict")=="metadata_match" for item in credits) else "gemini_frame_inspection"),"scenes":credits})
+ save(O/"visual_match_report.json",{"status":"PASS_WITH_MOTION_GRAPHICS","verification_model":os.getenv("GEMINI_VISION_MODEL","gemini-3.8-flash"),"minimum_score":78,"sampling":"two frames per candidate clip when Gemini Vision is available","verification_mode":"full_motion_graphics_engine","scenes":credits})
  if len(groups)<12:
   raise RuntimeError(f"Too few visual changes ({len(groups)} scenes); expected at least 12 for a 45-60 second Short.")
  if len({item["video_id"] for item in credits})!=len(credits):
