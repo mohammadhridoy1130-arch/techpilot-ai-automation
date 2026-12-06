@@ -47,7 +47,7 @@ def main():
     tags = metadata.get("tags") or content.get("tags") or []
     tags_text = ", ".join(str(tag) for tag in tags) if isinstance(tags, list) else str(tags)
 
-    guide = f"""TECHPILOT AI — YOUTUBE SHORT UPLOAD PACKAGE
+    guide = f"""TECHPILOT AI — MANUAL YOUTUBE PUBLISHING PACKAGE
 
 YOUR VIDEO
 - File: TechPilot_AI_Short.mp4
@@ -87,7 +87,7 @@ PACKAGE CONTENTS
 - Voice-synced kinetic captions and subtitle file
 - Zuri narration audio with voice mastering in the final mix
 - Generated motion-graphics scene notes and visual descriptions
-- Channel analytics snapshot (when OAuth access is configured)
+- YouTube Studio manual analytics review guide (no OAuth connection)
 
 IMPORTANT
 This package is generated automatically, but you should review the video,
@@ -100,7 +100,7 @@ publishing. No views, virality, or monetization outcome is guaranteed.
         encoding="utf-8",
     )
 
-    print("SUCCESS: Complete YouTube upload package assembled.")
+    print("SUCCESS: Complete manual YouTube publishing package assembled.")
     for path in sorted(PACKAGE.iterdir()):
         print(f"{path.name}: {path.stat().st_size} bytes")
 
