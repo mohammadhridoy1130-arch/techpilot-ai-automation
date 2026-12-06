@@ -17,6 +17,7 @@ FILES = {
     "visual_match_report.json": "Voice_to_Visual_Match_Report.json",
     "research_brief.json": "US_Topic_Research_Sources.json",
     "fact_check_report.json": "Script_Fact_Check_Review.json",
+    "analytics_report.json": "Channel_Analytics_Report.json",
     "monetization_review.json": "Monetization_Policy_Review.json",
     "MONETIZATION_REVIEW.txt": "MONETIZATION_REVIEW.txt",
 }
@@ -86,6 +87,7 @@ PACKAGE CONTENTS
 - Voice-synced kinetic captions and subtitle file
 - Zuri narration audio with voice mastering in the final mix
 - Generated motion-graphics scene notes and visual descriptions
+- Channel analytics snapshot (when OAuth access is configured)
 
 IMPORTANT
 This package is generated automatically, but you should review the video,
