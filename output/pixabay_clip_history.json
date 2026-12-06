@@ -357,5 +357,113 @@
     "selected_at": 1796446580.2615712,
     "query": "busy city street traffic with trucks",
     "vision_score": 10
+  },
+  {
+    "video_id": "34258",
+    "selected_at": 1796540032.1329987,
+    "query": "person writing morning checklist on desk notepad",
+    "vision_score": 6
+  },
+  {
+    "video_id": "44423",
+    "selected_at": 1796540044.1227336,
+    "query": "hands typing email rules on computer keyboard",
+    "vision_score": 8
+  },
+  {
+    "video_id": "36503",
+    "selected_at": 1796540052.9693449,
+    "query": "computer screen showing inbox message folder organization",
+    "vision_score": 4
+  },
+  {
+    "video_id": "136268",
+    "selected_at": 1796540057.2735863,
+    "query": "customer support tags appearing on computer monitor",
+    "vision_score": 4
+  },
+  {
+    "video_id": "203404",
+    "selected_at": 1796540068.8250864,
+    "query": "cardboard shipping boxes stacked in warehouse office",
+    "vision_score": 4
+  },
+  {
+    "video_id": "141672",
+    "selected_at": 1796540074.1653433,
+    "query": "customer service worker holding returned product item",
+    "vision_score": 6
+  },
+  {
+    "video_id": "38057",
+    "selected_at": 1796540081.3683531,
+    "query": "person plugging cable into laptop computer port",
+    "vision_score": 4
+  },
+  {
+    "video_id": "137264",
+    "selected_at": 1796540090.4284608,
+    "query": "business professional typing message response on laptop",
+    "vision_score": 6
+  },
+  {
+    "video_id": "31772",
+    "selected_at": 1796540100.7399886,
+    "query": "printed document questionnaire pages lying on desk",
+    "vision_score": 6
+  },
+  {
+    "video_id": "70216",
+    "selected_at": 1796540108.9441433,
+    "query": "person reading manual book at wooden desk",
+    "vision_score": 4
+  },
+  {
+    "video_id": "2967",
+    "selected_at": 1796540115.1182904,
+    "query": "close up of finger pausing above computer mouse",
+    "vision_score": 6
+  },
+  {
+    "video_id": "42305",
+    "selected_at": 1796540118.629098,
+    "query": "computer screen displaying pending draft email queue",
+    "vision_score": 6
+  },
+  {
+    "video_id": "137263",
+    "selected_at": 1796540128.203455,
+    "query": "person reviewing documents on office desk table",
+    "vision_score": 6
+  },
+  {
+    "video_id": "20857",
+    "selected_at": 1796540137.621253,
+    "query": "business person checking notes on clipboard pad",
+    "vision_score": 4
+  },
+  {
+    "video_id": "1656",
+    "selected_at": 1796540142.4406095,
+    "query": "typing fast on wireless computer keyboard closely",
+    "vision_score": 10
+  },
+  {
+    "video_id": "95126",
+    "selected_at": 1796540152.7590332,
+    "query": "smiling entrepreneur talking calmly during office meeting",
+    "vision_score": 6
+  },
+  {
+    "video_id": "130645",
+    "selected_at": 1796540161.136029,
+    "query": "counting stack of paper envelopes on desk",
+    "vision_score": 4
+  },
+  {
+    "video_id": "88225",
+    "selected_at": 1796540167.5190585,
+    "query": "relieved business owner looking at wristwatch happily",
+    "vision_score": 4
   }
 ]

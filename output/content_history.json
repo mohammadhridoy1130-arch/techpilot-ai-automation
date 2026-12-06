@@ -34,5 +34,11 @@
     "title": "Can a rickshaw driver outcompete billionaires using AI?",
     "topic": "AI and extraordinary social mobility: a rickshaw driver leveraging AI tools for a logistics micro-business",
     "script": "A rickshaw driver in Dhaka has zero capital, but he has a smartphone and a free AI logistics planner. Instead of guessing profitable routes, he feeds daily passenger density and weather data into an open-source mapping agent. Within weeks, his neighborhood courier syndicate cuts delivery times by forty percent, undercutting a regional delivery giant on local fees. But the advantage has hard limits. He cannot afford warehouse space, and a single smartphone theft wipes out his entire operating system. AI gives him elite route planning for free, but outcompeting a billionaire requires capital he simply does not have. Smart leverage opens doors, but physical infrastructure still owns the street."
+  },
+  {
+    "date": "2026-12-06T06:37:04.881740+00:00",
+    "title": "Stop drowning in customer emails with this AI workflow",
+    "topic": "US small business customer service email organization and AI draft generation workflow with human approval",
+    "script": "If your small business inbox looks like a disaster zone right now, try this simple workflow to catch up before noon. First, set up your helpdesk or email client rules to tag incoming customer messages by category, like shipping questions, product returns, or billing. Next, connect a trusted assistant tool to draft polite, accurate replies using your company's actual FAQ document as a knowledge base. Crucially, leave the final send button turned off so every single draft sits in your queue for your personal review. It cuts typing time in half while keeping your human voice completely in control. Test it on a small batch of thirty messages this week to see how much time you save."
   }
 ]
