@@ -12,7 +12,7 @@ FILES = {
     "short_content.json": "Script_and_Content.json",
     "captions.ass": "Word_Synced_Captions.ass",
     "voice.mp3": "Narration_Zuri.mp3",
-    "pixabay_credits.json": "Footage_Source_Notes.json",
+    "pixabay_credits.json": "Motion_Graphics_Scene_Notes.json",
     "edit_quality_report.json": "Automated_Edit_Quality_Report.json",
     "visual_match_report.json": "Voice_to_Visual_Match_Report.json",
     "research_brief.json": "US_Topic_Research_Sources.json",
@@ -83,9 +83,9 @@ PACKAGE CONTENTS
 - SEO title, description, hashtags and YouTube tags
 - Automated monetization policy risk review (not a guarantee)
 - Original narration script and content details
-- Word-synced caption subtitle file
-- Zuri narration audio
-- Stock-footage source notes
+- Voice-synced kinetic captions and subtitle file
+- Zuri narration audio with voice mastering in the final mix
+- Generated motion-graphics scene notes and visual descriptions
 
 IMPORTANT
 This package is generated automatically, but you should review the video,
