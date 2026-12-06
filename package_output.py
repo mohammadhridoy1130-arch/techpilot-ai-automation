@@ -16,6 +16,7 @@ FILES = {
     "edit_quality_report.json": "Automated_Edit_Quality_Report.json",
     "visual_match_report.json": "Voice_to_Visual_Match_Report.json",
     "research_brief.json": "US_Topic_Research_Sources.json",
+    "fact_check_report.json": "Script_Fact_Check_Review.json",
     "monetization_review.json": "Monetization_Policy_Review.json",
     "MONETIZATION_REVIEW.txt": "MONETIZATION_REVIEW.txt",
 }
