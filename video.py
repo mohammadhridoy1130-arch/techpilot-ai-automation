@@ -251,6 +251,27 @@ def make_audio_layers(duration,scene_starts,topic=""):
   env=np.exp(-x*17)
   tone=np.sin(2*np.pi*freq*x)+0.28*np.sin(2*np.pi*freq*2*x)
   music[pos:pos+size]+=tone.astype(np.float32)*env*0.034
+ # Motion-graphics soundtrack layer: pulsing synth bass, bright digital plucks,
+ # and rhythmic UI ticks. Harmony and tempo follow the topic mood and daily seed.
+ bass_step=max(1,int(sr*beat))
+ for beat_i,pos in enumerate(range(0,n,bass_step)):
+  size=min(int(sr*0.28),n-pos)
+  x=np.arange(size,dtype=np.float32)/sr
+  root=roots[progression[(beat_i//4)%4]]
+  bass_freq=root*(0.5 if wave_mix=="dark" else 0.75)
+  env=np.exp(-x*(9 if wave_mix=="dark" else 13))
+  bass=np.sin(2*np.pi*bass_freq*x)+0.22*np.sin(2*np.pi*bass_freq*2*x)
+  music[pos:pos+size]+=bass.astype(np.float32)*env*(0.030 if beat_i%4==0 else 0.018)
+  # Short, bright digital tick on off-beats for animated UI movement.
+  off=pos+int(bass_step*0.5)
+  if off<n:
+   tick_size=min(int(sr*0.055),n-off)
+   tx=np.arange(tick_size,dtype=np.float32)/sr
+   tick_env=np.exp(-tx*85)
+   tick_freq=float(rng.integers(1250,2400))
+   music[off:off+tick_size]+=(
+    np.sin(2*np.pi*tick_freq*tx)*tick_env*0.006
+   ).astype(np.float32)
  # Gentle kick and high-frequency tick accents, deliberately quieter than narration.
  for beat_i,pos in enumerate(range(0,n,max(1,int(sr*beat)))):
   size=min(int(sr*0.12),n-pos)
@@ -721,8 +742,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   "all_scenes_are_motion_graphics":all(item.get("visual_verdict")=="motion_graphics" for item in credits),
   "all_scenes_have_source":all(bool(item.get("source")) and bool(item.get("video_id")) for item in credits),
   "music_track_seeded_by_daily_topic":True,
-  "background_music":"originally synthesized topic-responsive instrumental with voice-sidechain ducking",
-  "background_music_mix":"raised for audibility; sidechain ducking remains active",
+  "background_music":"original synthesized motion-graphics soundtrack: topic-matched synth pads, arpeggios, pulsing bass, digital UI ticks and scene-transition risers; daily unique seed; voice-sidechain ducking",
+  "background_music_mix":"cinematic electronic motion-design mix; music ducks under narration and rises in speech gaps; SFX separately balanced",
   "caption_file":"captions.ass",
   "caption_animation":"ASS scale-pop entrance with word-level karaoke timing",
   "cinematic_motion_graphics":True,
