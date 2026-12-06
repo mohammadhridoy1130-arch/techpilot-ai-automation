@@ -181,6 +181,81 @@ def load_research_context():
     except (FileNotFoundError, json.JSONDecodeError, OSError):
         return "\n\nCURRENT RESEARCH: Research brief unavailable. Use evergreen knowledge only and avoid time-sensitive claims."
 
+def review_script_with_sources(client, result):
+    """Run a bounded editorial fact review against the collected RSS evidence."""
+    report_path = "output/fact_check_report.json"
+    try:
+        with open("output/research_brief.json", "r", encoding="utf-8") as file:
+            research = json.load(file)
+        items = research.get("items", []) if isinstance(research, dict) else []
+    except (FileNotFoundError, json.JSONDecodeError, OSError):
+        items = []
+
+    if not items:
+        report = {
+            "status": "not_verified_no_sources",
+            "method": "No current research evidence was available; script must remain evergreen and avoid time-sensitive claims.",
+            "issues": ["No current source snippets were available for comparison."],
+            "sources_used": [],
+        }
+        with open(report_path, "w", encoding="utf-8") as file:
+            json.dump(report, file, indent=2, ensure_ascii=False)
+        result["fact_check_status"] = report["status"]
+        return result
+
+    evidence = [{
+        "title": item.get("title", ""),
+        "publisher": item.get("publisher", ""),
+        "published_at_utc": item.get("published_at_utc", ""),
+        "summary": item.get("summary", ""),
+        "url": item.get("url", ""),
+    } for item in items[:12]]
+    prompt = (
+        "Perform a strict editorial fact review of this short-form script using ONLY the supplied source snippets "
+        "and stable general knowledge. You do not have permission to invent facts or claim you opened source pages. "
+        "Identify current product features, prices, statistics, release dates, laws, and company announcements that "
+        "are unsupported by the supplied evidence. Rewrite unsupported claims into cautious evergreen wording or remove them. "
+        "Preserve the topic, American English, practical usefulness, and 105-130 spoken words. "
+        "Return JSON only with keys status, script, issues, sources_used. status must be reviewed or insufficient_evidence. "
+        "sources_used must contain only URLs from the supplied evidence.\n\nSCRIPT:\n"
+        + str(result.get("script", "")) + "\n\nSOURCE EVIDENCE:\n"
+        + json.dumps(evidence, ensure_ascii=False)
+    )
+    try:
+        response = client.interactions.create(model=MODEL, input=prompt, store=False)
+        raw = (response.output_text or "").strip().removeprefix("```json").removesuffix("```").strip()
+        checked = json.loads(raw)
+        revised = str(checked.get("script", "")).strip()
+        word_count = len(revised.split())
+        if 105 <= word_count <= 130:
+            result["script"] = revised
+            status = str(checked.get("status", "insufficient_evidence"))
+        else:
+            status = "review_needs_manual_check"
+        report = {
+            "status": status,
+            "method": "AI editorial cross-check against free US-focused RSS headlines and snippets; not an independent guarantee.",
+            "issues": checked.get("issues", []) if isinstance(checked.get("issues", []), list) else [],
+            "sources_used": [
+                url for url in checked.get("sources_used", [])
+                if isinstance(url, str) and any(url == item.get("url") for item in evidence)
+            ],
+            "reviewed_word_count": word_count,
+        }
+    except Exception as error:
+        report = {
+            "status": "review_unavailable",
+            "method": "Editorial review could not complete; original script retained.",
+            "issues": [str(error)[:500]],
+            "sources_used": [],
+        }
+        status = report["status"]
+    with open(report_path, "w", encoding="utf-8") as file:
+        json.dump(report, file, indent=2, ensure_ascii=False)
+    result["fact_check_status"] = report["status"]
+    return result
+
+
 def generate_short():
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
@@ -261,6 +336,7 @@ def generate_short():
             for key in required:
                 if not result.get(key):
                     raise ValueError(f"Missing or empty field: {key}")
+            result = review_script_with_sources(client, result)
 
             normalize = lambda value: " ".join(str(value).lower().split())
             new_title = normalize(result["title"])
