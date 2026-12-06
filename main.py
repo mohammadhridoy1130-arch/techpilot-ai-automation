@@ -386,6 +386,15 @@ def generate_short():
                 result["research_sources"] = []
                 result["research_status"] = "unavailable"
 
+            try:
+                with open("output/fact_check_report.json", "r", encoding="utf-8") as fact_file:
+                    fact_report = json.load(fact_file)
+                used_sources = fact_report.get("sources_used", []) if isinstance(fact_report, dict) else []
+                if used_sources and "sources:" not in str(result.get("description", "")).lower():
+                    result["description"] = str(result.get("description", "")).rstrip() + "\n\nSources:\n" + "\n".join(used_sources[:5])
+            except (FileNotFoundError, json.JSONDecodeError, OSError):
+                pass
+
             history.append({
                 "date": datetime.now(timezone.utc).isoformat(),
                 "title": result["title"],
