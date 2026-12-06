@@ -9,6 +9,8 @@ on:
       - "video.py"
       - "package_output.py"
       - "monetization_check.py"
+      - "analytics.py"
+      - "research.py"
       - "tests/**"
       - "requirements.txt"
       - ".github/workflows/daily.yml"
@@ -33,6 +35,6 @@ jobs:
       - name: Check dependency consistency
         run: pip check
       - name: Compile all project Python files
-        run: python -m compileall -q main.py voice.py video.py package_output.py monetization_check.py
+        run: python -m compileall -q main.py voice.py video.py package_output.py monetization_check.py analytics.py research.py
       - name: Test Gemini Vision retry behavior
         run: python -m unittest discover -s tests -v
