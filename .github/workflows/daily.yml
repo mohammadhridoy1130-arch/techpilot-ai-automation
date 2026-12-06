@@ -37,17 +37,39 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Preflight Python syntax check
-        run: python -m compileall -q main.py voice.py video.py package_output.py monetization_check.py
+        run: python -m compileall -q main.py voice.py video.py package_output.py monetization_check.py analytics.py research.py
+
+      - name: Refresh channel analytics (optional, manual uploads only)
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: python analytics.py
+
+      - name: Research current US technology topics (free RSS)
+        run: python research.py
 
       - name: Generate original script and SEO content
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python main.py
+        run: |
+          for attempt in 1 2 3; do
+            python main.py && exit 0
+            echo "Content generation failed; retrying ($attempt/3)..."
+            sleep $((attempt * 8))
+          done
+          exit 1
 
       - name: Generate Zuri AI narration
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python voice.py
+        run: |
+          for attempt in 1 2 3; do
+            python voice.py && exit 0
+            echo "Voice generation failed; retrying ($attempt/3)..."
+            sleep $((attempt * 10))
+          done
+          exit 1
 
       - name: Install caption fonts
         run: |
@@ -62,7 +84,13 @@ jobs:
       - name: Generate finished vertical Short
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python video.py
+        run: |
+          for attempt in 1 2 3; do
+            python video.py && exit 0
+            echo "Video rendering failed; retrying ($attempt/3)..."
+            sleep $((attempt * 15))
+          done
+          exit 1
 
       - name: Validate video and thumbnail
         run: |
@@ -171,7 +199,7 @@ jobs:
             echo ""
             echo "On that page, download the artifact ZIP and extract it. The finished Short is `TechPilot_AI_Short.mp4`."
             echo ""
-            echo "The package also includes the thumbnail, SEO metadata, captions, narration, and review files."
+            echo "The package also includes the thumbnail, SEO metadata, captions, narration, research sources, analytics feedback (when authorized), and review files."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Write failure summary
