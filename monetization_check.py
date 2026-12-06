@@ -49,23 +49,23 @@ def main():
     valid_tags = isinstance(tags, list) and 5 <= len(tags) <= 15 and sum(len(str(t))+1 for t in tags) <= 500
     add("Relevant YouTube tags", "PASS" if valid_tags else "MEDIUM",
         f"{len(tags) if isinstance(tags, list) else 0} tags found. Tags should be directly relevant; tags have a limited discovery role and cannot rescue weak content.")
-    add("Stock-footage transformation and licensing", "MEDIUM",
-        "Pixabay stock footage can be used commercially under its license, but stock licensing alone does NOT make a video original or guarantee YPP approval. Confirm each clip is meaningfully edited, specifically matched to the narration, and not simply a compilation.")
+    add("Original motion-graphics transformation", "PASS" if quality.get("all_scenes_are_motion_graphics") and quality.get("visual_engine") == "advanced_2_5d_motion_graphics" else "HIGH",
+        "The current engine creates original procedural motion-graphics scenes. Review the rendered video for meaningful narration-specific visuals; automated graphics alone do not guarantee YouTube Partner Program approval.")
     quality = json.loads(QUALITY.read_text(encoding="utf-8")) if QUALITY.exists() else {}
     voice_match = float(quality.get("voice_script_match", 0))
     scene_count = int(quality.get("scene_count", 0))
     unique_footage = int(quality.get("unique_footage_count", 0))
     add("Voice-to-script synchronization", "PASS" if voice_match >= 0.75 else "HIGH",
         f"Speech transcription similarity: {voice_match:.0%}. Human listening review is still required.")
-    add("Visual pacing and unique footage", "PASS" if scene_count >= 12 and unique_footage == scene_count else "HIGH",
-        f"{scene_count} scenes and {unique_footage} unique clips. Review scene relevance in the rendered video.")
+    add("Visual pacing and distinct generated scenes", "PASS" if scene_count >= 12 and unique_footage == scene_count and quality.get("all_scenes_are_motion_graphics") else "HIGH",
+        f"{scene_count} original motion-graphics scenes and {unique_footage} distinct scene IDs. Review whether each visual genuinely explains its narration beat.")
     add("Automated edit quality report", "PASS" if quality.get("status") == "PASS" else "HIGH",
         "Video render and scene-level checks completed; this does not replace human review.")
 
     credits = json.loads(CREDITS.read_text(encoding="utf-8")) if CREDITS.exists() else []
     missing_source = [c for c in credits if not c.get("source") or not c.get("video_id")]
-    add("Footage source traceability", "PASS" if credits and not missing_source else "MEDIUM",
-        f"{len(credits)} scene records; {len(missing_source)} lack a source page or clip ID. Keep source records for rights review.")
+    add("Generated scene provenance", "PASS" if credits and not missing_source else "MEDIUM",
+        f"{len(credits)} generated scene records; {len(missing_source)} lack a scene ID or provenance record. These are original generated graphics, not stock-footage license records.")
     add("Repeated / mass-produced format risk", "MEDIUM",
         "A single generated video cannot establish channel-level originality. Review recent uploads for materially different topics, examples, narration and viewer value; a recurring template with superficial changes can be inauthentic content.")
     add("Copyright and third-party material", "MEDIUM",
