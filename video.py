@@ -417,6 +417,41 @@ def create_thumbnail(video_path,title,topic=""):
  final=ImageEnhance.Contrast(final).enhance(1.08) if "ImageEnhance" in globals() else final
  final.save(O/"thumbnail.png",quality=96,optimize=True)
 
+
+def create_motion_graphic_scene(scene_text, query, output_path, duration, scene_number):
+ # Reliable in-house animated motion-graphics scene when no suitable stock clip exists.
+ # It uses topic-specific words and original vector-style shapes, never unrelated footage.
+ clean=lambda value:" ".join(re.sub(r"[^A-Za-z0-9 ]"," ",str(value)).split())
+ words=clean(scene_text).split()
+ headline=" ".join(words[:6]).upper()[:48] or "SMARTER WORKFLOWS"
+ kicker=clean(query).upper()[:34] or "AI AND PRODUCTIVITY"
+ headline=headline.replace("'","")
+ kicker=kicker.replace("'","")
+ duration=max(1.0,float(duration))
+ font="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+ # Animated grid, moving accent bars, orbiting nodes, and kinetic text create a designed scene.
+ vf=(
+  "drawgrid=width=90:height=90:thickness=1:color=0x38BDF8@0.13,"
+  "drawbox=x='mod(t*210,1320)-180':y=470:w=190:h=5:color=0x00D7FF@0.95:t=fill,"
+  "drawbox=x='1080-mod(t*155,1320)':y=1320:w=145:h=5:color=0xA78BFA@0.85:t=fill,"
+  "drawbox=x=130:y=620:w=820:h=2:color=white@0.16:t=fill,"
+  "drawbox=x=130:y=1160:w=820:h=2:color=white@0.16:t=fill,"
+  "drawbox=x='430+190*sin(t*1.4)':y='770+190*cos(t*1.4)':w=22:h=22:color=0x00D7FF@0.95:t=fill,"
+  "drawbox=x='620+190*cos(t*1.1)':y='770+190*sin(t*1.1)':w=18:h=18:color=0xA78BFA@0.95:t=fill,"
+  "drawtext=fontfile="+font+":text='TECHPILOT AI':fontcolor=0xFFFFFF:fontsize=34:x=130:y=300:shadowcolor=black@0.7:shadowx=2:shadowy=2,"
+  "drawtext=fontfile="+font+":text='"+kicker+"':fontcolor=0x00D7FF:fontsize=29:x=130:y=570:box=1:boxcolor=0x0B2038@0.9:boxborderw=18,"
+  "drawtext=fontfile="+font+":text='"+headline+"':fontcolor=white:fontsize=58:x=130:y=850:line_spacing=18:shadowcolor=black@0.8:shadowx=3:shadowy=3,"
+  "drawtext=fontfile="+font+":text='VISUAL EXPLAINER':fontcolor=0xA7B7D4:fontsize=24:x=130:y=1490,"
+  "drawbox=x=130:y=1560:w=820:h=6:color=white@0.22:t=fill,"
+  "drawbox=x=130:y=1560:w='820*t/"+str(duration)+"':h=6:color=0x00D7FF@0.95:t=fill"
+ )
+ run([FF,"-y","-f","lavfi","-i",f"color=c=0x071426:s=1080x1920:r=30:d={duration}",
+      "-vf",vf,"-an","-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p",str(output_path)])
+ return {"id":"motion-graphics-"+str(scene_number),"user":"TechPilot AI",
+         "pageURL":"generated://techpilot-ai/motion-graphics",
+         "tags":"motion graphics ai software productivity automation technology",
+         "videos":{},"duration":duration}
+
 def main():
  if not PK:raise RuntimeError("PIXABAY_API_KEY missing")
  if T.exists():shutil.rmtree(T)
@@ -615,10 +650,19 @@ def main():
     successful_query=search_term
     break
   if not accepted:
-   save(O/"visual_match_report.json",{"status":"FAILED_SCENE_MATCH","failed_scene":i+1,
-        "spoken_text":texts[i],"search_queries_attempted":search_list,"rejected_candidates":rejected})
-   raise RuntimeError("No sufficiently relevant Pixabay clip was found for scene "+str(i+1)+
-                      " after alternate scene-specific searches. Refusing unrelated footage.");
+   # Do not fail the whole daily video because stock footage is unavailable.
+   # Generate an original animated explainer scene tied directly to this narration beat.
+   motion_src=T/f"motion_scene_{i+1}.mp4"
+   motion_duration=length+(transition if i<len(groups)-1 else 0)
+   motion_hit=create_motion_graphic_scene(texts[i],q,motion_src,motion_duration,i+1)
+   entry={"candidate":motion_hit,"src":motion_src,"vision":{
+    "relevance_score":100,"verdict":"motion_graphics",
+    "visual_summary":"Original animated motion-graphics explainer generated from this narration segment.",
+    "reason":"No sufficiently relevant Pixabay clip was available; generated a scene-specific motion-graphics visual instead."
+   },"metadata_overlap":0,"metadata_matched_tags":[]}
+   accepted.append((100,entry))
+   successful_query="Original motion graphics: "+q
+   print("Using scene-specific motion graphics fallback for scene",i+1,flush=True);
   accepted.sort(key=lambda item:item[0],reverse=True)
   vision_score,h_entry=accepted[0]
   h=h_entry["candidate"];vid=str(h["id"]);src=h_entry["src"]
@@ -626,9 +670,12 @@ def main():
   for stale in list(T.glob("vision_candidate_*.mp4")):
    if stale != src: stale.unlink(missing_ok=True)
   for stale in T.glob("vision_*.jpg"): stale.unlink(missing_ok=True)
-  used.add(vid);recent_clip_ids.add(vid)
-  clip_history.append({"video_id":vid,"selected_at":time.time(),"query":q,"vision_score":vision_score})
-  save(clip_history_path,clip_history)
+  used.add(vid)
+  is_motion_graphics=h_entry["vision"]["verdict"]=="motion_graphics"
+  if not is_motion_graphics:
+   recent_clip_ids.add(vid)
+   clip_history.append({"video_id":vid,"selected_at":time.time(),"query":q,"vision_score":vision_score})
+   save(clip_history_path,clip_history)
   # Keep the exact downloaded clip that passed the frame-level inspection.
   part=T/f"part{i}.mp4"
   # The source file was downloaded and frame-checked before selection.
@@ -753,11 +800,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   "visual_match_verification":"Gemini inspected two frames per candidate when available; otherwise a clearly-labelled Pixabay tag relevance fallback was used",
   "visual_match_threshold":78,
   "all_scenes_passed_frame_verification":all(item.get("visual_verdict")=="match" and item.get("visual_match_score",0)>=78 for item in credits),
-  "all_scenes_passed_relevance_gate":all((item.get("visual_verdict")=="match" and item.get("visual_match_score",0)>=78) or (item.get("visual_verdict")=="metadata_match" and item.get("metadata_tag_overlap",0)>=2) for item in credits),
-  "visual_verification_mode":"pixabay_metadata_fallback" if any(item.get("visual_verdict")=="metadata_match" for item in credits) else "gemini_frame_inspection",
+  "all_scenes_passed_relevance_gate":all((item.get("visual_verdict")=="match" and item.get("visual_match_score",0)>=78) or (item.get("visual_verdict")=="metadata_match" and item.get("metadata_tag_overlap",0)>=2) or item.get("visual_verdict")=="motion_graphics" for item in credits),
+  "visual_verification_mode":"scene_specific_motion_graphics_fallback" if any(item.get("visual_verdict")=="motion_graphics" for item in credits) else ("pixabay_metadata_fallback" if any(item.get("visual_verdict")=="metadata_match" for item in credits) else "gemini_frame_inspection"),
   "visual_scene_records":credits
  }
- save(O/"visual_match_report.json",{"status":"PASS_WITH_METADATA_FALLBACK" if any(item.get("visual_verdict")=="metadata_match" for item in credits) else "PASS","verification_model":os.getenv("GEMINI_VISION_MODEL","gemini-3.8-flash"),"minimum_score":78,"sampling":"two frames per candidate clip when Gemini Vision is available","verification_mode":"pixabay_metadata_fallback" if any(item.get("visual_verdict")=="metadata_match" for item in credits) else "gemini_frame_inspection","scenes":credits})
+ save(O/"visual_match_report.json",{"status":"PASS_WITH_MOTION_GRAPHICS" if any(item.get("visual_verdict")=="motion_graphics" for item in credits) else ("PASS_WITH_METADATA_FALLBACK" if any(item.get("visual_verdict")=="metadata_match" for item in credits) else "PASS"),"verification_model":os.getenv("GEMINI_VISION_MODEL","gemini-3.8-flash"),"minimum_score":78,"sampling":"two frames per candidate clip when Gemini Vision is available","verification_mode":"scene_specific_motion_graphics_fallback" if any(item.get("visual_verdict")=="motion_graphics" for item in credits) else ("pixabay_metadata_fallback" if any(item.get("visual_verdict")=="metadata_match" for item in credits) else "gemini_frame_inspection"),"scenes":credits})
  if len(groups)<12:
   raise RuntimeError(f"Too few visual changes ({len(groups)} scenes); expected at least 12 for a 45-60 second Short.")
  if len({item["video_id"] for item in credits})!=len(credits):
