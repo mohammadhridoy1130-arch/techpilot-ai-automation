@@ -158,6 +158,29 @@ def token_similarity(a,b):
     return len(aa & bb)/max(1,len(aa | bb))
 
 
+def load_research_context():
+    """Load free US-focused RSS research without making it a hard dependency."""
+    try:
+        with open("output/research_brief.json", "r", encoding="utf-8") as file:
+            report = json.load(file)
+        items = report.get("items", []) if isinstance(report, dict) else []
+        if not items:
+            return "\n\nCURRENT RESEARCH: No reliable current feed items were available. Use evergreen knowledge only; avoid time-sensitive claims."
+        compact = [{
+            "pillar": item.get("pillar", ""), "title": item.get("title", ""),
+            "publisher": item.get("publisher", ""), "published_at_utc": item.get("published_at_utc", ""),
+            "summary": item.get("summary", ""), "source_url": item.get("url", "")
+        } for item in items[:12]]
+        return (
+            "\n\nCURRENT UNITED STATES RESEARCH LEADS (RSS HEADLINES/SNIPPETS; NOT AUTOMATIC PROOF):\n"
+            + json.dumps(compact, ensure_ascii=False)
+            + "\nUse only sources relevant to the chosen topic. Do not invent capabilities, pricing, dates, laws, or statistics. "
+              "If a claim is not supported by the source snippets or stable general knowledge, omit it or qualify it. "
+              "Include a concise Sources section with relevant source URLs in the video description."
+        )
+    except (FileNotFoundError, json.JSONDecodeError, OSError):
+        return "\n\nCURRENT RESEARCH: Research brief unavailable. Use evergreen knowledge only and avoid time-sensitive claims."
+
 def generate_short():
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
@@ -222,7 +245,7 @@ def generate_short():
         try:
             response = client.interactions.create(
                 model=MODEL,
-                input=PROMPT + history_prompt + queue_context + build_analytics_feedback() + (
+                input=PROMPT + history_prompt + queue_context + load_research_context() + build_analytics_feedback() + (
                     "\n\nIMPORTANT: Your previous attempt repeated an existing title. "
                     "Choose a completely different topic, example, and title."
                     if attempt > 0 else ""
@@ -275,6 +298,17 @@ def generate_short():
                     raise ValueError("Topic angle is too similar to a recent upload; choose a different problem")
                 if token_similarity(result["script"], old_script) >= 0.48:
                     raise ValueError("Script overlaps too much with a recent upload; rewrite with a genuinely new example")
+
+            try:
+                with open("output/research_brief.json", "r", encoding="utf-8") as research_file:
+                    research_data = json.load(research_file)
+                result["research_sources"] = [{
+                    "title": item.get("title", ""), "publisher": item.get("publisher", ""), "url": item.get("url", "")
+                } for item in research_data.get("items", [])[:18]]
+                result["research_status"] = research_data.get("status", "unavailable")
+            except (FileNotFoundError, json.JSONDecodeError, OSError):
+                result["research_sources"] = []
+                result["research_status"] = "unavailable"
 
             history.append({
                 "date": datetime.now(timezone.utc).isoformat(),
