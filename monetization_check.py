@@ -49,9 +49,9 @@ def main():
     valid_tags = isinstance(tags, list) and 5 <= len(tags) <= 15 and sum(len(str(t))+1 for t in tags) <= 500
     add("Relevant YouTube tags", "PASS" if valid_tags else "MEDIUM",
         f"{len(tags) if isinstance(tags, list) else 0} tags found. Tags should be directly relevant; tags have a limited discovery role and cannot rescue weak content.")
+    quality = json.loads(QUALITY.read_text(encoding="utf-8")) if QUALITY.exists() else {}
     add("Original motion-graphics transformation", "PASS" if quality.get("all_scenes_are_motion_graphics") and quality.get("visual_engine") == "advanced_2_5d_motion_graphics" else "HIGH",
         "The current engine creates original procedural motion-graphics scenes. Review the rendered video for meaningful narration-specific visuals; automated graphics alone do not guarantee YouTube Partner Program approval.")
-    quality = json.loads(QUALITY.read_text(encoding="utf-8")) if QUALITY.exists() else {}
     voice_match = float(quality.get("voice_script_match", 0))
     scene_count = int(quality.get("scene_count", 0))
     unique_footage = int(quality.get("unique_footage_count", 0))
