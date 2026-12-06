@@ -756,6 +756,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   "drawbox=x=48:y=1836:w=984:h=5:color=white@0.20:t=fill,"
   f"drawbox=x=48:y=1836:w='min(984,984*t/{duration:.3f})':h=5:color=0x00D7FF@0.95:t=fill,"
   "drawbox=x='mod(t*280,1180)-100':y=144:w=100:h=3:color=0x00D7FF@0.55:t=fill,"
+  "drawbox=x='mod(t*170,1180)-90':y=1680:w=90:h=4:color=0xA78BFA@0.85:t=fill,"
+  "drawbox=x=48:y=300:w=6:h=170:color=0x00D7FF@0.72:t=fill,"
+  "drawbox=x='mod(t*95,1050)':y=300:w=2:h=170:color=white@0.18:t=fill,"
+  "drawbox=x='860+34*sin(t*1.7)':y='340+34*cos(t*1.7)':w=18:h=18:color=0x00D7FF@0.90:t=fill,"
+  "drawbox=x='920+34*cos(t*1.3)':y='400+34*sin(t*1.3)':w=14:h=14:color=0xA78BFA@0.90:t=fill,"
   "subtitles=output/captions.ass:fontsdir=/usr/share/fonts/truetype/dejavu"
  )
  make_audio_layers(duration,[g[0]["start"] for g in groups],content.get("topic",""))
