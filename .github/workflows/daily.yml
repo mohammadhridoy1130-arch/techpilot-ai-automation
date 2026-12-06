@@ -29,11 +29,9 @@ jobs:
       - name: Verify required API secrets
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
         run: |
           test -n "$GEMINI_API_KEY" || (echo "Missing GitHub secret: GEMINI_API_KEY" && exit 1)
-          test -n "$PIXABAY_API_KEY" || (echo "Missing GitHub secret: PIXABAY_API_KEY" && exit 1)
-          echo "Required API secrets are present."
+          echo "Required API secret is present. Full motion graphics rendering does not need Pixabay."
 
       - name: Install dependencies
         run: pip install -r requirements.txt
@@ -63,7 +61,6 @@ jobs:
 
       - name: Generate finished vertical Short
         env:
-          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python video.py
 
