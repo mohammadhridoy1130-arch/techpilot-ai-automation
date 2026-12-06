@@ -59,7 +59,7 @@ class MotionGraphicsFallbackTests(unittest.TestCase):
             )
             self.assertTrue(target.exists())
             self.assertGreater(target.stat().st_size, 1000)
-            self.assertEqual(hit["pageURL"], "generated://techpilot-ai/motion-graphics")
+            self.assertEqual(hit["pageURL"], "generated://techpilot-ai/full-motion-graphics")
             self.assertEqual(hit["id"], "motion-graphics-1")
 
 
