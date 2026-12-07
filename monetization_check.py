@@ -50,15 +50,16 @@ def main():
     add("Relevant YouTube tags", "PASS" if valid_tags else "MEDIUM",
         f"{len(tags) if isinstance(tags, list) else 0} tags found. Tags should be directly relevant; tags have a limited discovery role and cannot rescue weak content.")
     quality = json.loads(QUALITY.read_text(encoding="utf-8")) if QUALITY.exists() else {}
-    add("Original motion-graphics transformation", "PASS" if quality.get("all_scenes_are_motion_graphics") and quality.get("visual_engine") == "advanced_2_5d_motion_graphics" else "HIGH",
-        "The current engine creates original procedural motion-graphics scenes. Review the rendered video for meaningful narration-specific visuals; automated graphics alone do not guarantee YouTube Partner Program approval.")
+    image_engine_ok = quality.get("visual_engine") == "cinematic_image_motion" and quality.get("all_scenes_use_topic_images") and quality.get("all_scenes_have_source")
+    add("Topic-specific image scenes and cinematic motion", "PASS" if image_engine_ok else "HIGH",
+        "Each narration scene should use a distinct, topic-relevant image with source attribution, camera motion and cinematic framing. Human review is still required to confirm visual relevance and originality.")
     voice_match = float(quality.get("voice_script_match", 0))
     scene_count = int(quality.get("scene_count", 0))
     unique_footage = int(quality.get("unique_footage_count", 0))
     add("Voice-to-script synchronization", "PASS" if voice_match >= 0.75 else "HIGH",
         f"Speech transcription similarity: {voice_match:.0%}. Human listening review is still required.")
-    add("Visual pacing and distinct generated scenes", "PASS" if scene_count >= 12 and unique_footage == scene_count and quality.get("all_scenes_are_motion_graphics") else "HIGH",
-        f"{scene_count} original motion-graphics scenes and {unique_footage} distinct scene IDs. Review whether each visual genuinely explains its narration beat.")
+    add("Visual pacing and distinct scene images", "PASS" if scene_count >= 12 and unique_footage == scene_count and image_engine_ok else "HIGH",
+        f"{scene_count} topic-image scenes and {unique_footage} distinct scene IDs. Review whether each image genuinely explains its narration beat.")
     add("Automated edit quality report", "PASS" if quality.get("status") == "PASS" else "HIGH",
         "Video render and scene-level checks completed; this does not replace human review.")
 
