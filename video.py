@@ -217,8 +217,7 @@ def build_scene_search_terms(planned_query, spoken_text):
 def narration_tempo_plan(duration):
  # Keep the finished Short inside 45-60 seconds without changing pitch.
  # Small duration differences are corrected with FFmpeg's pitch-preserving atempo filter.
- duration=float(duration) if 45.0 <= duration <= 60.0:
-  return None
+ duration=float(duration) if 45.0 <= duration <= 60.0:  return None
  target=46.0 if duration < 45.0 else 59.0
  factor=duration/target
  if not 0.85 <= factor <= 1.15:
@@ -437,8 +436,7 @@ def create_thumbnail(video_path,title,topic="",hero_image_path=None):
  final.save(O/"thumbnail.png",quality=96,optimize=True)
 
 def fetch_pixabay_video(query, spoken_text, output_path, recent_ids=None):
- # Prefer real, topic-matched motion footage before using still images or graphics.
- if not PK:
+ # Prefer real, topic-matched motion footage before using still images or graphics. if not PK:
   return None
  recent_ids=set(str(x) for x in (recent_ids or []))
  api="https://pixabay.com/api/videos/"
@@ -657,8 +655,7 @@ def create_motion_graphic_scene(scene_text, query, output_path, duration, scene_
   art=[
    f"drawbox=x=390:y=660:w=300:h=310:color=0x0A2038@0.96:t=fill",
    f"drawbox=x=390:y=660:w=300:h=8:color={c1}:t=fill",
-   f"drawtext=fontfile={font}:text='SECURE':fontcolor={c1}:fontsize=44:x=440:y=780",
-   f"drawbox=x='525+28*sin(t*2)':y=870:w=28:h=28:color={c2}:t=fill",
+   f"drawtext=fontfile={font}:text='SECURE':fontcolor={c1}:fontsize=44:x=440:y=780",   f"drawbox=x='525+28*sin(t*2)':y=870:w=28:h=28:color={c2}:t=fill",
    f"drawbox=x=455:y=920:w=170:h=5:color=white@0.7:t=fill"
   ]
  else:
@@ -877,8 +874,7 @@ def main():
 ScriptType: v4.00+
 PlayResX: 1080
 PlayResY: 1920
-[V4+ Styles]
-Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+[V4+ Styles]Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Default,DejaVu Sans,72,&H00FFFFFF,&H0000D7FF,&H00101010,&H90000000,-1,0,0,0,100,100,0,0,1,6,3,2,76,76,430,1
 Style: Hook,DejaVu Sans,86,&H0000E6FF,&H00FFFFFF,&H00101010,&H90000000,-1,0,0,0,100,100,0,0,1,6,4,8,70,70,280,1
 Style: Kicker,DejaVu Sans,30,&H00FFFFFF,&H00FFFFFF,&H00101828,&HCC101828,-1,0,0,0,100,100,1,0,3,1,1,8,56,56,360,1
@@ -946,7 +942,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   "depth_motion":"Ken Burns zoom-in/zoom-out, slow pan, animated frame lines and moving light sweeps; no true 3D parallax",
   "all_scenes_are_motion_graphics":False,
   "all_scenes_use_topic_images":all(item.get("visual_verdict")=="licensed_image_motion" for item in credits),
-  "all_scenes_have_topic_visuals":all(item.get("visual_verdict") in ("licensed_image_motion","generated_motion_graphic") for item in credits),
+  "all_scenes_have_topic_visuals":all(item.get("visual_verdict") in ("metadata_match","licensed_image_motion","generated_motion_graphic") for item in credits),
   "generated_motion_graphic_scene_count":sum(item.get("visual_verdict")=="generated_motion_graphic" for item in credits),
   "all_scenes_have_source":all(bool(item.get("source")) and bool(item.get("video_id")) for item in credits),
   "music_track_seeded_by_daily_topic":True,
