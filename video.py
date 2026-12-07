@@ -965,8 +965,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   "visual_engine":"cinematic_image_motion",
   "depth_motion":"Ken Burns zoom-in/zoom-out, slow pan, animated frame lines and moving light sweeps; no true 3D parallax",
   "all_scenes_are_motion_graphics":False,
-  "all_scenes_use_topic_images":all(item.get("visual_verdict") in ("metadata_match","licensed_image_motion") for item in credits),
-  "all_scenes_have_topic_visuals":all(item.get("visual_verdict") in ("metadata_match","licensed_image_motion","generated_motion_graphic") for item in credits),
+  "all_scenes_use_topic_images":all(item.get("visual_verdict") in ("match","metadata_match","licensed_image_motion") for item in credits),
+  "all_scenes_have_topic_visuals":all(item.get("visual_verdict") in ("match","metadata_match","licensed_image_motion","generated_motion_graphic") for item in credits),
   "generated_motion_graphic_scene_count":sum(item.get("visual_verdict")=="generated_motion_graphic" for item in credits),
   "all_scenes_have_source":all(bool(item.get("source")) and bool(item.get("video_id")) for item in credits),
   "music_track_seeded_by_daily_topic":True,
@@ -989,7 +989,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   "visual_verification_mode":"pixabay_motion_video_plus_licensed_commons_images_with_original_graphic_fallback",
   "visual_scene_records":credits
  }
- save(O/"visual_match_report.json",{"status":"PASS_WITH_MOTION_GRAPHICS" if any(item.get("visual_verdict")=="generated_motion_graphic" for item in credits) else "PASS_WITH_TOPIC_IMAGES","verification_model":"Gemini frame-level narration matching for Pixabay motion clips when available, tag fallback when Gemini Vision quota is unavailable, Commons license/title-description relevance; graphics used only when neither source matches","minimum_score":20,"sampling":"one visual record per narration scene plus final video decode validation","verification_mode":"pixabay_motion_video_plus_licensed_commons_images_with_original_graphic_fallback","scenes":credits})
+ save(O/"visual_match_report.json",{"status":"PASS_WITH_MOTION_GRAPHICS" if any(item.get("visual_verdict")=="generated_motion_graphic" for item in credits) else "PASS_WITH_TOPIC_IMAGES","verification_model":"Gemini frame-level narration matching for Pixabay motion clips when available, tag fallback when Gemini Vision quota is unavailable, Commons license/title-description relevance; graphics used only when neither source matches","minimum_score":20,"sampling":"one visual record per narration scene plus final video decode validation","verification_mode":"gemini_checked_pixabay_motion_plus_tag_fallback_plus_licensed_commons_images_with_original_graphic_fallback","scenes":credits})
  if len(groups)<12:
   raise RuntimeError(f"Too few visual changes ({len(groups)} scenes); expected at least 12 for a 45-60 second Short.")
  if len([item.get("commons_file") for item in credits if item.get("commons_file")])!=len(set(item.get("commons_file") for item in credits if item.get("commons_file"))):
