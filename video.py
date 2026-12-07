@@ -435,49 +435,72 @@ def create_thumbnail(video_path,title,topic="",hero_image_path=None):
  final=ImageEnhance.Contrast(final).enhance(1.08) if "ImageEnhance" in globals() else final
  final.save(O/"thumbnail.png",quality=96,optimize=True)
 
+PIXABAY_VISION_DISABLED=False
+
 def fetch_pixabay_video(query, spoken_text, output_path, recent_ids=None):
- # Prefer real, topic-matched motion footage before using still images or graphics.
- if not PK:
-  return None
+ # Search focused phrases, then inspect candidate frames against the narration.
+ if not PK:return None
  recent_ids=set(str(x) for x in (recent_ids or []))
  api="https://pixabay.com/api/videos/"
  headers={"User-Agent":"TechPilotAI/1.0"}
  terms=build_scene_search_terms(query,spoken_text)[:3]
- best=None
+ candidates={}
  for search_term in terms:
   try:
    response=get_retry(api,params={"key":PK,"q":search_term,"per_page":20,
     "safesearch":"true","order":"popular"},headers=headers,timeout=25)
-   payload=response.json()
-   for hit in payload.get("hits",[]):
+   for hit in response.json().get("hits",[]):
     vid=str(hit.get("id",""))
-    if not vid or vid in recent_ids: continue
+    if not vid or vid in recent_ids:continue
     score,overlap=pixabay_tag_relevance(search_term,spoken_text,hit)
-    # Require at least two meaningful matching tags where possible.
     minimum=2 if len(re.findall(r"[a-z]{3,}",search_term.lower()))>=2 else 1
-    if score<minimum: continue
-    formats=hit.get("videos",{})
-    selected=formats.get("large") or formats.get("medium") or formats.get("small") or {}
-    url=selected.get("url")
-    if not url: continue
-    duration=float(hit.get("duration") or selected.get("duration") or 0)
-    if duration and duration<3: continue
-    candidate={"id":vid,"url":url,"duration":duration,"tags":hit.get("tags",""),
-     "user":hit.get("user","Pixabay contributor"),"pageURL":hit.get("pageURL","https://pixabay.com/videos/"),
-     "width":selected.get("width",0),"height":selected.get("height",0),
-     "relevance_score":score,"matched_tags":overlap}
-    if best is None or candidate["relevance_score"]>best["relevance_score"]:
-     best=candidate
-   if best and best["relevance_score"]>=3: break
+    if score<minimum:continue
+    old=candidates.get(vid)
+    if old is None or score>old["tag_score"]:
+     candidates[vid]={"hit":hit,"tag_score":score,"matched_tags":overlap}
   except Exception as exc:
    print("Pixabay search failed:",search_term,str(exc)[:180],flush=True)
   time.sleep(0.25)
- if not best: return None
+ if not candidates:return None
+ ranked=sorted(candidates.values(),key=lambda item:item["tag_score"],reverse=True)[:4]
+ chosen=None;vision_result=None
+ global PIXABAY_VISION_DISABLED
+ if GK and not PIXABAY_VISION_DISABLED:
+  try:
+   frame_map=inspect_candidates_with_vision(genai.Client(api_key=GK),spoken_text,query,
+       [item["hit"] for item in ranked[:3]])
+   matches=[]
+   for item in ranked[:3]:
+    vid=str(item["hit"].get("id",""))
+    result=frame_map.get(vid,{}).get("vision",{})
+    if result.get("verdict")=="match" and int(result.get("relevance_score",0))>=78:
+     matches.append((int(result["relevance_score"]),item,result))
+   if not matches:
+    print("Pixabay clips did not pass visual-to-narration check; trying Commons imagery.",flush=True)
+    return None
+   _,chosen,vision_result=max(matches,key=lambda row:row[0])
+  except GeminiVisionUnavailable as exc:
+   PIXABAY_VISION_DISABLED=True
+   print("Gemini Vision quota unavailable; using labelled Pixabay tag fallback:",str(exc)[:200],flush=True)
+  except Exception as exc:
+   print("Pixabay frame inspection failed; using labelled tag fallback:",str(exc)[:200],flush=True)
+ if chosen is None:chosen=ranked[0]
+ hit=chosen["hit"];formats=hit.get("videos",{})
+ selected=formats.get("large") or formats.get("medium") or formats.get("small") or {}
+ url=selected.get("url")
+ if not url:return None
+ duration=float(hit.get("duration") or selected.get("duration") or 0)
+ if duration and duration<3:return None
+ best={"id":str(hit.get("id")),"url":url,"duration":duration,"tags":hit.get("tags",""),
+  "user":hit.get("user","Pixabay contributor"),"pageURL":hit.get("pageURL","https://pixabay.com/videos/"),
+  "width":selected.get("width",0),"height":selected.get("height",0),
+  "relevance_score":int(vision_result["relevance_score"]) if vision_result else chosen["tag_score"],
+  "matched_tags":chosen["matched_tags"],"vision":vision_result or {},
+  "verification_mode":"gemini_frame_match" if vision_result else "pixabay_tag_fallback"}
  try:
-  data=get_retry(best["url"],headers=headers,timeout=70).content
-  if len(data)<12000: return None
+  data=get_retry(url,headers=headers,timeout=70).content
+  if len(data)<12000:return None
   Path(output_path).write_bytes(data)
-  # Decode one frame before accepting the source clip.
   probe=T/"pixabay_probe.jpg"
   run([FF,"-y","-ss","0.5","-i",str(output_path),"-frames:v","1","-q:v","5",str(probe)])
   if not probe.exists() or probe.stat().st_size<1000:
@@ -796,13 +819,13 @@ def main():
    if not thumbnail_source_found:
     run([FF,"-y","-ss","0.5","-i",str(pixabay_file),"-frames:v","1","-q:v","2",str(thumbnail_source)])
     thumbnail_source_found=thumbnail_source.exists()
-   visual_verdict="metadata_match"
+   visual_verdict="match" if video_hit.get("verification_mode")=="gemini_frame_match" else "metadata_match"
    creator=video_hit.get("user","Pixabay contributor")
    source=video_hit.get("pageURL","https://pixabay.com/videos/")
    commons_file=""
    license_name="Pixabay Content License"
    visual_score=video_hit.get("relevance_score",0)
-   visual_reason="Real motion footage selected by matching the clip's Pixabay tags to the narration and scene query."
+   visual_reason=(video_hit.get("vision",{}).get("reason") or "Real motion footage selected by matching Pixabay metadata tags to the narration and scene query.")
    pixabay_credits.append({"scene":i+1,"video_id":str(video_hit["id"]),"source":source,
     "creator":creator,"license":license_name,"tags":video_hit.get("tags",""),
     "matched_tags":video_hit.get("matched_tags",[]),"relevance_score":visual_score})
@@ -848,7 +871,7 @@ def main():
    "spoken_text":texts[i],"search_query":q,"video_id":motion_hit["id"],
    "creator":creator,"source":source,"commons_file":commons_file,"license":license_name,
    "visual_match_score":visual_score,"visual_verdict":visual_verdict,
-   "visual_description":motion_hit["visual_summary"],"visual_match_reason":visual_reason,
+   "visual_description":video_hit.get("vision",{}).get("visual_summary",motion_hit["visual_summary"]) if video_hit else motion_hit["visual_summary"],"visual_match_reason":visual_reason,
    "metadata_tag_overlap":0,"metadata_matched_tags":[license_name]})
   print("Rendered",visual_verdict,"scene",i+1,"/",len(groups),flush=True)
  silent=T/"silent.mp4"
@@ -960,13 +983,13 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   "cinematic_color_grade":"contrast-saturation-colorbalance-vignette",
   "opening_impact_sfx":True,
   "transition_whoosh_sfx":True,
-  "visual_match_verification":"Pixabay video tag relevance and Commons license/title-description relevance; generated graphics are explicitly counted as fallbacks, and human review remains required.",
+  "visual_match_verification":"Gemini frame-level narration matching for Pixabay clips when available; otherwise labelled Pixabay tag fallback; Commons license/title-description relevance. Human review remains required.",
   "visual_match_threshold":20,  "all_scenes_passed_title_relevance_proxy":all(item.get("visual_verdict")=="licensed_image_motion" and item.get("visual_match_score",0)>=20 for item in credits),
   "all_scenes_passed_relevance_gate":all((item.get("visual_verdict")=="match" and item.get("visual_match_score",0)>=78) or (item.get("visual_verdict")=="metadata_match" and (item.get("metadata_tag_overlap",0)>=2 or item.get("visual_match_score",0)>=2)) or (item.get("visual_verdict")=="licensed_image_motion" and item.get("visual_match_score",0)>=20) or item.get("visual_verdict")=="generated_motion_graphic" for item in credits),
   "visual_verification_mode":"pixabay_motion_video_plus_licensed_commons_images_with_original_graphic_fallback",
   "visual_scene_records":credits
  }
- save(O/"visual_match_report.json",{"status":"PASS_WITH_MOTION_GRAPHICS" if any(item.get("visual_verdict")=="generated_motion_graphic" for item in credits) else "PASS_WITH_TOPIC_IMAGES","verification_model":"Pixabay tag relevance for motion clips, Commons license metadata and title/description relevance; original graphics used only when neither source has a suitable match","minimum_score":20,"sampling":"one visual record per narration scene plus final video decode validation","verification_mode":"pixabay_motion_video_plus_licensed_commons_images_with_original_graphic_fallback","scenes":credits})
+ save(O/"visual_match_report.json",{"status":"PASS_WITH_MOTION_GRAPHICS" if any(item.get("visual_verdict")=="generated_motion_graphic" for item in credits) else "PASS_WITH_TOPIC_IMAGES","verification_model":"Gemini frame-level narration matching for Pixabay motion clips when available, tag fallback when Gemini Vision quota is unavailable, Commons license/title-description relevance; graphics used only when neither source matches","minimum_score":20,"sampling":"one visual record per narration scene plus final video decode validation","verification_mode":"pixabay_motion_video_plus_licensed_commons_images_with_original_graphic_fallback","scenes":credits})
  if len(groups)<12:
   raise RuntimeError(f"Too few visual changes ({len(groups)} scenes); expected at least 12 for a 45-60 second Short.")
  if len([item.get("commons_file") for item in credits if item.get("commons_file")])!=len(set(item.get("commons_file") for item in credits if item.get("commons_file"))):
