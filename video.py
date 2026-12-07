@@ -731,7 +731,7 @@ def main():
     # Within-run duplicates remain blocked; recent-history repeats are recorded transparently.
     image_info=fetch_commons_image(q,still)
     if image_info and image_info.get("title") in used:
-     raise RuntimeError(f"Only duplicate imagery was found for scene {i+1}; refusing same-run duplicate.)
+     raise RuntimeError(f"Only duplicate imagery was found for scene {i+1}; refusing same-run duplicate.")
   used.add(image_info.get("title"))
   motion_hit=render_image_motion_scene(still,part,part_length,i+1)
   if not thumbnail_source_found:
