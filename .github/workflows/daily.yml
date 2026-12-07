@@ -149,12 +149,12 @@ jobs:
               raise SystemExit("Narration duration is outside the approved Shorts tolerance.")
           if not 105 <= int(report.get("script_word_count", 0)) <= 130:
               raise SystemExit("Narration script is outside the 105-130 word target.")
-          if not report.get("all_scenes_passed_relevance_gate"):
-              raise SystemExit("At least one scene failed frame-level vision, Pixabay tag relevance, and the scene-specific motion-graphics fallback.")
+          if not report.get("all_scenes_use_topic_images") or not report.get("all_scenes_passed_relevance_gate"):
+              raise SystemExit("At least one scene is missing a topic-specific image or failed the scene relevance gate.")
           if not report.get("all_scenes_have_source"):
-              raise SystemExit("A scene is missing its footage source attribution.")
+              raise SystemExit("A scene is missing its image source attribution.")
           if int(report.get("unique_footage_count", 0)) != int(report.get("scene_count", 0)):
-              raise SystemExit("The edit contains reused or missing footage.")
+              raise SystemExit("The edit contains reused or missing scene images.")
           if not report.get("opening_impact_sfx") or not report.get("transition_whoosh_sfx"):
               raise SystemExit("Required sound-design layers are missing.")
           if not report.get("caption_file") or not report.get("music_track_seeded_by_daily_topic"):
