@@ -31,7 +31,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           test -n "$GEMINI_API_KEY" || (echo "Missing GitHub secret: GEMINI_API_KEY" && exit 1)
-          echo "Required API secret is present. Full motion graphics rendering does not need Pixabay."
+          echo "Required Gemini API secret is present. Pixabay motion footage is enabled when PIXABAY_API_KEY is configured; Commons and original graphics remain as fallbacks."
 
       - name: Install dependencies
         run: pip install -r requirements.txt
@@ -80,6 +80,7 @@ jobs:
       - name: Generate finished vertical Short
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
         run: |
           for attempt in 1 2 3; do
             python video.py && exit 0
@@ -178,7 +179,7 @@ jobs:
           rm -rf output/video_temp
           git config user.name "TechPilot AI Bot"
           git config user.email "bot@users.noreply.github.com"
-          git add output/content_history.json output/commons_image_cache.json output/commons_image_history.json
+          git add output/content_history.json output/commons_image_cache.json output/commons_image_history.json output/pixabay_clip_history.json
           git diff --cached --quiet || git commit -m "Update daily content and footage history"
           git push
 
