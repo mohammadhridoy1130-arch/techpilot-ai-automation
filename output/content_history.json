@@ -47,5 +47,12 @@
     "pillar": "AI",
     "topic": "Using Microsoft Copilot for Power BI to generate natural language data summaries and chart insights for US small business reports",
     "script": "Staring at a messy business dashboard trying to find why sales dropped last month? Instead of digging through raw data manually, consider using AI features built right into your analytics platforms. With tools like Copilot in Power BI, you can type a plain English question into the search interface, like asking to show regional revenue changes this quarter, and the system can help generate summaries and visual breakdowns. It is designed to assist with parsing complex datasets, helping save time on manual filtering. But keep in mind, AI-generated insights can occasionally misinterpret custom formulas or specific metrics, so always double-check your baseline data before sending reports to stakeholders. Try streamlining your next data query to see how it fits your workflow."
+  },
+  {
+    "date": "2026-12-07T11:21:07.951057+00:00",
+    "title": "Turn a rough sketch into a working app prototype in 60 seconds",
+    "pillar": "Software",
+    "topic": "Building a working app prototype in minutes using AI-powered development environments",
+    "script": "Ever had a great app idea while sitting in traffic, but had no idea how to code? Let's explore how to turn a concept into a working digital prototype using modern AI-powered development software. First, take your user interface concept and bring it into an AI development environment like Visual Studio with integrated coding assistants, then use simple prompts to help build out a functional layout. Watch as the software assists with writing frontend code and structuring logic. Soon, you can have a responsive, interactive simulator running in your workspace. Sure, it is a prototype—you still need real developers to handle production security and database scaling. But for validating your concept with clients or investors before spending extensive resources, it changes everything. Test it out today."
   }
 ]
