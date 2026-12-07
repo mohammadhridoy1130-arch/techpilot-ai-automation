@@ -40,5 +40,12 @@
     "title": "Stop drowning in customer emails with this AI workflow",
     "topic": "US small business customer service email organization and AI draft generation workflow with human approval",
     "script": "If your small business inbox looks like a disaster zone right now, try this simple workflow to catch up before noon. First, set up your helpdesk or email client rules to tag incoming customer messages by category, like shipping questions, product returns, or billing. Next, connect a trusted assistant tool to draft polite, accurate replies using your company's actual FAQ document as a knowledge base. Crucially, leave the final send button turned off so every single draft sits in your queue for your personal review. It cuts typing time in half while keeping your human voice completely in control. Test it on a small batch of thirty messages this week to see how much time you save."
+  },
+  {
+    "date": "2026-12-07T02:49:46.289867+00:00",
+    "title": "Stop digging through Excel sheets for business metrics",
+    "pillar": "AI",
+    "topic": "Using Microsoft Copilot for Power BI to generate natural language data summaries and chart insights for US small business reports",
+    "script": "Staring at a messy business dashboard trying to find why sales dropped last month? Instead of digging through raw data manually, consider using AI features built right into your analytics platforms. With tools like Copilot in Power BI, you can type a plain English question into the search interface, like asking to show regional revenue changes this quarter, and the system can help generate summaries and visual breakdowns. It is designed to assist with parsing complex datasets, helping save time on manual filtering. But keep in mind, AI-generated insights can occasionally misinterpret custom formulas or specific metrics, so always double-check your baseline data before sending reports to stakeholders. Try streamlining your next data query to see how it fits your workflow."
   }
 ]
