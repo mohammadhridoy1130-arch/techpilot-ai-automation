@@ -141,7 +141,7 @@ jobs:
           import json
           report = json.loads(quality.read_text(encoding="utf-8"))
           visual_report = json.loads(visual.read_text(encoding="utf-8"))
-          if visual_report.get("status") not in ("PASS", "PASS_WITH_METADATA_FALLBACK", "PASS_WITH_MOTION_GRAPHICS") or len(visual_report.get("scenes", [])) != int(report.get("scene_count", 0)):
+          if visual_report.get("status") not in ("PASS", "PASS_WITH_METADATA_FALLBACK", "PASS_WITH_MOTION_GRAPHICS", "PASS_WITH_TOPIC_IMAGES") or len(visual_report.get("scenes", [])) != int(report.get("scene_count", 0)):
               raise SystemExit("Visual-match report is missing or inconsistent with the final scene count.")
           if report.get("status") != "PASS" or int(report.get("scene_count", 0)) < 12:
               raise SystemExit("Automated edit quality gate did not pass.")
