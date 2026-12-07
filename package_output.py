@@ -12,7 +12,7 @@ FILES = {
     "short_content.json": "Script_and_Content.json",
     "captions.ass": "Word_Synced_Captions.ass",
     "voice.mp3": "Narration_Zuri.mp3",
-    "pixabay_credits.json": "Motion_Graphics_Scene_Notes.json",
+    "pixabay_credits.json": "Scene_Image_Sources_and_Licenses.json",
     "edit_quality_report.json": "Automated_Edit_Quality_Report.json",
     "visual_match_report.json": "Voice_to_Visual_Match_Report.json",
     "research_brief.json": "US_Topic_Research_Sources.json",
@@ -86,12 +86,12 @@ PACKAGE CONTENTS
 - Original narration script and content details
 - Voice-synced kinetic captions and subtitle file
 - Zuri narration audio with voice mastering in the final mix
-- Generated motion-graphics scene notes and visual descriptions
+- Topic-specific scene images, source pages, creator credits and license notes
 - YouTube Studio manual analytics review guide (no OAuth connection)
 
 IMPORTANT
 This package is generated automatically, but you should review the video,
-title, description, footage-source notes, and YouTube upload settings before
+title, description, image-source and license notes, and YouTube upload settings before
 publishing. No views, virality, or monetization outcome is guaranteed.
 """
     (PACKAGE / "UPLOAD_GUIDE.txt").write_text(guide, encoding="utf-8")
