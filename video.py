@@ -217,7 +217,9 @@ def build_scene_search_terms(planned_query, spoken_text):
 def narration_tempo_plan(duration):
  # Keep the finished Short inside 45-60 seconds without changing pitch.
  # Small duration differences are corrected with FFmpeg's pitch-preserving atempo filter.
- duration=float(duration) if 45.0 <= duration <= 60.0:  return None
+ duration=float(duration)
+ if 45.0 <= duration <= 60.0:
+  return None
  target=46.0 if duration < 45.0 else 59.0
  factor=duration/target
  if not 0.85 <= factor <= 1.15:
