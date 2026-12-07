@@ -942,7 +942,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   "visual_engine":"cinematic_image_motion",
   "depth_motion":"Ken Burns zoom-in/zoom-out, slow pan, animated frame lines and moving light sweeps; no true 3D parallax",
   "all_scenes_are_motion_graphics":False,
-  "all_scenes_use_topic_images":all(item.get("visual_verdict")=="licensed_image_motion" for item in credits),
+  "all_scenes_use_topic_images":all(item.get("visual_verdict") in ("metadata_match","licensed_image_motion") for item in credits),
   "all_scenes_have_topic_visuals":all(item.get("visual_verdict") in ("metadata_match","licensed_image_motion","generated_motion_graphic") for item in credits),
   "generated_motion_graphic_scene_count":sum(item.get("visual_verdict")=="generated_motion_graphic" for item in credits),
   "all_scenes_have_source":all(bool(item.get("source")) and bool(item.get("video_id")) for item in credits),
@@ -960,13 +960,13 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   "cinematic_color_grade":"contrast-saturation-colorbalance-vignette",
   "opening_impact_sfx":True,
   "transition_whoosh_sfx":True,
-  "visual_match_verification":"Commons image title keyword overlap proxy; inspect final imagery manually because image pixels are not semantically vision-verified",
+  "visual_match_verification":"Pixabay video tag relevance and Commons license/title-description relevance; generated graphics are explicitly counted as fallbacks, and human review remains required.",
   "visual_match_threshold":20,  "all_scenes_passed_title_relevance_proxy":all(item.get("visual_verdict")=="licensed_image_motion" and item.get("visual_match_score",0)>=20 for item in credits),
   "all_scenes_passed_relevance_gate":all((item.get("visual_verdict")=="match" and item.get("visual_match_score",0)>=78) or (item.get("visual_verdict")=="metadata_match" and (item.get("metadata_tag_overlap",0)>=2 or item.get("visual_match_score",0)>=2)) or (item.get("visual_verdict")=="licensed_image_motion" and item.get("visual_match_score",0)>=20) or item.get("visual_verdict")=="generated_motion_graphic" for item in credits),
   "visual_verification_mode":"pixabay_motion_video_plus_licensed_commons_images_with_original_graphic_fallback",
   "visual_scene_records":credits
  }
- save(O/"visual_match_report.json",{"status":"PASS_WITH_MOTION_GRAPHICS" if any(item.get("visual_verdict")=="generated_motion_graphic" for item in credits) else "PASS_WITH_TOPIC_IMAGES","verification_model":"Pixabay tag relevance for motion clips, Commons license metadata and title/description relevance; original graphics used only when neither source has a suitable match","minimum_score":20,"sampling":"one visual record per narration scene plus final video decode validation","verification_mode":"licensed_commons_images_with_original_graphic_fallback","scenes":credits})
+ save(O/"visual_match_report.json",{"status":"PASS_WITH_MOTION_GRAPHICS" if any(item.get("visual_verdict")=="generated_motion_graphic" for item in credits) else "PASS_WITH_TOPIC_IMAGES","verification_model":"Pixabay tag relevance for motion clips, Commons license metadata and title/description relevance; original graphics used only when neither source has a suitable match","minimum_score":20,"sampling":"one visual record per narration scene plus final video decode validation","verification_mode":"pixabay_motion_video_plus_licensed_commons_images_with_original_graphic_fallback","scenes":credits})
  if len(groups)<12:
   raise RuntimeError(f"Too few visual changes ({len(groups)} scenes); expected at least 12 for a 45-60 second Short.")
  if len([item.get("commons_file") for item in credits if item.get("commons_file")])!=len(set(item.get("commons_file") for item in credits if item.get("commons_file"))):
