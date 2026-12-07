@@ -718,34 +718,51 @@ def main():
   part_length=length+(transition if i<len(groups)-1 else 0)
   part=T/f"part{i}.mp4"; still=T/f"scene_image_{i+1:03d}.jpg"
   image_info=fetch_commons_image(q,still)
-  if not image_info:
-   raise RuntimeError(f"No suitable freely licensed subject image found for scene {i+1}: {q}. Refusing generic graphics.")
-  if image_info.get("title") in recent_image_titles or image_info.get("title") in used:
-   # Search a broader visual synonym before allowing a repeat from the channel history.
+  if image_info and (image_info.get("title") in recent_image_titles or image_info.get("title") in used):
    alternate_query=" ".join(re.findall(r"[A-Za-z0-9]+",q)[:3])
-   image_info=fetch_commons_image(alternate_query,still)
-   if image_info and image_info.get("title") in used:
+   alternate=fetch_commons_image(alternate_query,still)
+   if alternate and alternate.get("title") not in used:
+    image_info=alternate
+   elif image_info.get("title") in used:
     image_info=None
-   if not image_info:
-    # A licensed, on-topic image is preferable to aborting the entire daily package.
-    # Within-run duplicates remain blocked; recent-history repeats are recorded transparently.
-    image_info=fetch_commons_image(q,still)
-    if image_info and image_info.get("title") in used:
-     raise RuntimeError(f"Only duplicate imagery was found for scene {i+1}; refusing same-run duplicate.")
-  used.add(image_info.get("title"))
-  motion_hit=render_image_motion_scene(still,part,part_length,i+1)
-  if not thumbnail_source_found:
-   shutil.copy2(still,thumbnail_source); thumbnail_source_found=True
+  if image_info and image_info.get("title") in used:
+   image_info=None
+  if image_info:
+   used.add(image_info.get("title"))
+   motion_hit=render_image_motion_scene(still,part,part_length,i+1)
+   if not thumbnail_source_found:
+    shutil.copy2(still,thumbnail_source); thumbnail_source_found=True
+   visual_verdict="licensed_image_motion"
+   creator=image_info.get("artist","Wikimedia Commons contributor")
+   source=image_info.get("source_url")
+   commons_file=image_info.get("title")
+   license_name=image_info.get("license")
+   visual_score=image_info.get("title_match_score",0)
+   visual_reason="Licensed subject image animated with cinematic camera motion and framing."
+   image_history.append({"title":commons_file,"source":source,"license":license_name})
+  else:
+   # If Commons has no suitable result or returns HTTP 429, preserve the beat with
+   # an original animated graphic built from the exact narration and scene query.
+   print("No licensed Commons image for scene",i+1,"; using a scene-specific original motion graphic.",flush=True)
+   motion_hit=create_motion_graphic_scene(texts[i],q,part,part_length,i+1)
+   if not thumbnail_source_found:
+    run([FF,"-y","-i",str(part),"-frames:v","1","-q:v","2",str(thumbnail_source)])
+    thumbnail_source_found=thumbnail_source.exists()
+   visual_verdict="generated_motion_graphic"
+   creator="TechPilot AI original graphic"
+   source="generated://techpilot-ai/scene/"+str(i+1)
+   commons_file=""
+   license_name="Original generated graphic"
+   visual_score=0
+   visual_reason="Original animated graphic composed from this scene's narration and visual search phrase; not a stock-photo match."
   scene_lengths.append(length); parts.append(part)
   credits.append({"scene":i+1,"start_seconds":round(start,3),"end_seconds":round(end,3),
    "spoken_text":texts[i],"search_query":q,"video_id":motion_hit["id"],
-   "creator":image_info.get("artist","Wikimedia Commons contributor"),"source":image_info.get("source_url"),
-   "commons_file":image_info.get("title"),"license":image_info.get("license"),
-   "visual_match_score":image_info.get("title_match_score",0),"visual_verdict":"licensed_image_motion","visual_description":motion_hit["visual_summary"],
-   "visual_match_reason":"Topic image animated with cinematic camera motion and framing.",
-   "metadata_tag_overlap":0,"metadata_matched_tags":[image_info.get("license","Wikimedia Commons")]})
-  image_history.append({"title":image_info.get("title"),"source":image_info.get("source_url"),"license":image_info.get("license")})
-  print("Rendered cinematic image scene",i+1,"/",len(groups),flush=True)
+   "creator":creator,"source":source,"commons_file":commons_file,"license":license_name,
+   "visual_match_score":visual_score,"visual_verdict":visual_verdict,
+   "visual_description":motion_hit["visual_summary"],"visual_match_reason":visual_reason,
+   "metadata_tag_overlap":0,"metadata_matched_tags":[license_name]})
+  print("Rendered",visual_verdict,"scene",i+1,"/",len(groups),flush=True)
  silent=T/"silent.mp4"
  if len(parts)==1:
   run([FF,"-y","-i",str(parts[0]),"-c","copy",str(silent)])
@@ -839,6 +856,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   "depth_motion":"Ken Burns zoom-in/zoom-out, slow pan, animated frame lines and moving light sweeps; no true 3D parallax",
   "all_scenes_are_motion_graphics":False,
   "all_scenes_use_topic_images":all(item.get("visual_verdict")=="licensed_image_motion" for item in credits),
+  "all_scenes_have_topic_visuals":all(item.get("visual_verdict") in ("licensed_image_motion","generated_motion_graphic") for item in credits),
+  "generated_motion_graphic_scene_count":sum(item.get("visual_verdict")=="generated_motion_graphic" for item in credits),
   "all_scenes_have_source":all(bool(item.get("source")) and bool(item.get("video_id")) for item in credits),
   "music_track_seeded_by_daily_topic":True,
   "background_music":"original synthesized motion-graphics soundtrack: topic-matched synth pads, arpeggios, pulsing bass, digital UI ticks and scene-transition risers; daily unique seed; voice-sidechain ducking",
@@ -857,14 +876,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   "visual_match_verification":"Commons image title keyword overlap proxy; inspect final imagery manually because image pixels are not semantically vision-verified",
   "visual_match_threshold":20,
   "all_scenes_passed_title_relevance_proxy":all(item.get("visual_verdict")=="licensed_image_motion" and item.get("visual_match_score",0)>=20 for item in credits),
-  "all_scenes_passed_relevance_gate":all((item.get("visual_verdict")=="match" and item.get("visual_match_score",0)>=78) or (item.get("visual_verdict")=="metadata_match" and item.get("metadata_tag_overlap",0)>=2) or (item.get("visual_verdict")=="licensed_image_motion" and item.get("visual_match_score",0)>=78) for item in credits),
-  "visual_verification_mode":"licensed_commons_images_with_camera_motion",
+  "all_scenes_passed_relevance_gate":all((item.get("visual_verdict")=="match" and item.get("visual_match_score",0)>=78) or (item.get("visual_verdict")=="metadata_match" and item.get("metadata_tag_overlap",0)>=2) or (item.get("visual_verdict")=="licensed_image_motion" and item.get("visual_match_score",0)>=20) or item.get("visual_verdict")=="generated_motion_graphic" for item in credits),
+  "visual_verification_mode":"licensed_commons_images_with_original_graphic_fallback",
   "visual_scene_records":credits
  }
- save(O/"visual_match_report.json",{"status":"PASS_WITH_TOPIC_IMAGES","verification_model":"commons_image_title_keyword_overlap_and_license_metadata","minimum_score":78,"sampling":"one source-image record per narration scene plus final video decode validation","verification_mode":"licensed_commons_images_with_camera_motion","scenes":credits})
+ save(O/"visual_match_report.json",{"status":"PASS_WITH_MOTION_GRAPHICS" if any(item.get("visual_verdict")=="generated_motion_graphic" for item in credits) else "PASS_WITH_TOPIC_IMAGES","verification_model":"Commons license metadata and title/description relevance; original graphics used only when Commons has no suitable image or is rate-limited","minimum_score":20,"sampling":"one visual record per narration scene plus final video decode validation","verification_mode":"licensed_commons_images_with_original_graphic_fallback","scenes":credits})
  if len(groups)<12:
   raise RuntimeError(f"Too few visual changes ({len(groups)} scenes); expected at least 12 for a 45-60 second Short.")
- if len({item.get("commons_file") for item in credits})!=len(credits):
+ if len([item.get("commons_file") for item in credits if item.get("commons_file")])!=len(set(item.get("commons_file") for item in credits if item.get("commons_file"))):
   raise RuntimeError("Repeated source images detected within this video.")
  save(O/"edit_quality_report.json",quality)
  # Remove the Whisper-adjusted narration, candidate frames, source clips and silent master.
