@@ -436,7 +436,8 @@ def create_thumbnail(video_path,title,topic="",hero_image_path=None):
  final.save(O/"thumbnail.png",quality=96,optimize=True)
 
 def fetch_pixabay_video(query, spoken_text, output_path, recent_ids=None):
- # Prefer real, topic-matched motion footage before using still images or graphics. if not PK:
+ # Prefer real, topic-matched motion footage before using still images or graphics.
+ if not PK:
   return None
  recent_ids=set(str(x) for x in (recent_ids or []))
  api="https://pixabay.com/api/videos/"
