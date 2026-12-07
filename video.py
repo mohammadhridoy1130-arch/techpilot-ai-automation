@@ -440,33 +440,54 @@ def create_thumbnail(video_path,title,topic="",hero_image_path=None):
 
 def fetch_commons_image(query, output_path):
  endpoint="https://commons.wikimedia.org/w/api.php"
- params={"action":"query","format":"json","generator":"search","gsrsearch":"filetype:bitmap "+str(query)[:120],"gsrnamespace":6,"gsrlimit":20,"prop":"imageinfo","iiprop":"url|extmetadata","iiurlwidth":1800}
- response=get_retry(endpoint,params=params,headers={"User-Agent":"TechPilotAI/1.0 (educational video generator)"},timeout=25)
- pages=response.json().get("query",{}).get("pages",{})
- stop={"the","and","for","with","from","into","how","make","using","this","that","your","about","what","show"}
- wanted={w for w in re.findall(r"[a-z0-9]+",str(query).lower()) if len(w)>2 and w not in stop}
- candidates=[]
- for page in pages.values():
-  info=(page.get("imageinfo") or [{}])[0]
-  meta=info.get("extmetadata") or {}
-  license_name=(meta.get("LicenseShortName") or {}).get("value","").strip()
-  if not license_name: continue
-  title=page.get("title","")
-  title_words={w for w in re.findall(r"[a-z0-9]+",title.lower()) if len(w)>2 and w not in stop}
-  overlap=len(wanted & title_words)/max(1,len(wanted))
-  if overlap<0.20: continue
-  url=info.get("thumburl") or info.get("url")
-  if not url: continue
-  source_url=info.get("descriptionurl") or ("https://commons.wikimedia.org/wiki/"+quote(title.replace(" ","_"),safe="()'!,"))
-  candidates.append((overlap,url,title,license_name,(meta.get("Artist") or {}).get("value",""),source_url))
- candidates.sort(key=lambda item:item[0],reverse=True)
- for overlap,url,title,license_name,artist,source_url in candidates:
+ headers={"User-Agent":"TechPilotAI/1.0 (educational video generator; contact: project repository)"}
+ stop={"the","and","for","with","from","into","how","make","using","this","that","your","about","what","show","person","building","create","creating","computer","image","photo"}
+ raw=[w for w in re.findall(r"[a-z0-9]+",str(query).lower()) if len(w)>2 and w not in stop]
+ # Commons search is literal and often returns nothing for long natural-language prompts.
+ # Broaden the search progressively while retaining concrete subject nouns.
+ variants=[]
+ for value in [str(query), " ".join(raw), " ".join(raw[:4]), " ".join(raw[-3:])]:
+  value=" ".join(value.split()).strip()
+  if value and value.lower() not in [v.lower() for v in variants]: variants.append(value)
+ candidates={}
+ for search_term in variants:
+  params={"action":"query","format":"json","generator":"search","gsrsearch":"filetype:bitmap "+search_term[:120],
+   "gsrnamespace":6,"gsrlimit":50,"prop":"imageinfo","iiprop":"url|extmetadata","iiurlwidth":1800}
   try:
-   data=get_retry(url,headers={"User-Agent":"TechPilotAI/1.0"},timeout=30).content
-   if len(data)<12000: continue
+   response=get_retry(endpoint,params=params,headers=headers,timeout=25)
+   pages=response.json().get("query",{}).get("pages",{})
+  except Exception as exc:
+   print("Wikimedia search variant failed:",search_term,str(exc)[:180],flush=True)
+   continue
+  wanted={w for w in re.findall(r"[a-z0-9]+",search_term.lower()) if len(w)>2 and w not in stop}
+  for page in pages.values():
+   info=(page.get("imageinfo") or [{}])[0]; meta=info.get("extmetadata") or {}
+   license_name=(meta.get("LicenseShortName") or {}).get("value","").strip()
+   if not license_name: continue
+   # Keep only records with explicit Commons license metadata; do not bypass attribution/licensing.
+   title=page.get("title","")
+   title_words={w for w in re.findall(r"[a-z0-9]+",title.lower()) if len(w)>2 and w not in stop}
+   description=re.sub(r"<[^>]+>"," ",(meta.get("ImageDescription") or {}).get("value",""))
+   desc_words={w for w in re.findall(r"[a-z0-9]+",description.lower()) if len(w)>2 and w not in stop}
+   overlap=len(wanted & (title_words|desc_words))/max(1,len(wanted))
+   # Broad variants can have only one or two matching subject words; score and rank rather than hard-fail.
+   if wanted and not (wanted & (title_words|desc_words)): continue
+   url=info.get("thumburl") or info.get("url")
+   if not url: continue
+   source_url=info.get("descriptionurl") or ("https://commons.wikimedia.org/wiki/"+quote(title.replace(" ","_"),safe="()'!,"))
+   key=title
+   score=overlap + (0.04 if search_term==variants[0] else 0)
+   candidates[key]=(score,url,title,license_name,(meta.get("Artist") or {}).get("value",""),source_url)
+ ranked=sorted(candidates.values(),key=lambda item:item[0],reverse=True)
+ for score,url,title,license_name,artist,source_url in ranked[:40]:
+  try:
+   data=get_retry(url,headers=headers,timeout=30).content
+   if len(data)<8000: continue
    Path(output_path).write_bytes(data)
-   with Image.open(output_path) as im: im.verify()
-   return {"title":title,"license":license_name,"artist":artist,"source_url":source_url,"download_url":url,"title_match_score":round(overlap*100,1)}
+   with Image.open(output_path) as im:
+    im.verify()
+   return {"title":title,"license":license_name,"artist":artist,"source_url":source_url,
+    "download_url":url,"title_match_score":round(score*100,1)}
   except Exception:
    Path(output_path).unlink(missing_ok=True)
  return None
@@ -700,9 +721,17 @@ def main():
   if not image_info:
    raise RuntimeError(f"No suitable freely licensed subject image found for scene {i+1}: {q}. Refusing generic graphics.")
   if image_info.get("title") in recent_image_titles or image_info.get("title") in used:
-   image_info=fetch_commons_image(q+" different",still)
-   if not image_info or image_info.get("title") in recent_image_titles or image_info.get("title") in used:
-    raise RuntimeError(f"Repeated source image detected for scene {i+1}; refusing duplicate imagery.")
+   # Search a broader visual synonym before allowing a repeat from the channel history.
+   alternate_query=" ".join(re.findall(r"[A-Za-z0-9]+",q)[:3])
+   image_info=fetch_commons_image(alternate_query,still)
+   if image_info and image_info.get("title") in used:
+    image_info=None
+   if not image_info:
+    # A licensed, on-topic image is preferable to aborting the entire daily package.
+    # Within-run duplicates remain blocked; recent-history repeats are recorded transparently.
+    image_info=fetch_commons_image(q,still)
+    if image_info and image_info.get("title") in used:
+     raise RuntimeError(f"Only duplicate imagery was found for scene {i+1}; refusing same-run duplicate.)
   used.add(image_info.get("title"))
   motion_hit=render_image_motion_scene(still,part,part_length,i+1)
   if not thumbnail_source_found:
