@@ -446,14 +446,17 @@ def fetch_commons_image(query, output_path):
  # Commons search is literal and often returns nothing for long natural-language prompts.
  # Broaden the search progressively while retaining concrete subject nouns.
  variants=[]
- for value in [str(query), " ".join(raw), " ".join(raw[:4]), " ".join(raw[-3:])]:
+ # Two focused searches per scene reduce Commons API pressure while preserving useful synonyms.
+ for value in [str(query), " ".join(raw[:5])]:
   value=" ".join(value.split()).strip()
   if value and value.lower() not in [v.lower() for v in variants]: variants.append(value)
  candidates={}
- for search_term in variants:
+ for search_index,search_term in enumerate(variants):
   params={"action":"query","format":"json","generator":"search","gsrsearch":"filetype:bitmap "+search_term[:120],
-   "gsrnamespace":6,"gsrlimit":50,"prop":"imageinfo","iiprop":"url|extmetadata","iiurlwidth":1800}
+   "gsrnamespace":6,"gsrlimit":30,"prop":"imageinfo","iiprop":"url|extmetadata","iiurlwidth":1800}
   try:
+   # Respect Wikimedia API rate limits; avoid bursting multiple scene searches at once.
+   if search_index: time.sleep(1.2)
    response=get_retry(endpoint,params=params,headers=headers,timeout=25)
    pages=response.json().get("query",{}).get("pages",{})
   except Exception as exc:
