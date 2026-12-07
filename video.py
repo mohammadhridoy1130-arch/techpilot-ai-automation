@@ -400,44 +400,7 @@ def create_thumbnail(video_path,title,topic="",hero_image_path=None):
  draw.rounded_rectangle((72,112,470,194),radius=25,fill=(5,16,34,225),outline=(*accent,230),width=3)
  draw.ellipse((96,137,130,171),fill=accent)
  draw.text((151,132),"TECHPILOT AI",font=brand,fill=(248,252,255,255))
- # Subject-specific vector illustration, intentionally simple and high contrast.
- cx,cy=820,760
- if motif=="flow":
-  nodes=[(650,650),(830,520),(990,690),(830,880)]
-  for a,b in zip(nodes,nodes[1:]):
-   draw.line((a[0],a[1],b[0],b[1]),fill=(*accent,220),width=12)
-  for nx,ny in nodes:
-   draw.rounded_rectangle((nx-58,ny-48,nx+58,ny+48),radius=22,fill=(7,24,48,245),outline=(*accent,255),width=7)
-   draw.ellipse((nx-15,ny-15,nx+15,ny+15),fill=accent2)
- elif motif=="task":
-  draw.rounded_rectangle((650,500,1000,970),radius=36,fill=(7,20,43,238),outline=(*accent,245),width=8)
-  for yy in (610,735,860):
-   draw.rounded_rectangle((700,yy-28,752,yy+24),radius=12,outline=(*accent,255),width=6)
-   draw.line((710,yy,726,yy+14,748,yy-18),fill=accent,width=7)
-   draw.rounded_rectangle((785,yy-17,950,yy+16),radius=12,fill=(220,235,255,185))
- elif motif=="window":
-  draw.rounded_rectangle((620,520,1030,930),radius=32,fill=(7,20,43,245),outline=(*accent,255),width=8)
-  draw.rounded_rectangle((620,520,1030,610),radius=28,fill=(*accent2,205))
-  for j in range(3):
-   draw.ellipse((650+j*38,552,670+j*38,572),fill=(255,255,255,230))
-  draw.rounded_rectangle((675,665,975,850),radius=18,fill=(18,44,76,255),outline=(*accent,160),width=4)
-  draw.line((715,800,780,735,835,770,920,690),fill=accent,width=15)
- elif motif=="shield":
-  pts=[(820,500),(1000,580),(970,820),(820,960),(670,820),(640,580)]
-  draw.polygon(pts,fill=(7,20,43,240),outline=(*accent,255),width=8)
-  draw.line((735,735,795,795,910,660),fill=accent,width=24)
- else:
-  draw.rounded_rectangle((650,530,990,900),radius=42,fill=(7,20,43,242),outline=(*accent,255),width=9)
-  for xx in range(700,951,83):
-   for yy in range(585,851,83):
-    draw.rounded_rectangle((xx,yy,xx+48,yy+48),radius=10,fill=(*accent2,210))
-  for xx in (690,775,860,945):
-   draw.line((xx,500,xx,530),fill=accent,width=8)
-   draw.line((xx,900,xx,930),fill=accent,width=8)
-  for yy in (590,675,760,845):
-   draw.line((620,yy,650,yy),fill=accent,width=8)
-   draw.line((990,yy,1020,yy),fill=accent,width=8)
- # Eyebrow label.
+ # Let the real subject photograph remain the hero; avoid generic decorative clip-art.\n # Eyebrow label.
  draw.rounded_rectangle((76,1110,450,1180),radius=20,fill=(*accent,238))
  draw.text((103,1128),category,font=small,fill=(4,14,29,255))
  # Strong headline, left aligned and dynamically fitted for mobile readability.
@@ -854,11 +817,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   "visual_match_verification":"Every scene is generated as original full-frame motion graphics; no stock footage is used",
   "visual_match_threshold":78,
   "all_scenes_passed_frame_verification":all(item.get("visual_verdict")=="licensed_image_motion" and item.get("visual_match_score",0)>=78 for item in credits),
-  "all_scenes_passed_relevance_gate":all((item.get("visual_verdict")=="match" and item.get("visual_match_score",0)>=78) or (item.get("visual_verdict")=="metadata_match" and item.get("metadata_tag_overlap",0)>=2) or item.get("visual_verdict")=="motion_graphics" for item in credits),
+  "all_scenes_passed_relevance_gate":all((item.get("visual_verdict")=="match" and item.get("visual_match_score",0)>=78) or (item.get("visual_verdict")=="metadata_match" and item.get("metadata_tag_overlap",0)>=2) or (item.get("visual_verdict")=="licensed_image_motion" and item.get("visual_match_score",0)>=78) for item in credits),
   "visual_verification_mode":"licensed_commons_images_with_camera_motion",
   "visual_scene_records":credits
  }
- save(O/"visual_match_report.json",{"status":"PASS_WITH_MOTION_GRAPHICS","verification_model":"not_applicable_generated_motion_graphics","minimum_score":78,"sampling":"scene-level generated animation records plus final video decode validation","verification_mode":"full_motion_graphics_engine","scenes":credits})
+ save(O/"visual_match_report.json",{"status":"PASS_WITH_MOTION_GRAPHICS","verification_model":"commons_image_source_and_license_metadata","minimum_score":78,"sampling":"one source-image record per narration scene plus final video decode validation","verification_mode":"licensed_commons_images_with_camera_motion","scenes":credits})
  if len(groups)<12:
   raise RuntimeError(f"Too few visual changes ({len(groups)} scenes); expected at least 12 for a 45-60 second Short.")
  if len({item.get("commons_file") for item in credits})!=len(credits):
