@@ -50,9 +50,9 @@ def main():
     add("Relevant YouTube tags", "PASS" if valid_tags else "MEDIUM",
         f"{len(tags) if isinstance(tags, list) else 0} tags found. Tags should be directly relevant; tags have a limited discovery role and cannot rescue weak content.")
     quality = json.loads(QUALITY.read_text(encoding="utf-8")) if QUALITY.exists() else {}
-    image_engine_ok = quality.get("visual_engine") == "cinematic_image_motion" and quality.get("all_scenes_use_topic_images") and quality.get("all_scenes_have_source")
+    image_engine_ok = (quality.get("visual_engine") == "cinematic_image_motion" and quality.get("all_scenes_have_topic_visuals") and quality.get("all_scenes_passed_relevance_gate") and quality.get("all_scenes_have_source"))
     add("Topic-specific image scenes and cinematic motion", "PASS" if image_engine_ok else "HIGH",
-        "Each narration scene should use a distinct, topic-relevant image with source attribution, camera motion and cinematic framing. Human review is still required to confirm visual relevance and originality.")
+        "Each narration scene should use topic-relevant Pixabay motion footage or a licensed Commons image with source attribution, cinematic framing, and only limited original graphic fallbacks. Human review is still required to confirm visual relevance and originality.")
     voice_match = float(quality.get("voice_script_match", 0))
     scene_count = int(quality.get("scene_count", 0))
     unique_footage = int(quality.get("unique_footage_count", 0))
