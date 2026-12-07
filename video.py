@@ -217,8 +217,7 @@ def build_scene_search_terms(planned_query, spoken_text):
 def narration_tempo_plan(duration):
  # Keep the finished Short inside 45-60 seconds without changing pitch.
  # Small duration differences are corrected with FFmpeg's pitch-preserving atempo filter.
- duration=float(duration)
- if 45.0 <= duration <= 60.0:
+ duration=float(duration) if 45.0 <= duration <= 60.0:
   return None
  target=46.0 if duration < 45.0 else 59.0
  factor=duration/target
@@ -437,6 +436,75 @@ def create_thumbnail(video_path,title,topic="",hero_image_path=None):
  final=ImageEnhance.Contrast(final).enhance(1.08) if "ImageEnhance" in globals() else final
  final.save(O/"thumbnail.png",quality=96,optimize=True)
 
+def fetch_pixabay_video(query, spoken_text, output_path, recent_ids=None):
+ # Prefer real, topic-matched motion footage before using still images or graphics.
+ if not PK:
+  return None
+ recent_ids=set(str(x) for x in (recent_ids or []))
+ api="https://pixabay.com/api/videos/"
+ headers={"User-Agent":"TechPilotAI/1.0"}
+ terms=build_scene_search_terms(query,spoken_text)[:3]
+ best=None
+ for search_term in terms:
+  try:
+   response=get_retry(api,params={"key":PK,"q":search_term,"per_page":20,
+    "safesearch":"true","order":"popular"},headers=headers,timeout=25)
+   payload=response.json()
+   for hit in payload.get("hits",[]):
+    vid=str(hit.get("id",""))
+    if not vid or vid in recent_ids: continue
+    score,overlap=pixabay_tag_relevance(search_term,spoken_text,hit)
+    # Require at least two meaningful matching tags where possible.
+    minimum=2 if len(re.findall(r"[a-z]{3,}",search_term.lower()))>=2 else 1
+    if score<minimum: continue
+    formats=hit.get("videos",{})
+    selected=formats.get("large") or formats.get("medium") or formats.get("small") or {}
+    url=selected.get("url")
+    if not url: continue
+    duration=float(hit.get("duration") or selected.get("duration") or 0)
+    if duration and duration<3: continue
+    candidate={"id":vid,"url":url,"duration":duration,"tags":hit.get("tags",""),
+     "user":hit.get("user","Pixabay contributor"),"pageURL":hit.get("pageURL","https://pixabay.com/videos/"),
+     "width":selected.get("width",0),"height":selected.get("height",0),
+     "relevance_score":score,"matched_tags":overlap}
+    if best is None or candidate["relevance_score"]>best["relevance_score"]:
+     best=candidate
+   if best and best["relevance_score"]>=3: break
+  except Exception as exc:
+   print("Pixabay search failed:",search_term,str(exc)[:180],flush=True)
+  time.sleep(0.25)
+ if not best: return None
+ try:
+  data=get_retry(best["url"],headers=headers,timeout=70).content
+  if len(data)<12000: return None
+  Path(output_path).write_bytes(data)
+  # Decode one frame before accepting the source clip.
+  probe=T/"pixabay_probe.jpg"
+  run([FF,"-y","-ss","0.5","-i",str(output_path),"-frames:v","1","-q:v","5",str(probe)])
+  if not probe.exists() or probe.stat().st_size<1000:
+   Path(output_path).unlink(missing_ok=True);return None
+  best["local_path"]=str(output_path)
+  return best
+ except Exception as exc:
+  Path(output_path).unlink(missing_ok=True)
+  print("Pixabay clip download/validation failed:",str(exc)[:180],flush=True)
+  return None
+
+def render_pixabay_video_scene(video_path, output_path, duration, scene_number):
+ # Use real moving footage, vertical reframing, subtle camera movement and cinematic grading.
+ duration=max(0.8,float(duration))
+ vf=("scale=1160:2062:force_original_aspect_ratio=increase,"
+     "crop=1080:1920:x='(in_w-out_w)/2+18*sin(t*0.55)':y='(in_h-out_h)/2+12*cos(t*0.43)',"
+     "fps=30,eq=contrast=1.12:saturation=1.18:brightness=-0.012,"
+     "colorbalance=rs=0.025:gs=0.004:bs=-0.018,vignette=PI/5,"
+     "drawbox=x=28:y=28:w=1024:h=1864:color=white@0.22:t=2,"
+     "drawbox=x=48:y=48:w=984:h=5:color=0x00D7FF@0.82:t=fill,"
+     "drawbox=x=48:y=1867:w=984:h=5:color=0xA78BFA@0.78:t=fill,"
+     "drawbox=x='mod(t*280,1180)-100':y=130:w=100:h=3:color=white@0.38:t=fill")
+ run([FF,"-y","-stream_loop","-1","-i",str(video_path),"-t",str(duration),
+      "-vf",vf,"-an","-c:v","libx264","-preset","veryfast","-crf","19",
+      "-pix_fmt","yuv420p",str(output_path)])
+ return {"id":"pixabay-video-"+str(scene_number),"visual_summary":"Topic-matched Pixabay motion footage with vertical reframing and cinematic color grade."}
 
 def fetch_commons_image(query, output_path):
  endpoint="https://commons.wikimedia.org/w/api.php"
@@ -657,8 +725,7 @@ def main():
   raise RuntimeError(f"Voice/script transcript mismatch ({transcript_match:.0%}); refusing to publish a badly synced edit.")
  if not 45 <= duration <= 60:
   raise RuntimeError(f"Narration duration could not be normalized into the 45-60 second target: {duration:.1f}s")
- # Build meaning-led visual beats: honor punctuation and natural speech pauses,
- # then use a bounded duration/word count so the edit stays visually dynamic.
+ # Build meaning-led visual beats: honor punctuation and natural speech pauses, # then use a bounded duration/word count so the edit stays visually dynamic.
  groups=[]; cur=[]; start=words[0]["start"]
  continuation_words={"and","but","because","so","to","of","for","with","that","which","who","when","while","if","as","the","a","an","in","on","at","by","from","into"}
  for w in words:
@@ -702,7 +769,7 @@ def main():
     print("Scene planning retry:",e);time.sleep(4)
   if not planner_success:
    raise RuntimeError("Gemini could not create reliable scene-specific visual queries; refusing a generic edit.")
- cache=load(O/"commons_image_cache.json",{}); used=set(); parts=[]; credits=[]; scene_lengths=[]
+ cache=load(O/"commons_image_cache.json",{}); used=set(); parts=[]; credits=[]; scene_lengths=[]; pixabay_credits=[]
  image_history=load(O/"commons_image_history.json",[])
  if not isinstance(image_history,list): image_history=[]
  recent_image_titles={str(item.get("title")) for item in image_history if isinstance(item,dict)}
@@ -720,44 +787,64 @@ def main():
   length=max(0.8,end-start)
   part_length=length+(transition if i<len(groups)-1 else 0)
   part=T/f"part{i}.mp4"; still=T/f"scene_image_{i+1:03d}.jpg"
-  image_info=fetch_commons_image(q,still)
-  if image_info and (image_info.get("title") in recent_image_titles or image_info.get("title") in used):
-   alternate_query=" ".join(re.findall(r"[A-Za-z0-9]+",q)[:3])
-   alternate=fetch_commons_image(alternate_query,still)
-   if alternate and alternate.get("title") not in used:
-    image_info=alternate
-   elif image_info.get("title") in used:
-    image_info=None
-  if image_info and image_info.get("title") in used:
-   image_info=None
-  if image_info:
-   used.add(image_info.get("title"))
-   motion_hit=render_image_motion_scene(still,part,part_length,i+1)
+  pixabay_file=T/f"scene_video_{i+1:03d}.mp4"
+  video_hit=fetch_pixabay_video(q,texts[i],pixabay_file,recent_clip_ids) if PK else None
+  image_info=None
+  if video_hit:
+   motion_hit=render_pixabay_video_scene(pixabay_file,part,part_length,i+1)
+   recent_clip_ids.add(str(video_hit["id"]))
+   clip_history.append({"video_id":str(video_hit["id"]),"source":video_hit.get("pageURL"),
+    "tags":video_hit.get("tags",""),"used_on":time.strftime("%Y-%m-%d")})
    if not thumbnail_source_found:
-    shutil.copy2(still,thumbnail_source); thumbnail_source_found=True
-   visual_verdict="licensed_image_motion"
-   creator=image_info.get("artist","Wikimedia Commons contributor")
-   source=image_info.get("source_url")
-   commons_file=image_info.get("title")
-   license_name=image_info.get("license")
-   visual_score=image_info.get("title_match_score",0)
-   visual_reason="Licensed subject image animated with cinematic camera motion and framing."
-   image_history.append({"title":commons_file,"source":source,"license":license_name})
-  else:
-   # If Commons has no suitable result or returns HTTP 429, preserve the beat with
-   # an original animated graphic built from the exact narration and scene query.
-   print("No licensed Commons image for scene",i+1,"; using a scene-specific original motion graphic.",flush=True)
-   motion_hit=create_motion_graphic_scene(texts[i],q,part,part_length,i+1)
-   if not thumbnail_source_found:
-    run([FF,"-y","-i",str(part),"-frames:v","1","-q:v","2",str(thumbnail_source)])
+    run([FF,"-y","-ss","0.5","-i",str(pixabay_file),"-frames:v","1","-q:v","2",str(thumbnail_source)])
     thumbnail_source_found=thumbnail_source.exists()
-   visual_verdict="generated_motion_graphic"
-   creator="TechPilot AI original graphic"
-   source="generated://techpilot-ai/scene/"+str(i+1)
+   visual_verdict="metadata_match"
+   creator=video_hit.get("user","Pixabay contributor")
+   source=video_hit.get("pageURL","https://pixabay.com/videos/")
    commons_file=""
-   license_name="Original generated graphic"
-   visual_score=0
-   visual_reason="Original animated graphic composed from this scene's narration and visual search phrase; not a stock-photo match."
+   license_name="Pixabay Content License"
+   visual_score=video_hit.get("relevance_score",0)
+   visual_reason="Real motion footage selected by matching the clip's Pixabay tags to the narration and scene query."
+   pixabay_credits.append({"scene":i+1,"video_id":str(video_hit["id"]),"source":source,
+    "creator":creator,"license":license_name,"tags":video_hit.get("tags",""),
+    "matched_tags":video_hit.get("matched_tags",[]),"relevance_score":visual_score})
+  else:
+   image_info=fetch_commons_image(q,still)
+   if image_info and (image_info.get("title") in recent_image_titles or image_info.get("title") in used):
+    alternate_query=" ".join(re.findall(r"[A-Za-z0-9]+",q)[:3])
+    alternate=fetch_commons_image(alternate_query,still)
+    if alternate and alternate.get("title") not in used and alternate.get("title") not in recent_image_titles:
+     image_info=alternate
+    else:
+     image_info=None
+   if image_info and image_info.get("title") in used:
+    image_info=None
+   if image_info:
+    used.add(image_info.get("title"))
+    motion_hit=render_image_motion_scene(still,part,part_length,i+1)
+    if not thumbnail_source_found:
+     shutil.copy2(still,thumbnail_source); thumbnail_source_found=True
+    visual_verdict="licensed_image_motion"
+    creator=image_info.get("artist","Wikimedia Commons contributor")
+    source=image_info.get("source_url")
+    commons_file=image_info.get("title")
+    license_name=image_info.get("license")
+    visual_score=image_info.get("title_match_score",0)
+    visual_reason="Licensed subject image animated with cinematic camera motion and framing."
+    image_history.append({"title":commons_file,"source":source,"license":license_name})
+   else:
+    print("No Pixabay clip or licensed Commons image for scene",i+1,"; using a scene-specific original motion graphic.",flush=True)
+    motion_hit=create_motion_graphic_scene(texts[i],q,part,part_length,i+1)
+    if not thumbnail_source_found:
+     run([FF,"-y","-i",str(part),"-frames:v","1","-q:v","2",str(thumbnail_source)])
+     thumbnail_source_found=thumbnail_source.exists()
+    visual_verdict="generated_motion_graphic"
+    creator="TechPilot AI original graphic"
+    source="generated://techpilot-ai/scene/"+str(i+1)
+    commons_file=""
+    license_name="Original generated graphic"
+    visual_score=0
+    visual_reason="Original animated graphic composed from this scene's narration and visual search phrase; not a stock-photo match."
   scene_lengths.append(length); parts.append(part)
   credits.append({"scene":i+1,"start_seconds":round(start,3),"end_seconds":round(end,3),
    "spoken_text":texts[i],"search_query":q,"video_id":motion_hit["id"],
@@ -841,7 +928,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       "-c:v","libx264","-preset","veryfast","-crf","20","-c:a","aac","-b:a","192k","-movflags","+faststart",str(OUT)])
  create_thumbnail(OUT,content.get("title","TechPilot AI"),content.get("topic",""),thumbnail_source if thumbnail_source_found else None)
  save(O/"metadata.json",{"topic":content.get("topic",""),"title":content.get("title",""),"description":content.get("description",""),"hashtags":content.get("hashtags",""),"tags":content.get("tags",[])})
- save(O/"commons_image_cache.json",cache);save(O/"commons_image_history.json",image_history);save(O/"pixabay_credits.json",credits)
+ save(O/"commons_image_cache.json",cache);save(O/"commons_image_history.json",image_history);save(O/"pixabay_credits.json",pixabay_credits);save(clip_history_path,clip_history)
  quality={
   "status":"PASS",
   "voice_script_match":round(transcript_match,4),
@@ -877,13 +964,12 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   "opening_impact_sfx":True,
   "transition_whoosh_sfx":True,
   "visual_match_verification":"Commons image title keyword overlap proxy; inspect final imagery manually because image pixels are not semantically vision-verified",
-  "visual_match_threshold":20,
-  "all_scenes_passed_title_relevance_proxy":all(item.get("visual_verdict")=="licensed_image_motion" and item.get("visual_match_score",0)>=20 for item in credits),
-  "all_scenes_passed_relevance_gate":all((item.get("visual_verdict")=="match" and item.get("visual_match_score",0)>=78) or (item.get("visual_verdict")=="metadata_match" and item.get("metadata_tag_overlap",0)>=2) or (item.get("visual_verdict")=="licensed_image_motion" and item.get("visual_match_score",0)>=20) or item.get("visual_verdict")=="generated_motion_graphic" for item in credits),
-  "visual_verification_mode":"licensed_commons_images_with_original_graphic_fallback",
+  "visual_match_threshold":20,  "all_scenes_passed_title_relevance_proxy":all(item.get("visual_verdict")=="licensed_image_motion" and item.get("visual_match_score",0)>=20 for item in credits),
+  "all_scenes_passed_relevance_gate":all((item.get("visual_verdict")=="match" and item.get("visual_match_score",0)>=78) or (item.get("visual_verdict")=="metadata_match" and (item.get("metadata_tag_overlap",0)>=2 or item.get("visual_match_score",0)>=2)) or (item.get("visual_verdict")=="licensed_image_motion" and item.get("visual_match_score",0)>=20) or item.get("visual_verdict")=="generated_motion_graphic" for item in credits),
+  "visual_verification_mode":"pixabay_motion_video_plus_licensed_commons_images_with_original_graphic_fallback",
   "visual_scene_records":credits
  }
- save(O/"visual_match_report.json",{"status":"PASS_WITH_MOTION_GRAPHICS" if any(item.get("visual_verdict")=="generated_motion_graphic" for item in credits) else "PASS_WITH_TOPIC_IMAGES","verification_model":"Commons license metadata and title/description relevance; original graphics used only when Commons has no suitable image or is rate-limited","minimum_score":20,"sampling":"one visual record per narration scene plus final video decode validation","verification_mode":"licensed_commons_images_with_original_graphic_fallback","scenes":credits})
+ save(O/"visual_match_report.json",{"status":"PASS_WITH_MOTION_GRAPHICS" if any(item.get("visual_verdict")=="generated_motion_graphic" for item in credits) else "PASS_WITH_TOPIC_IMAGES","verification_model":"Pixabay tag relevance for motion clips, Commons license metadata and title/description relevance; original graphics used only when neither source has a suitable match","minimum_score":20,"sampling":"one visual record per narration scene plus final video decode validation","verification_mode":"licensed_commons_images_with_original_graphic_fallback","scenes":credits})
  if len(groups)<12:
   raise RuntimeError(f"Too few visual changes ({len(groups)} scenes); expected at least 12 for a 45-60 second Short.")
  if len([item.get("commons_file") for item in credits if item.get("commons_file")])!=len(set(item.get("commons_file") for item in credits if item.get("commons_file"))):
