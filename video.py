@@ -739,17 +739,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
  hook_text=" ".join(hook_words[:6]).replace("{","").replace("}","")
  lines=[header]
  if hook_text:
-  lines.append(f"Dialogue: 1,0:00:00.00,0:00:02.20,Hook,,0,0,0,,{{\\an8\\fad(120,180)\\fscx78\\fscy78\\t(0,220,\\fscx100\\fscy100)}}{hook_text}
-")
+  lines.append(f"Dialogue: 1,0:00:00.00,0:00:02.20,Hook,,0,0,0,,{{\\an8\\fad(120,180)\\fscx78\\fscy78\\t(0,220,\\fscx100\\fscy100)}}{hook_text}\n")
  for scene_index,g in enumerate(groups):
   scene_end=min(duration,groups[scene_index+1][0]["start"] if scene_index+1<len(groups) else duration)
   kicker=" ".join(re.sub(r"[^A-Za-z0-9 ]"," ",queries[scene_index]).split()[:4]).upper()[:30]
   if kicker:
-   lines.append(f"Dialogue: 2,{stamp(g[0]['start'])},{stamp(scene_end)},Kicker,,0,0,0,,{{\\an8\\fad(140,160)\\fscx92\\fscy92\\t(0,160,\\fscx100\\fscy100)}}{kicker}
-")
+   lines.append(f"Dialogue: 2,{stamp(g[0]['start'])},{stamp(scene_end)},Kicker,,0,0,0,,{{\\an8\\fad(140,160)\\fscx92\\fscy92\\t(0,160,\\fscx100\\fscy100)}}{kicker}\n")
   karaoke=" ".join(r"{\kf"+str(max(1,round((w["end"]-w["start"])*100)))+"}"+w["word"].replace("{","").replace("}","") for w in g)
-  lines.append(f"Dialogue: 0,{stamp(g[0]['start'])},{stamp(min(duration,g[-1]['end']+.15))},Default,,0,0,0,,{{\\an2\\fad(90,90)\\fscx88\\fscy88\\t(0,150,\\fscx100\\fscy100)}}{karaoke}
-")
+  lines.append(f"Dialogue: 0,{stamp(g[0]['start'])},{stamp(min(duration,g[-1]['end']+.15))},Default,,0,0,0,,{{\\an2\\fad(90,90)\\fscx88\\fscy88\\t(0,150,\\fscx100\\fscy100)}}{karaoke}\n")
  (O/"captions.ass").write_text("".join(lines),encoding="utf-8")
  # Master the narration before mixing; preserve the Whisper timing because processing is duration-neutral.
  mastered_voice_path=master_voice(voice_path,T/"voice_mastered.mp3")
