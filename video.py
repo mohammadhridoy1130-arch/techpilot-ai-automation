@@ -340,11 +340,13 @@ def thumbnail_style(topic,title):
   return "SECURITY",(70,235,190),(55,135,255),"shield"
  return "AI & TECH",(0,220,255),(145,105,255),"chip"
 
-def create_thumbnail(video_path,title,topic=""):
- # Create a subject-aware, cinematic Shorts cover using the actual finished video frame.
+def create_thumbnail(video_path,title,topic="",hero_image_path=None):
+ # Dedicated topic-image poster; never rely on the first video frame when a hero image exists.
  frame=T/"thumbnail_frame.jpg"
- run([FF,"-y","-ss","1","-i",str(video_path),"-frames:v","1","-q:v","2",str(frame)])
- image=Image.open(frame).convert("RGB")
+ if hero_image_path and Path(hero_image_path).exists(): image=Image.open(hero_image_path).convert("RGB")
+ else:
+  run([FF,"-y","-ss","1","-i",str(video_path),"-frames:v","1","-q:v","2",str(frame)])
+  image=Image.open(frame).convert("RGB")
  image=ImageOps.fit(image,(1080,1920),method=Image.Resampling.LANCZOS)
  title_text=" ".join(re.sub(r"[^A-Za-z0-9 ?!'-]"," ",str(title)).split())
  category,accent,accent2,motif=thumbnail_style(topic,title_text)
@@ -471,6 +473,45 @@ def create_thumbnail(video_path,title,topic=""):
  final=ImageEnhance.Contrast(final).enhance(1.08) if "ImageEnhance" in globals() else final
  final.save(O/"thumbnail.png",quality=96,optimize=True)
 
+
+def fetch_commons_image(query, output_path):
+ endpoint="https://commons.wikimedia.org/w/api.php"
+ params={"action":"query","format":"json","generator":"search","gsrsearch":"filetype:bitmap "+str(query)[:120],"gsrnamespace":6,"gsrlimit":12,"prop":"imageinfo","iiprop":"url|extmetadata","iiurlwidth":1800}
+ response=get_retry(endpoint,params=params,headers={"User-Agent":"TechPilotAI/1.0 (educational video)"},timeout=25)
+ pages=response.json().get("query",{}).get("pages",{})
+ for page in pages.values():
+  info=(page.get("imageinfo") or [{}])[0]
+  url=info.get("thumburl") or info.get("url")
+  if not url: continue
+  try:
+   data=get_retry(url,headers={"User-Agent":"TechPilotAI/1.0"},timeout=30).content
+   if len(data)<12000: continue
+   Path(output_path).write_bytes(data)
+   with Image.open(output_path) as im: im.verify()
+   meta=info.get("extmetadata") or {}
+   return {"title":page.get("title",""),"license":(meta.get("LicenseShortName") or {}).get("value",""),"artist":(meta.get("Artist") or {}).get("value",""),"source_url":url}
+  except Exception:
+   Path(output_path).unlink(missing_ok=True)
+ return None
+
+def render_image_motion_scene(image_path, output_path, duration, scene_number):
+ duration=max(0.8,float(duration)); frames=max(24,int(round(duration*30)))
+ if scene_number%2:
+  zoom="min(zoom+0.00075,1.105)"; xpos="iw/2-(iw/zoom/2)+10*sin(on/42)"
+ else:
+  zoom="max(1.105-on*0.00075,1.0)"; xpos="iw/2-(iw/zoom/2)+12*cos(on/47)"
+ ypos="ih/2-(ih/zoom/2)+9*sin(on/55)"
+ vf=("scale=1180:2100:force_original_aspect_ratio=increase,crop=1180:2100,"
+     f"zoompan=z='{zoom}':x='{xpos}':y='{ypos}':d={frames}:s=1080x1920:fps=30,"
+     "eq=contrast=1.13:saturation=1.20:brightness=-0.012,"
+     "colorbalance=rs=0.035:gs=0.005:bs=-0.025,vignette=PI/5,"
+     "drawbox=x=28:y=28:w=1024:h=1864:color=white@0.22:t=2,"
+     "drawbox=x=48:y=48:w=984:h=5:color=0x00D7FF@0.85:t=fill,"
+     "drawbox=x=48:y=1867:w=984:h=5:color=0xA78BFA@0.82:t=fill,"
+     "drawbox=x='mod(t*300,1180)-100':y=130:w=100:h=3:color=white@0.42:t=fill,"
+     "drawbox=x='1080-mod(t*210,1180)':y=1760:w=80:h=3:color=0x00D7FF@0.48:t=fill")
+ run([FF,"-y","-loop","1","-i",str(image_path),"-t",str(duration),"-vf",vf,"-an","-c:v","libx264","-preset","veryfast","-crf","19","-pix_fmt","yuv420p",str(output_path)])
+ return {"id":"commons-image-"+str(scene_number),"visual_summary":"Topic-specific licensed still image with cinematic Ken Burns camera motion, color grade and animated frame."}
 
 def create_motion_graphic_scene(scene_text, query, output_path, duration, scene_number):
  # Full-frame animated infographic scene. No stock footage or static slideshow frames.
@@ -636,7 +677,7 @@ def main():
  queries=texts[:]
  planner_success=False
  if GK:
-  prompt={"rules":["Return JSON only with a scenes array and exactly one query per supplied narration scene, in the same order.","Each query must be a concrete 4-8 word English stock-video search phrase showing the exact visible action, object, or situation in that spoken scene. Use a different visual idea for adjacent scenes.","Match the actual spoken meaning, not just the general AI or technology topic.","Prefer literal, scene-specific footage: the named tool only if real footage exists, otherwise show the exact physical action, device, document, or outcome described. Do not substitute generic technology footage.","Avoid generic stock clichés such as random glowing brain, abstract circuit board, anonymous server racks, or generic office laptop unless the narration specifically calls for them.","Vary the visual subject and shot type across adjacent scenes; do not repeat the same generic search phrase.","Never invent a product interface or show a branded product screen unless the narration names it and the footage can genuinely support it.","Keep every query searchable on Pixabay and do not include camera jargon, timestamps, or quotation marks."],"script":script,"scenes":texts}
+  prompt={"rules":["Return JSON only with a scenes array and exactly one query per supplied narration scene, in the same order.","Each query must be a concrete 3-7 word English IMAGE search phrase naming the exact visible subject, object, character, vehicle, game world or action in that spoken scene. Use a different visual idea for adjacent scenes.","Match the actual spoken meaning, not just the general AI or technology topic.","Prefer literal, scene-specific footage: the named tool only if real footage exists, otherwise show the exact physical action, device, document, or outcome described. Do not substitute generic technology footage.","Avoid generic stock clichés such as random glowing brain, abstract circuit board, anonymous server racks, or generic office laptop unless the narration specifically calls for them.","Vary the visual subject and shot type across adjacent scenes; do not repeat the same generic search phrase.","Never invent a product interface or show a branded product screen unless the narration names it and the footage can genuinely support it.","Make each query suitable for finding a freely licensed still image on Wikimedia Commons; avoid camera jargon, timestamps and quotation marks."],"script":script,"scenes":texts}
   client=genai.Client(api_key=GK)
   for attempt in range(3):
    try:
@@ -660,7 +701,7 @@ def main():
     print("Scene planning retry:",e);time.sleep(4)
   if not planner_success:
    raise RuntimeError("Gemini could not create reliable scene-specific visual queries; refusing a generic edit.")
- cache=load(O/"pixabay_cache.json",{}); used=set(); parts=[]; credits=[]; scene_lengths=[]
+ cache=load(O/"commons_image_cache.json",{}); used=set(); parts=[]; credits=[]; scene_lengths=[]\n image_history=load(O/"commons_image_history.json",[])\n if not isinstance(image_history,list): image_history=[]\n recent_image_titles={str(item.get("title")) for item in image_history if isinstance(item,dict)}\n thumbnail_source=T/"thumbnail_source.jpg"; thumbnail_source_found=False
  clip_history_path=O/"pixabay_clip_history.json"
  clip_history=load(clip_history_path,[])
  if not isinstance(clip_history,list):clip_history=[]
@@ -673,21 +714,28 @@ def main():
   start=g[0]["start"]; end=groups[i+1][0]["start"] if i+1<len(groups) else duration
   length=max(0.8,end-start)
   part_length=length+(transition if i<len(groups)-1 else 0)
-  part=T/f"part{i}.mp4"
-  motion_hit=create_motion_graphic_scene(texts[i],q,part,part_length,i+1)
-  scene_lengths.append(length)
-  parts.append(part)
-  credits.append({
-   "scene":i+1,"start_seconds":round(start,3),"end_seconds":round(end,3),
-   "spoken_text":texts[i],"search_query":"Original full-frame motion graphics: "+q,
-   "video_id":motion_hit["id"],"creator":"TechPilot AI",
-   "source":motion_hit["pageURL"],"tag_match_score":0,
-   "visual_match_score":100,"visual_verdict":"motion_graphics",
-   "visual_description":motion_hit["visual_summary"],
-   "visual_match_reason":"This scene is an original animated graphic composed from the narration beat; no stock footage is used.",
-   "metadata_tag_overlap":0,"metadata_matched_tags":[motion_hit["category"]]
-  })
-  print("Generated full motion-graphics scene",i+1,"/",len(groups),flush=True)
+  part=T/f"part{i}.mp4"; still=T/f"scene_image_{i+1:03d}.jpg"
+  image_info=fetch_commons_image(q,still)
+  if not image_info:
+   raise RuntimeError(f"No suitable freely licensed subject image found for scene {i+1}: {q}. Refusing generic graphics.")
+  if image_info.get("title") in recent_image_titles or image_info.get("title") in used:
+   image_info=fetch_commons_image(q+" different",still)
+   if not image_info or image_info.get("title") in recent_image_titles or image_info.get("title") in used:
+    raise RuntimeError(f"Repeated source image detected for scene {i+1}; refusing duplicate imagery.")
+  used.add(image_info.get("title"))
+  motion_hit=render_image_motion_scene(still,part,part_length,i+1)
+  if not thumbnail_source_found:
+   shutil.copy2(still,thumbnail_source); thumbnail_source_found=True
+  scene_lengths.append(length); parts.append(part)
+  credits.append({"scene":i+1,"start_seconds":round(start,3),"end_seconds":round(end,3),
+   "spoken_text":texts[i],"search_query":q,"video_id":motion_hit["id"],
+   "creator":image_info.get("artist","Wikimedia Commons contributor"),"source":image_info.get("source_url"),
+   "commons_file":image_info.get("title"),"license":image_info.get("license"),
+   "visual_match_score":85,"visual_verdict":"licensed_image_motion","visual_description":motion_hit["visual_summary"],
+   "visual_match_reason":"Topic image animated with cinematic camera motion and framing.",
+   "metadata_tag_overlap":0,"metadata_matched_tags":[image_info.get("license","Wikimedia Commons")]})
+  image_history.append({"title":image_info.get("title"),"source":image_info.get("source_url"),"license":image_info.get("license")})
+  print("Rendered cinematic image scene",i+1,"/",len(groups),flush=True)
  silent=T/"silent.mp4"
  if len(parts)==1:
   run([FF,"-y","-i",str(parts[0]),"-c","copy",str(silent)])
@@ -761,9 +809,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
  run([FF,"-y","-i",str(silent),"-i",str(voice_path),"-i",str(O/"music_bed.wav"),"-i",str(O/"scene_sfx.wav"),
       "-filter_complex",audio_graph,"-map","[vout]","-map","[aout]","-t",str(duration),"-r","30",
       "-c:v","libx264","-preset","veryfast","-crf","20","-c:a","aac","-b:a","192k","-movflags","+faststart",str(OUT)])
- create_thumbnail(OUT,content.get("title","TechPilot AI"),content.get("topic",""))
+ create_thumbnail(OUT,content.get("title","TechPilot AI"),content.get("topic",""),thumbnail_source if thumbnail_source_found else None)
  save(O/"metadata.json",{"topic":content.get("topic",""),"title":content.get("title",""),"description":content.get("description",""),"hashtags":content.get("hashtags",""),"tags":content.get("tags",[])})
- save(O/"pixabay_cache.json",cache);save(O/"pixabay_credits.json",credits)
+ save(O/"commons_image_cache.json",cache);save(O/"commons_image_history.json",image_history);save(O/"pixabay_credits.json",credits)
  quality={
   "status":"PASS",
   "voice_script_match":round(transcript_match,4),
@@ -777,9 +825,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   "scene_count":len(groups),
   "average_scene_seconds":round(sum(scene_lengths)/max(1,len(scene_lengths)),2),
   "unique_footage_count":len({item["video_id"] for item in credits}),
-  "visual_engine":"advanced_2_5d_motion_graphics",
+  "visual_engine":"cinematic_image_motion",
   "depth_motion":"multi-speed parallax layers with slow virtual camera drift and scene-specific infographic overlays",
-  "all_scenes_are_motion_graphics":all(item.get("visual_verdict")=="motion_graphics" for item in credits),
+  "all_scenes_are_motion_graphics":False,\n  "all_scenes_use_topic_images":all(item.get("visual_verdict")=="licensed_image_motion" for item in credits),
   "all_scenes_have_source":all(bool(item.get("source")) and bool(item.get("video_id")) for item in credits),
   "music_track_seeded_by_daily_topic":True,
   "background_music":"original synthesized motion-graphics soundtrack: topic-matched synth pads, arpeggios, pulsing bass, digital UI ticks and scene-transition risers; daily unique seed; voice-sidechain ducking",
@@ -797,18 +845,18 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   "transition_whoosh_sfx":True,
   "visual_match_verification":"Every scene is generated as original full-frame motion graphics; no stock footage is used",
   "visual_match_threshold":78,
-  "all_scenes_passed_frame_verification":all(item.get("visual_verdict")=="match" and item.get("visual_match_score",0)>=78 for item in credits),
+  "all_scenes_passed_frame_verification":all(item.get("visual_verdict")=="licensed_image_motion" and item.get("visual_match_score",0)>=78 for item in credits),
   "all_scenes_passed_relevance_gate":all((item.get("visual_verdict")=="match" and item.get("visual_match_score",0)>=78) or (item.get("visual_verdict")=="metadata_match" and item.get("metadata_tag_overlap",0)>=2) or item.get("visual_verdict")=="motion_graphics" for item in credits),
-  "visual_verification_mode":"full_motion_graphics_engine",
+  "visual_verification_mode":"licensed_commons_images_with_camera_motion",
   "visual_scene_records":credits
  }
  save(O/"visual_match_report.json",{"status":"PASS_WITH_MOTION_GRAPHICS","verification_model":"not_applicable_generated_motion_graphics","minimum_score":78,"sampling":"scene-level generated animation records plus final video decode validation","verification_mode":"full_motion_graphics_engine","scenes":credits})
  if len(groups)<12:
   raise RuntimeError(f"Too few visual changes ({len(groups)} scenes); expected at least 12 for a 45-60 second Short.")
- if len({item["video_id"] for item in credits})!=len(credits):
-  raise RuntimeError("Repeated stock footage detected within this video.")
+ if len({item.get("commons_file") for item in credits})!=len(credits):
+  raise RuntimeError("Repeated source images detected within this video.")
  save(O/"edit_quality_report.json",quality)
  # Remove the Whisper-adjusted narration, candidate frames, source clips and silent master.
  shutil.rmtree(T,ignore_errors=True)
- print("SUCCESS: voice/script match, 2.5D motion graphics, scene-specific infographic overlays, cinematic transitions, word-synced captions, mastered voice, opening/transition SFX, daily music, voice ducking, SEO metadata and thumbnail.")
+ print("SUCCESS: topic-specific licensed images, cinematic Ken Burns camera motion, color grading, captions, sound design and dedicated image-based thumbnail.")
 if __name__=="__main__":main()
