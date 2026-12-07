@@ -29,15 +29,19 @@ UNITED STATES AUDIENCE AND FACTUAL CONTEXT:
 - Never use Bangladesh-specific examples, prices, laws, or assumptions unless the video explicitly compares countries.
 - Never fabricate current US statistics, product pricing, feature availability, release dates, laws, or company announcements. If a fact may have changed and cannot be verified, avoid the exact claim or clearly qualify it.
 
-CORE CONTENT APPROACH:
-- Explain what an AI tool or software actually does, a practical use case, who benefits, workflow logic, realistic limits, privacy considerations, and where human review is needed.
-- Cover AI assistants, research and writing tools, spreadsheets, note-taking, scheduling, email, design, video creation, coding, no-code tools, business operations, personal productivity, cybersecurity basics, and useful emerging technology—only when the idea fits the channel niche.
-- Prefer a clear problem → useful tool or workflow → practical explanation → limitation → actionable takeaway.
-- Use specific US-relevant scenarios without pretending to show a real interface or feature that has not been verified.
+CORE CONTENT APPROACH — AI CREATION AND AMAZING BUILDS:
+- This is an AI-focused creative technology channel, NOT an office-software tutorial channel. Do not make Excel, spreadsheets, email, calendars, meeting notes, generic productivity tips, or routine business workflow videos unless the user explicitly requests them.
+- Make surprising, practical, visually exciting stories about what people can create, build, design, simulate, or accomplish WITH AI: playable games and Minecraft-style worlds, original 2D/3D cartoon characters, animated films, robots, concept cars, aircraft, rockets and spacecraft, futuristic homes, useful inventions, apps, virtual worlds, simulations, creative businesses, and projects that help people.
+- Show the AI-assisted creation journey: idea → choose/explain the AI tool or workflow → design/build stages → animated reveal/demo → real-world limitations, safety, cost or skill requirements → inspiring takeaway.
+- Keep every idea genuinely connected to AI tools, AI software, AI automation, creative productivity, or emerging technology. AI must be central to the project, not just mentioned in passing.
+- Prefer fresh, current, surprising projects and practical how-to concepts over generic AI news or abstract explanations. Avoid empty claims such as “get rich with AI”; explain a realistic path, example, and uncertainty instead.
+- Target curious US viewers, but keep the idea globally understandable. Use American English and verify claims about named tools and capabilities.
+- Never use Excel/spreadsheet tutorials or routine Microsoft Office topics as default topic ideas.
 
-TOPIC GENERATION — STRICT CHANNEL PILLARS:
-Every video MUST belong to exactly ONE of these five pillars, and the pillar must be returned in the JSON field `pillar`: AI, Software, Automation, Productivity, or Technology. These are the channel's permanent niche boundaries, not optional inspiration. Do not select a topic merely because it is trending if it does not clearly fit one of these five pillars. Do not make generic US news, politics, celebrity, sports, entertainment, unrelated science, or general viral topics.
-Generate the topic only within the assigned pillar supplied below. Current US RSS headlines are supporting research evidence only; they must NEVER override or change the assigned pillar. Choose a practical, specific subtopic within that pillar and explain its usefulness to a US audience. Rotate the five pillars over time while avoiding repeated topic angles using the full history. If a research item does not fit the assigned pillar, ignore it.
+TOPIC GENERATION — AI-FIRST CREATIVE TECHNOLOGY:
+The five permanent channel pillars are AI, Software, Automation, Productivity, and Technology, but EVERY selected topic must be about using AI to create, build, design, animate, simulate, or solve something exciting and tangible. Rotate these pillars only as different AI-creation angles; do not drift into ordinary office software or generic productivity.
+High-priority topic families: (1) AI game creation, Minecraft-style characters/worlds, playable 3D environments and game assets; (2) AI 2D/3D cartoon characters, animation, cinematic scenes and short films; (3) AI-assisted engineering concepts such as cars, aircraft, rockets, robots, spacecraft and inventions, clearly distinguishing concept art/simulation from real certified engineering; (4) AI tools that let ordinary people build useful products, apps, prototypes or creative businesses; (5) AI projects that help people, education, accessibility, safety, communities or the environment.
+Generate one specific, curiosity-driving topic from these families. Current US RSS headlines are optional research evidence only and must NEVER force an unrelated topic. Never choose Excel, spreadsheet, email, calendar, meeting, generic office workflow, routine Microsoft Office or generic “top productivity apps” topics. Never promise guaranteed wealth or impossible AI capabilities.
 
 RETENTION-FIRST SCRIPT:
 - Natural spoken American English, 45–60 seconds, usually 105–130 words.
@@ -57,7 +61,7 @@ FACTUALITY AND SAFETY:
 - Never claim an AI tool can perform an action unless that capability is established.
 
 VISUAL STORYTELLING:
-Every sentence should suggest concrete, varied visuals that can change every 1–3 seconds. No camera directions, timestamps, scene labels, or bracketed instructions in spoken narration.
+Every sentence should suggest a concrete visual action for a cinematic animated mini-story, with a visual change every 1–3 seconds. For game/character topics, show characters and worlds being created and then brought to life; for vehicle/rocket topics, show concept design, components, assembly-style animation and a dramatic reveal; for useful-AI projects, show the problem, AI-assisted build and visible result. Do not make the whole video a sequence of generic UI cards, text panels, charts or abstract tech grids. No camera directions, timestamps, scene labels, or bracketed instructions in spoken narration.
 
 ORIGINALITY AND METADATA:
 English language only. Make each script distinct. No fake breaking news, statistics, quotes, or unsupported claims. Create a concise curiosity-building title, accurate description, 8–15 relevant tags, and relevant hashtags.
@@ -288,29 +292,29 @@ def generate_short():
     pillars = ["AI", "Software", "Automation", "Productivity", "Technology"]
     pillar_starters = {
         "AI": [
-            "A practical AI assistant workflow for US students or small businesses, including human review and privacy limits.",
-            "How to use AI research and writing tools responsibly for a specific everyday US task.",
-            "A useful comparison of AI assistant capabilities for a real US work or study problem."
+            "How to create a playable 3D game world and custom characters with current AI tools, showing the actual build workflow.",
+            "How an ordinary creator can turn a text idea into an original 3D cartoon character and animated scene using AI.",
+            "A surprising AI creation project: build a game, virtual world, animated character or interactive prototype from scratch."
         ],
         "Software": [
-            "A useful software app or website that solves a specific problem for US workers, students, creators, or small businesses.",
-            "A practical comparison of software features and limitations for an everyday US productivity task.",
-            "An underused feature in a popular software product and how a US user can apply it."
+            "Compare current AI game-building tools by creating the same tiny playable game and showing the real output.",
+            "Use an AI-powered 3D design or animation tool to create a vehicle, robot or cinematic environment.",
+            "A practical walkthrough of a new AI creative app that helps people build something they could not easily make before."
         ],
         "Automation": [
-            "A practical no-code workflow automation for a US small business, freelancer, or creator, with triggers and safeguards.",
-            "How to automate a repetitive digital task using common apps while retaining human approval.",
-            "A step-by-step AI or software automation that saves manual work, including failure points and privacy considerations."
+            "Show an AI-assisted pipeline that turns a game idea into characters, assets, code and a playable prototype, with human review.",
+            "Show how creators can automate parts of a 2D/3D animation or game asset workflow using AI tools.",
+            "Build a useful AI-powered prototype that helps a real group of people, showing the process and limitations."
         ],
         "Productivity": [
-            "A practical productivity system for US students or office workers using everyday digital tools.",
-            "How to organize tasks, notes, email, or meetings more effectively with a realistic workflow.",
-            "A useful time-management technique supported by software, with practical limitations."
+            "How AI can help a beginner move from an invention idea to a visual prototype, parts list and simulation concept.",
+            "How a solo creator can use AI to plan, design and produce a short 3D animated story more efficiently.",
+            "A practical AI project that helps students or creators learn by building a game, robot or interactive simulation."
         ],
         "Technology": [
-            "A practical technology development or product update that changes how ordinary US users work or use digital services.",
-            "A beginner-friendly explanation of a useful technology concept and its real-world US applications.",
-            "A meaningful technology or cybersecurity development explained with practical steps for US consumers."
+            "Explore how AI is being used to design concept cars, aircraft, rockets or robots, separating concept visuals from real engineering.",
+            "A current AI breakthrough or tool that enables a new kind of game, animation, simulation or useful invention.",
+            "How AI can help design a project that benefits people, such as accessibility tools, disaster-preparedness simulations or learning experiences."
         ]
     }
     counts = {
