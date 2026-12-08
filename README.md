@@ -5,10 +5,13 @@ Generates one English-language, United States-focused YouTube Short package each
 ## Channel promise and topic rules
 - AI-first creative technology: AI-made games and playable worlds, 2D/3D characters and animation, AI-assisted robots/vehicles/spacecraft concepts, useful apps, prototypes, inventions, and projects that help people.
 - Practical AI tools, software and automation are included when they directly help create or build something.
+- Research-led priorities: AI agents/agentic coding, AI-built apps and games, new model capabilities with real demos, creative 3D/animation, robotics concepts, and useful human-benefit projects.
+- Research examples are used to understand audience-interest patterns, never copied; view counts are not treated as a promise of future performance.
 - Avoid routine Excel/spreadsheet/office tutorials, generic productivity filler, fabricated statistics, guaranteed-income claims, and unsupported product capabilities.
 - American English and US examples; time-sensitive product claims must be verified or qualified.
 
 ## Production engine
+- Daily topic selection combines focused US AI research feeds, the channel's all-time no-repeat history, and available channel analytics.
 - Scene-by-scene visual planning from the actual narration transcript.
 - Pixabay moving footage searched per scene; candidate frames are checked against the spoken scene with Gemini Vision when available.
 - If Gemini Vision quota is unavailable, Pixabay metadata matching is explicitly labelled as a fallback.
