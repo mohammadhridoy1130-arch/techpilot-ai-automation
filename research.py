@@ -12,11 +12,11 @@ import requests
 OUT = Path("output")
 REPORT = OUT / "research_brief.json"
 FEEDS = [
-    ("AI tools", '"AI tools" OR generative AI OR AI assistant site:openai.com OR site:blog.google OR site:microsoft.com'),
-    ("Useful software", '"productivity software" OR software feature update site:adobe.com OR site:slack.com OR site:notion.so OR site:zoom.us'),
-    ("Automation", '"workflow automation" OR business automation site:zapier.com OR site:microsoft.com OR site:blog.google'),
-    ("US technology and safety", 'US technology privacy cybersecurity software site:cisa.gov OR site:ftc.gov OR site:nist.gov'),
-    ("Technology", '"technology update" OR software release site:apple.com OR site:microsoft.com OR site:blog.google'),
+    ("AI agents and coding", '("AI agent" OR "coding agent" OR "Claude Code" OR "Gemini agent" OR "Copilot agent") (launch OR update OR build OR coding OR workflow)'),
+    ("AI models and capabilities", '("new AI model" OR "AI model update" OR Claude OR Gemini OR Copilot) (capability OR benchmark OR release OR feature)'),
+    ("AI app and game building", '("AI app builder" OR "AI game generator" OR "vibe coding" OR "AI coding") (launch OR demo OR build OR tool)'),
+    ("AI creative 3D and robotics", '("AI 3D" OR "AI animation" OR "AI robotics" OR "generative design") (tool OR model OR project OR research)'),
+    ("Practical AI projects and US technology", '("AI accessibility" OR "AI education" OR "AI prototype" OR "AI automation") (project OR tool OR research OR launch)'),
 ]
 
 def clean_html(value):
@@ -77,11 +77,13 @@ def main():
         "status": "success" if items else "unavailable",
         "audience": "United States",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "method": "Free Google News RSS discovery; publisher links and publication dates retained for editorial review.",
+        "method": "Free Google News RSS discovery focused on AI agents, coding, model capabilities, AI-built apps/games, 3D/robotics and practical projects; publisher links and publication dates retained for editorial review.",
         "feed_results": feed_status,
         "items": items[:18],
         "limitations": [
             "RSS headlines and snippets are discovery evidence, not proof that every claim is correct.",
+            "Research priorities are AI agents, agentic coding, AI-built apps/games, new model capabilities, creative 3D/robotics and practical human-benefit projects.",
+            "Do not copy other creators' scripts or treat view counts as proof that a topic will go viral.",
             "Scripts must avoid unsupported statistics, prices, legal claims, and product capabilities.",
             "When the feed is unavailable, use evergreen, clearly qualified information rather than inventing current facts."
         ],
