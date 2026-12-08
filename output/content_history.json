@@ -61,5 +61,12 @@
     "pillar": "Automation",
     "topic": "Building a playable game prototype from scratch using an AI-assisted asset and code automation pipeline",
     "script": "Ever had a brilliant game idea but zero coding skills? Watch how an AI automation workflow helps build a playable 3D prototype. First, type a prompt into an AI tool to generate stylized character models and 3D terrain pieces. Next, incorporate those assets into an AI-powered development environment like Visual Studio, which features integrated AI assistants to help auto-generate movement and collision logic. Test your setup to see your custom character navigate an interactive environment. Of course, AI-generated code often requires manual debugging and fine-tuning for complex mechanics. Still, it helps reduce boilerplate setup time. Try building your own mini-game prototype today, and explore more smart workflows for your projects."
+  },
+  {
+    "date": "2026-12-08T13:08:13.495563+00:00",
+    "title": "New Desktop AI Agents Can Control Your PC—Here’s What Goes Wrong",
+    "pillar": "Technology",
+    "topic": "Evaluating desktop AI agents and their local security guardrails",
+    "script": "Your computer is about to get a resident AI agent that clicks, types, and opens apps for you. But before you hand over the keys, watch what happens when an automated assistant misinterprets a messy folder of files. In recent security analyses, unguided desktop agents often execute recursive loops, accidentally deleting temporary files or looping through redundant browser tabs. While tools like upcoming desktop agent previews promise to streamline manual tasks, they currently lack the deep contextual safety nets needed for sensitive local data. Always run these beta agents inside a secure virtual machine or sandbox environment. Test with disposable files first, and never leave an autonomous workflow running unattended."
   }
 ]
