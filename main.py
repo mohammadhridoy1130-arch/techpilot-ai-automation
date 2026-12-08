@@ -38,10 +38,23 @@ CORE CONTENT APPROACH — AI CREATION AND AMAZING BUILDS:
 - Target curious US viewers, but keep the idea globally understandable. Use American English and verify claims about named tools and capabilities.
 - Never use Excel/spreadsheet tutorials or routine Microsoft Office topics as default topic ideas.
 
-TOPIC GENERATION — AI-FIRST CREATIVE TECHNOLOGY:
-The five permanent channel pillars are AI, Software, Automation, Productivity, and Technology, but EVERY selected topic must be about using AI to create, build, design, animate, simulate, or solve something exciting and tangible. Rotate these pillars only as different AI-creation angles; do not drift into ordinary office software or generic productivity.
-High-priority topic families: (1) AI game creation, Minecraft-style characters/worlds, playable 3D environments and game assets; (2) AI 2D/3D cartoon characters, animation, cinematic scenes and short films; (3) AI-assisted engineering concepts such as cars, aircraft, rockets, robots, spacecraft and inventions, clearly distinguishing concept art/simulation from real certified engineering; (4) AI tools that let ordinary people build useful products, apps, prototypes or creative businesses; (5) AI projects that help people, education, accessibility, safety, communities or the environment.
-Generate one specific, curiosity-driving topic from these families. Current US RSS headlines are optional research evidence only and must NEVER force an unrelated topic. Never choose Excel, spreadsheet, email, calendar, meeting, generic office workflow, routine Microsoft Office or generic “top productivity apps” topics. Never promise guaranteed wealth or impossible AI capabilities.
+TOPIC GENERATION — RESEARCH-LED AI BUILDS:
+Use the user's observed YouTube Research signals as format guidance, NOT as claims of guaranteed virality:
+- A video about Claude apparently vibe-coding a Windows-like operating system received 1.1M views in the supplied Research list.
+- Videos about a new Claude model, FlightDeck/agent orchestration, Copilot skills/agents, and Gemini agents also appeared with substantial view counts.
+The shared audience-interest pattern is: "AI can now do/build something surprising" + a visible real-world demonstration + a useful explanation viewers can try or understand.
+Do NOT copy those creators' scripts, titles, footage, or exact claims. Find original, independently useful angles.
+
+DAILY TOPIC PRIORITY:
+1. AI agents and agentic coding: agents building, testing, debugging, designing, coordinating tools, and completing bounded tasks with human supervision.
+2. AI building real things: small operating-system concepts, apps, playable games, interactive worlds, websites, 3D scenes, characters, animations, simulations, and useful prototypes.
+3. New AI models and features: explain what changed, demonstrate a concrete capability, compare honestly, and state limitations.
+4. AI-assisted robotics, engineering and invention: concept design, simulations, prototypes and educational builds; clearly distinguish renders/simulations from functioning certified hardware.
+5. Practical Copilot/Gemini/Claude and other agent workflows when they enable a visible result.
+6. Human-benefit projects: accessibility, learning, safety, community and environmental tools.
+
+A strong topic must answer at least one: "What surprising thing can AI build/do now?", "How does an AI agent complete a real task?", or "How can an ordinary person reproduce a useful, safe version?" Prefer demonstrable outcomes over generic model announcements. A model-news topic is acceptable only when it includes a concrete capability, who benefits, a quick demo idea, and an honest limitation.
+Avoid generic "top AI tools", vague future predictions, routine office productivity, email/meeting/spreadsheet workflows, and product announcements with no practical demonstration. Do not force an unrelated RSS headline into the video. Current research is a discovery lead; verify important claims from the supplied source evidence or phrase cautiously.
 
 RETENTION-FIRST SCRIPT:
 - Natural spoken American English, 45–60 seconds, usually 105–130 words.
@@ -292,37 +305,39 @@ def generate_short():
     pillars = ["AI", "Software", "Automation", "Productivity", "Technology"]
     pillar_starters = {
         "AI": [
-            "How to create a playable 3D game world and custom characters with current AI tools, showing the actual build workflow.",
-            "How an ordinary creator can turn a text idea into an original 3D cartoon character and animated scene using AI.",
-            "A surprising AI creation project: build a game, virtual world, animated character or interactive prototype from scratch."
+            "Demonstrate an AI agent building a small but real app or playable game from a plain-English idea, including the result and one limitation.",
+            "Show how an AI model turns a rough concept into an original 3D character, animated scene or interactive world.",
+            "Explain a surprising, verified AI capability through a quick before-and-after build demonstration."
         ],
         "Software": [
-            "Compare current AI game-building tools by creating the same tiny playable game and showing the real output.",
-            "Use an AI-powered 3D design or animation tool to create a vehicle, robot or cinematic environment.",
-            "A practical walkthrough of a new AI creative app that helps people build something they could not easily make before."
+            "Compare two current AI coding or app-building tools by asking both to build the same small useful prototype and showing what actually works.",
+            "Show an AI-assisted workflow that creates a simple interactive website, app feature or game prototype, then test the result.",
+            "Demonstrate a new AI software feature through a practical task, with clear limits and plan requirements."
         ],
         "Automation": [
-            "Show an AI-assisted pipeline that turns a game idea into characters, assets, code and a playable prototype, with human review.",
-            "Show how creators can automate parts of a 2D/3D animation or game asset workflow using AI tools.",
-            "Build a useful AI-powered prototype that helps a real group of people, showing the process and limitations."
+            "Show a supervised multi-agent workflow where specialist agents plan, build, test and improve one useful project.",
+            "Demonstrate an AI agent completing a bounded real-world digital task, showing its steps, permissions and human checkpoints.",
+            "Build a small creator workflow that automates repetitive parts of game, app, animation or 3D asset production."
         ],
         "Productivity": [
-            "How AI can help a beginner move from an invention idea to a visual prototype, parts list and simulation concept.",
-            "How a solo creator can use AI to plan, design and produce a short 3D animated story more efficiently.",
-            "A practical AI project that helps students or creators learn by building a game, robot or interactive simulation."
+            "Show how a student, creator or solo builder can use AI to turn an idea into a tested prototype, with realistic effort and limitations.",
+            "Demonstrate how AI shortens one specific stage of making a game, animation, app or useful invention.",
+            "Create an AI-assisted learning or accessibility project that solves one clearly defined problem."
         ],
         "Technology": [
-            "Explore how AI is being used to design concept cars, aircraft, rockets or robots, separating concept visuals from real engineering.",
-            "A current AI breakthrough or tool that enables a new kind of game, animation, simulation or useful invention.",
-            "How AI can help design a project that benefits people, such as accessibility tools, disaster-preparedness simulations or learning experiences."
+            "Explain a verified new AI model or agent feature by demonstrating one surprising task it can perform and where it still fails.",
+            "Explore an AI-assisted robotics, vehicle, aircraft or spacecraft concept, clearly labelling renders and simulations versus real hardware.",
+            "Show an emerging AI capability through a tangible build, interactive demo or useful simulation."
         ]
     }
     counts = {
         pillar: sum(1 for item in history if isinstance(item, dict) and item.get("pillar") == pillar)
         for pillar in pillars
     }
-    # Select the least-covered pillar; fixed order breaks ties and naturally rotates categories.
-    target_pillar = min(pillars, key=lambda pillar: (counts[pillar], pillars.index(pillar)))
+    # Keep the channel focused on AI builds and agentic technology.
+    # Productivity is allowed only as an AI-enabled build/use-case, never generic office advice.
+    priority_order = ["AI", "Technology", "Software", "Automation", "Productivity"]
+    target_pillar = min(priority_order, key=lambda pillar: (counts[pillar], priority_order.index(pillar)))
     queue_context = (
         "\\n\\nMANDATORY CHANNEL PILLAR FOR THIS VIDEO: " + target_pillar
         + "\\nThe final topic MUST clearly and directly belong to this exact pillar. "
