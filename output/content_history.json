@@ -54,5 +54,12 @@
     "pillar": "Software",
     "topic": "Building a working app prototype in minutes using AI-powered development environments",
     "script": "Ever had a great app idea while sitting in traffic, but had no idea how to code? Let's explore how to turn a concept into a working digital prototype using modern AI-powered development software. First, take your user interface concept and bring it into an AI development environment like Visual Studio with integrated coding assistants, then use simple prompts to help build out a functional layout. Watch as the software assists with writing frontend code and structuring logic. Soon, you can have a responsive, interactive simulator running in your workspace. Sure, it is a prototype—you still need real developers to handle production security and database scaling. But for validating your concept with clients or investors before spending extensive resources, it changes everything. Test it out today."
+  },
+  {
+    "date": "2026-12-08T02:48:11.553162+00:00",
+    "title": "Turn a rough game idea into a playable 3D prototype in minutes",
+    "pillar": "Automation",
+    "topic": "Building a playable game prototype from scratch using an AI-assisted asset and code automation pipeline",
+    "script": "Ever had a brilliant game idea but zero coding skills? Watch how an AI automation workflow helps build a playable 3D prototype. First, type a prompt into an AI tool to generate stylized character models and 3D terrain pieces. Next, incorporate those assets into an AI-powered development environment like Visual Studio, which features integrated AI assistants to help auto-generate movement and collision logic. Test your setup to see your custom character navigate an interactive environment. Of course, AI-generated code often requires manual debugging and fine-tuning for complex mechanics. Still, it helps reduce boilerplate setup time. Try building your own mini-game prototype today, and explore more smart workflows for your projects."
   }
 ]
