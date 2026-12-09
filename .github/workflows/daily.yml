@@ -3,7 +3,7 @@ name: TechPilot AI - Daily Video Package
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 2 * * *' # 08:00 Bangladesh time; one-hour buffer for GitHub's variable schedule queue
+    - cron: '0 0 * * *' # 06:00 Bangladesh time; early start to allow GitHub queue delay and finish before morning review
 
 permissions:
   contents: write
@@ -56,13 +56,34 @@ jobs:
           done
           exit 1
 
-      - name: Generate Zuri AI narration
+      - name: Generate and duration-check Zuri narration
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           for attempt in 1 2 3; do
-            python voice.py && exit 0
-            echo "Voice generation failed; retrying ($attempt/3)..."
+            if ! python voice.py; then
+              echo "Voice generation failed on attempt $attempt/3."
+              if [ "$attempt" -eq 3 ]; then exit 1; fi
+              sleep $((attempt * 10))
+              continue
+            fi
+
+            duration=$(python -c "import wave; w=wave.open('output/voice.wav'); print(w.getnframes()/w.getframerate())")
+            echo "Generated narration duration: ${duration}s"
+
+            if python -c "import sys; d=float(sys.argv[1]); sys.exit(0 if 45 <= d <= 60 else 1)" "$duration"; then
+              echo "Narration duration is within the required 45-60 second range."
+              exit 0
+            fi
+
+            echo "Narration duration is outside 45-60 seconds."
+            if [ "$attempt" -eq 3 ]; then
+              echo "All narration attempts were outside the target duration."
+              exit 1
+            fi
+
+            echo "Regenerating the script and narration with a fresh attempt..."
+            python main.py || exit 1
             sleep $((attempt * 10))
           done
           exit 1
