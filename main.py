@@ -57,7 +57,7 @@ A strong topic must answer at least one: "What surprising thing can AI build/do 
 Avoid generic "top AI tools", vague future predictions, routine office productivity, email/meeting/spreadsheet workflows, and product announcements with no practical demonstration. Do not force an unrelated RSS headline into the video. Current research is a discovery lead; verify important claims from the supplied source evidence or phrase cautiously.
 
 RETENTION-FIRST SCRIPT:
-- Natural spoken American English, 45–60 seconds, usually 105–130 words.
+- Natural spoken American English, 45–60 seconds, usually 110–140 words; allow 90–140 words because Gemini TTS speaking pace varies and the video renderer normalizes modest duration differences.
 - Start with a compelling cold open; no greeting or channel introduction.
 - Build one mini-story: vivid US-relevant problem → mechanism or evidence → surprising practical benefit → limitation/counterpoint → memorable takeaway.
 - Add a meaningful reveal every 4–7 seconds. Use concrete visuals that can be shown in real footage.
@@ -233,7 +233,7 @@ def review_script_with_sources(client, result):
         "and stable general knowledge. You do not have permission to invent facts or claim you opened source pages. "
         "Identify current product features, prices, statistics, release dates, laws, and company announcements that "
         "are unsupported by the supplied evidence. Rewrite unsupported claims into cautious evergreen wording or remove them. "
-        "Preserve the topic, American English, practical usefulness, and 105-130 spoken words. "
+        "Preserve the topic, American English, practical usefulness, and 90-140 spoken words; aim for 110-140 without padding. "
         "Return JSON only with keys status, script, issues, sources_used. status must be reviewed or insufficient_evidence. "
         "sources_used must contain only URLs from the supplied evidence.\n\nSCRIPT:\n"
         + str(result.get("script", "")) + "\n\nSOURCE EVIDENCE:\n"
@@ -245,7 +245,7 @@ def review_script_with_sources(client, result):
         checked = json.loads(raw)
         revised = str(checked.get("script", "")).strip()
         word_count = len(revised.split())
-        if 105 <= word_count <= 130:
+        if 90 <= word_count <= 140:
             result["script"] = revised
             status = str(checked.get("status", "insufficient_evidence"))
         else:
@@ -378,8 +378,8 @@ def generate_short():
             new_title = normalize(result["title"])
             new_topic = normalize(result["topic"])
             word_count = len(str(result["script"]).split())
-            if not 105 <= word_count <= 130:
-                raise ValueError(f"Script must be 105-130 words for the 45-60 second target; got {word_count}")
+            if not 90 <= word_count <= 140:
+                raise ValueError(f"Script must be 90-140 words (aim for 110-140); got {word_count}")
             if len(str(result["title"])) > 70:
                 raise ValueError("Title is too long; keep it under 70 characters")
             if not isinstance(result["tags"], list):
