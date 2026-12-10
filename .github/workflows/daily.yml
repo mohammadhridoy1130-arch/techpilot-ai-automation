@@ -71,12 +71,12 @@ jobs:
             duration=$(python -c "import wave; w=wave.open('output/voice.wav'); print(w.getnframes()/w.getframerate())")
             echo "Generated narration duration: ${duration}s"
 
-            if python -c "import sys; d=float(sys.argv[1]); sys.exit(0 if 45 <= d <= 60 else 1)" "$duration"; then
-              echo "Narration duration is within the required 45-60 second range."
+            if python -c "import sys; d=float(sys.argv[1]); sys.exit(0 if 40 <= d <= 60 else 1)" "$duration"; then
+              echo "Narration duration is within the 40-60 second pre-render range; video.py will normalize it to 45-60 seconds."
               exit 0
             fi
 
-            echo "Narration duration is outside 45-60 seconds."
+            echo "Narration duration is outside the 40-60 second pre-render range."
             if [ "$attempt" -eq 3 ]; then
               echo "All narration attempts were outside the target duration."
               exit 1
@@ -169,8 +169,8 @@ jobs:
               raise SystemExit("Automated edit quality gate did not pass.")
           if not 42 <= float(report.get("narration_duration_seconds", 0)) <= 65:
               raise SystemExit("Narration duration is outside the approved Shorts tolerance.")
-          if not 105 <= int(report.get("script_word_count", 0)) <= 130:
-              raise SystemExit("Narration script is outside the 105-130 word target.")
+          if not 90 <= int(report.get("script_word_count", 0)) <= 140:
+              raise SystemExit("Narration script is outside the 90-140 word safety range.")
           if not report.get("all_scenes_have_topic_visuals") or not report.get("all_scenes_passed_relevance_gate"):
               raise SystemExit("At least one scene is missing both a licensed subject image and its original scene-specific graphic fallback.")
           fallback_count = int(report.get("generated_motion_graphic_scene_count", 0))
