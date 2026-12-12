@@ -89,5 +89,26 @@
     "pillar": "Technology",
     "topic": "Building and simulating a robotic rover prototype using AI-assisted CAD and kinematics tools",
     "script": "Can modern artificial intelligence assist in conceptual design and rapid prototyping? Engineering teams now explore how AI coding and design models can help draft functional concepts, test stress parameters, and evaluate structural requirements in a fraction of traditional timelines. Of course, these digital concepts represent preliminary simulations rather than certified space-grade assemblies. Yet for early-stage development, workflows that once demanded weeks of manual drafting can now be accelerated significantly. Try evaluating your next mechanical design concept through an iterative AI tool to see how digital prototyping can streamline your workflow before physical manufacturing begins."
+  },
+  {
+    "date": "2026-12-12T01:04:07.671370+00:00",
+    "title": "Turn a Text Prompt Into a Working Web App in 60 Seconds",
+    "pillar": "Software",
+    "topic": "Turn a rough text prompt into a fully functional local web app using an AI coding agent",
+    "script": "Ever wished you could build a software tool without writing a single line of code? Watch this. With modern AI coding assistants, you can type a simple prompt describing a custom task tracker or inventory app, and watch it generate interfaces, write backend logic, and assist with testing. You can iterate on features and review code just by chatting. The catch? While the speed is incredible, complex database migrations and custom security rules still need careful human review. It is a notable leap for prototyping. Try it out on your next weekend build."
+  },
+  {
+    "date": "2026-12-12T01:04:32.195793+00:00",
+    "title": "Running Local AI Coding Agents Safely on Your PC",
+    "pillar": "Automation",
+    "topic": "Running Local AI Coding Agents Securely with Guardrails",
+    "script": "What happens when an AI coding agent takes root on your desktop and starts executing terminal commands unsupervised? Local command-line tools like Genie Code CLI let developers spin up agents right on their own hardware. But local execution means total file system access. Security extensions like Wiz Dev Companion now plug directly into these workflows to help intercept dangerous shell scripts before they run. When you give an autonomous agent the keys to your local machine, guardrails are essential for safe development. Test your automated workflows in an isolated sandbox first to protect your environment."
+  },
+  {
+    "date": "2026-12-12T01:04:58.743791+00:00",
+    "title": "Build a Custom AI Interview Coach in Minutes",
+    "pillar": "Productivity",
+    "topic": "Building a custom AI-assisted job interview simulator agent",
+    "script": "Struggling to prep for a tough job interview? Instead of guessing questions, you can use specialized tools or custom AI practice agents to help you prepare. By feeding a job description into an appropriate application, you can run live, realistic mock interviews tailored to a specific role. Some student-built projects and platforms demonstrate how AI agents can assist job seekers by asking follow-up questions and letting candidates refine their answers without awkward peer rehearsals. Keep in mind that automated tools can sometimes sound overly polite or miss subtle nuances, so you may still want human feedback for final reviews. Try exploring these preparation tools this weekend."
   }
 ]
