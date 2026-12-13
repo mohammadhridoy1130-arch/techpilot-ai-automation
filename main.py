@@ -272,7 +272,7 @@ def generate_short():
 
     # Flexible AI-first editorial engine: no rigid five-pillar rotation.
     queue_context = (
-        "\\n\\nEDITORIAL PRIORITY: Choose the strongest fresh topic from the approved AI story lanes. "
+        "\n\nEDITORIAL PRIORITY: Choose the strongest fresh topic from the approved AI story lanes. "
         "Give priority to the user's recent interests: AI history/origins and who pioneered it; "
         "the future of AI and whether it helps or threatens humanity; the competition between leading AI systems; "
         "and surprising AI-created games, characters, apps, robots, vehicles and inventions. "
@@ -304,9 +304,7 @@ def generate_short():
             allowed_pillars = {"AI", "Technology"}
             result["pillar"] = str(result.get("pillar", "")).strip()
             if result["pillar"] not in allowed_pillars:
-                raise ValueError("Topic is outside the five approved TechPilot AI pillars")
-            if result["pillar"] != target_pillar:
-                raise ValueError(f"Wrong channel pillar: expected {target_pillar}, got {result['pillar']}")
+                raise ValueError("Topic must be AI or Technology")
             result = review_script_with_sources(client, result)
 
             normalize = lambda value: " ".join(str(value).lower().split())
@@ -341,7 +339,7 @@ def generate_short():
                 old_script = old_item.get("script", "")
                 if token_similarity(result["title"], old_title) >= 0.72:
                     raise ValueError("Title is too similar to a recent upload; choose a distinct angle")
-                if token_similarity(result["topic"], old_topic) >= 0.68:
+                if token_similarity(result["topic"], old_topic) >= 0.78:
                     raise ValueError("Topic angle is too similar to a recent upload; choose a different problem")
                 if token_similarity(result["script"], old_script) >= 0.48:
                     raise ValueError("Script overlaps too much with a recent upload; rewrite with a genuinely new example")
