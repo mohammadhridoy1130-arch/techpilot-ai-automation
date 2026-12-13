@@ -331,111 +331,127 @@ def make_audio_layers(duration,scene_starts,topic=""):
 
 def thumbnail_style(topic,title):
  subject=(str(topic)+" "+str(title)).lower()
- if any(k in subject for k in ("automation","workflow","zapier","make.com","automate")):
-  return "AUTOMATION",(0,231,190),(0,139,255),"flow"
- if any(k in subject for k in ("productivity","focus","task","meeting","calendar","note","transcript")):
-  return "PRODUCTIVITY",(255,190,65),(255,105,85),"task"
- if any(k in subject for k in ("software","app","tool","browser","website","spreadsheet","document")):
-  return "SOFTWARE",(80,190,255),(143,105,255),"window"
+ if any(k in subject for k in ("history of ai","ai history","alan turing","john mccarthy","invented ai","created ai","birth of ai")):
+  return "AI HISTORY",(255,178,65),(255,75,86),"history"
+ if any(k in subject for k in ("future of ai","ai future","humanity","destroy humanity","save humanity","ai risk","ai danger")):
+  return "AI FUTURE",(0,225,255),(255,76,102),"future"
+ if any(k in subject for k in ("chatgpt","gemini","claude","grok","deepseek","ai model","ai race","powerful ai")):
+  return "AI SHOWDOWN",(92,164,255),(190,94,255),"models"
+ if any(k in subject for k in ("robot","rocket","car","vehicle","aircraft","plane","engineering")):
+  return "FUTURE ENGINEERING",(255,157,66),(0,220,255),"robotics"
+ if any(k in subject for k in ("game","minecraft","character","cartoon","animation","3d world")):
+  return "AI CREATION",(255,88,190),(93,140,255),"creative"
  if any(k in subject for k in ("security","privacy","password","cyber")):
-  return "SECURITY",(70,235,190),(55,135,255),"shield"
- return "AI & TECH",(0,220,255),(145,105,255),"chip"
+  return "AI SECURITY",(70,235,190),(55,135,255),"shield"
+ return "AI & TECHNOLOGY",(0,220,255),(145,105,255),"chip"
 
 def create_thumbnail(video_path,title,topic="",hero_image_path=None):
- # Dedicated topic-image poster; never rely on the first video frame when a hero image exists.
+ # High-impact topic-specific poster: real subject image + cinematic grade + short mobile-first headline.
  frame=T/"thumbnail_frame.jpg"
- if hero_image_path and Path(hero_image_path).exists(): image=Image.open(hero_image_path).convert("RGB")
+ if hero_image_path and Path(hero_image_path).exists():
+  image=Image.open(hero_image_path).convert("RGB")
  else:
   run([FF,"-y","-ss","1","-i",str(video_path),"-frames:v","1","-q:v","2",str(frame)])
   image=Image.open(frame).convert("RGB")
  image=ImageOps.fit(image,(1080,1920),method=Image.Resampling.LANCZOS)
- title_text=" ".join(re.sub(r"[^A-Za-z0-9 ?!'-]"," ",str(title)).split())
- category,accent,accent2,motif=thumbnail_style(topic,title_text)
- # Rich dark grade preserves the source frame while creating a clean text-safe zone.
  image=ImageOps.autocontrast(image,cutoff=1)
- image=ImageEnhance.Color(image).enhance(1.20) if "ImageEnhance" in globals() else image
+ image=ImageEnhance.Color(image).enhance(1.28)
+ image=ImageEnhance.Contrast(image).enhance(1.16)
+ image=ImageEnhance.Sharpness(image).enhance(1.12)
  base=image.convert("RGBA")
- shade=Image.new("RGBA",base.size,(0,0,0,0))
+ category,accent,accent2,motif=thumbnail_style(topic,title)
+
+ # Cinematic color wash: keep the subject visible while reserving a dark text-safe lower zone.
+ overlay=Image.new("RGBA",base.size,(0,0,0,0))
  pixels=np.zeros((1920,1080,4),dtype=np.uint8)
  for y in range(1920):
-  a=int(72+148*(y/1919))
-  pixels[y,:,:]=[3,8,22,a]
- shade=Image.fromarray(pixels,"RGBA")
- base=Image.alpha_composite(base,shade)
- # Accent glow on the right gives every category its own visual signature.
+  t=y/1919
+  alpha=int(24+218*(t**1.65))
+  pixels[y,:,:]=[2,7,19,alpha]
+ overlay=Image.fromarray(pixels,"RGBA")
+ base=Image.alpha_composite(base,overlay)
+
+ # Dual-color light bloom and a dimensional focal halo behind the main subject.
  glow=Image.new("RGBA",base.size,(0,0,0,0))
  gd=ImageDraw.Draw(glow)
- gd.ellipse((590,430,1260,1100),fill=(*accent,62))
- gd.ellipse((710,560,1190,1040),fill=(*accent2,42))
- glow=glow.filter(ImageFilter.GaussianBlur(105))
+ gd.ellipse((455,300,1260,1110),fill=(*accent,78))
+ gd.ellipse((650,420,1150,970),fill=(*accent2,56))
+ glow=glow.filter(ImageFilter.GaussianBlur(125))
  base=Image.alpha_composite(base,glow)
- # Cinematic poster treatment: diagonal light shafts, lens bloom and layered halo rings.
  beams=Image.new("RGBA",base.size,(0,0,0,0))
  bd=ImageDraw.Draw(beams)
- for offset,alpha,width in ((-260,34,95),(-80,24,58),(150,18,38),(360,13,24)):
-  bd.line((520+offset,250,1040+offset,1180),fill=(*accent,alpha),width=width)
- for radius,alpha,width in ((330,72,7),(275,58,5),(220,42,3)):
-  bd.ellipse((820-radius,760-radius,820+radius,760+radius),outline=(*accent2,alpha),width=width)
- beams=beams.filter(ImageFilter.GaussianBlur(13))
+ for offset,alpha,width in ((-220,42,100),(-35,30,62),(170,20,34),(355,14,22)):
+  bd.line((520+offset,180,1040+offset,1120),fill=(*accent,alpha),width=width)
+ for radius,alpha,width in ((340,90,8),(282,68,5),(224,48,3)):
+  bd.ellipse((790-radius,730-radius,790+radius,730+radius),outline=(*accent2,alpha),width=width)
+ beams=beams.filter(ImageFilter.GaussianBlur(15))
  base=Image.alpha_composite(base,beams)
- # Cinematic edge falloff keeps the poster artwork and headline visually dominant.
+
+ # Subtle dark vignette, edge frame and cinematic technical details.
  vignette=Image.new("RGBA",base.size,(0,0,0,0))
  vd=ImageDraw.Draw(vignette)
- for inset,alpha,width in ((0,145,70),(35,75,36),(75,35,18)):
-  vd.rounded_rectangle((inset,inset,1080-inset,1920-inset),radius=55,
+ for inset,alpha,width in ((0,165,74),(38,85,38),(82,42,18)):
+  vd.rounded_rectangle((inset,inset,1080-inset,1920-inset),radius=54,
                        outline=(0,0,0,alpha),width=width)
- vignette=vignette.filter(ImageFilter.GaussianBlur(42))
+ vignette=vignette.filter(ImageFilter.GaussianBlur(44))
  base=Image.alpha_composite(base,vignette)
  draw=ImageDraw.Draw(base)
- # Subtle technical grid and edge framing.
- for x in range(70,1080,90):
-  draw.line((x,390,x,1470),fill=(255,255,255,13),width=1)
- for y in range(420,1470,90):
-  draw.line((55,y,1025,y),fill=(255,255,255,12),width=1)
- draw.rounded_rectangle((34,34,1046,1886),radius=48,outline=(*accent,155),width=3)
+ for x in range(76,1080,112):
+  draw.line((x,360,x,1450),fill=(255,255,255,10),width=1)
+ draw.rounded_rectangle((32,32,1048,1888),radius=48,outline=(*accent,180),width=3)
+
  bold="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
- regular="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
- brand=ImageFont.truetype(bold,32)
- small=ImageFont.truetype(bold,27)
- # Brand capsule.
- draw.rounded_rectangle((72,112,470,194),radius=25,fill=(5,16,34,225),outline=(*accent,230),width=3)
- draw.ellipse((96,137,130,171),fill=accent)
- draw.text((151,132),"TECHPILOT AI",font=brand,fill=(248,252,255,255))
- # Let the real subject photograph remain the hero; avoid generic decorative clip-art.\n # Eyebrow label.
- draw.rounded_rectangle((76,1110,450,1180),radius=20,fill=(*accent,238))
- draw.text((103,1128),category,font=small,fill=(4,14,29,255))
- # Strong headline, left aligned and dynamically fitted for mobile readability.
- words=title_text.split() or ["SMARTER","TECH"]
+ brand_font=ImageFont.truetype(bold,32)
+ eyebrow_font=ImageFont.truetype(bold,27)
+ # Channel identity.
+ draw.rounded_rectangle((68,96,492,184),radius=27,fill=(4,13,30,232),outline=(*accent,245),width=3)
+ draw.ellipse((94,123,132,161),fill=accent)
+ draw.ellipse((103,132,123,152),fill=(255,255,255,255))
+ draw.text((153,119),"TECHPILOT AI",font=brand_font,fill=(250,252,255,255))
+
+ # Category capsule.
+ draw.rounded_rectangle((72,1060,520,1140),radius=22,fill=(*accent,242),outline=(255,255,255,105),width=2)
+ draw.text((101,1083),category,font=eyebrow_font,fill=(4,12,27,255))
+
+ # Distill long titles into a short, curiosity-led headline that reads on a phone.
+ clean_title=" ".join(re.sub(r"[^A-Za-z0-9 ?!'-]"," ",str(title)).split())
+ words=clean_title.split()
+ stop={"the","a","an","and","or","to","of","for","is","are","was","were","in","on","with","how","why","what","who","when","can","could","will","you","your","about","does","do"}
+ key_words=[w for w in words if w.lower().strip("?!'") not in stop]
+ if len(key_words)<3:key_words=words
+ headline_words=key_words[:6]
+ headline=" ".join(headline_words).upper() or "THE AI REVOLUTION"
  lines=[]; current=""
- max_width=880
- for word in words:
-  trial=(current+" "+word).strip()
-  test_font=ImageFont.truetype(bold,88)
-  if current and draw.textbbox((0,0),trial,font=test_font,stroke_width=1)[2]>max_width:
-   lines.append(current);current=word
-  else:current=trial
- if current:lines.append(current)
- lines=lines[:4]
- while len(lines)>3 and len(lines[-1])<4:
-  lines[-2]+=" "+lines[-1];lines.pop()
- font_size=86 if len(lines)<=2 else 76
+ max_width=900
+ font_size=100
+ while font_size>=70:
+  test_font=ImageFont.truetype(bold,font_size)
+  lines=[];current=""
+  for word in headline.split():
+   trial=(current+" "+word).strip()
+   if current and draw.textbbox((0,0),trial,font=test_font,stroke_width=2)[2]>max_width:
+    lines.append(current);current=word
+   else:current=trial
+  if current:lines.append(current)
+  if len(lines)<=3:break
+  font_size-=6
  font=ImageFont.truetype(bold,font_size)
- line_heights=[draw.textbbox((0,0),line,font=font,stroke_width=2)[3] for line in lines]
- total=sum(line_heights)+22*(len(lines)-1)
- y=1215 if total<390 else max(1190,1510-total)
- for idx,line in enumerate(lines):
-  draw.text((78,y+9),line,font=font,fill=(0,0,0,220),stroke_width=7,stroke_fill=(0,0,0,220))
-  fill=accent if idx==len(lines)-1 else (255,255,255,255)
-  draw.text((72,y),line,font=font,fill=fill,stroke_width=2,stroke_fill=(5,13,28,255))
-  y+=line_heights[idx]+22
- # Footer stripe and small descriptor.
- draw.rounded_rectangle((76,1740,1004,1818),radius=24,fill=(5,16,34,225),outline=(*accent2,190),width=2)
+ line_heights=[draw.textbbox((0,0),line,font=font,stroke_width=2)[3] for line in lines[:3]]
+ total=sum(line_heights)+18*max(0,len(line_heights)-1)
+ y=max(1190,1480-total)
+ for idx,line in enumerate(lines[:3]):
+  draw.text((82,y+10),line,font=font,fill=(0,0,0,235),stroke_width=9,stroke_fill=(0,0,0,235))
+  fill=accent if idx==min(len(lines),3)-1 else (255,255,255,255)
+  draw.text((72,y),line,font=font,fill=fill,stroke_width=2,stroke_fill=(4,10,24,255))
+  y+=line_heights[idx]+18
+
+ # Compact branded footer; never compete with the headline.
+ draw.rounded_rectangle((72,1740,1008,1820),radius=24,fill=(4,13,30,232),outline=(*accent2,210),width=2)
  footer=ImageFont.truetype(bold,25)
- draw.text((108,1763),"SMART TOOLS. REAL-WORLD RESULTS.",font=footer,fill=(235,244,255,255))
- # Fine finishing: crisp edges, controlled saturation, no washed-out white filter.
+ draw.text((106,1763),"AI  •  TECH  •  THE FUTURE",font=footer,fill=(240,246,255,255))
  final=base.convert("RGB")
- final=ImageEnhance.Contrast(final).enhance(1.08) if "ImageEnhance" in globals() else final
- final.save(O/"thumbnail.png",quality=96,optimize=True)
+ final=ImageEnhance.Contrast(final).enhance(1.06)
+ final.save(O/"thumbnail.png",quality=97,optimize=True)
 
 PIXABAY_VISION_DISABLED=False
 
