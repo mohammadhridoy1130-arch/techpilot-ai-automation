@@ -222,7 +222,7 @@ def narration_tempo_plan(duration):
   return None
  target=46.0 if duration < 45.0 else 59.0
  factor=duration/target
- if not 0.85 <= factor <= 1.15:
+ if not 0.82 <= factor <= 1.15:
   raise RuntimeError(
    f"Narration is {duration:.1f}s, too far from the 45-60s target for a natural tempo correction. "
    "Regenerate a longer/shorter script and voice."
