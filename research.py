@@ -12,11 +12,13 @@ import requests
 OUT = Path("output")
 REPORT = OUT / "research_brief.json"
 FEEDS = [
+    ("AI history and origins", '("history of artificial intelligence" OR "Alan Turing" OR "John McCarthy" OR "Dartmouth AI") (history OR research OR anniversary OR documentary)'),
+    ("AI future and human impact", '("future of AI" OR "AI safety" OR "AI risks" OR "AI medicine") (research OR study OR report OR development)'),
+    ("AI race and leading models", '("OpenAI" OR "Google Gemini" OR "Anthropic Claude" OR "xAI Grok" OR "DeepSeek") (new model OR capability OR benchmark OR release OR update)'),
     ("AI agents and coding", '("AI agent" OR "coding agent" OR "Claude Code" OR "Gemini agent" OR "Copilot agent") (launch OR update OR build OR coding OR workflow)'),
-    ("AI models and capabilities", '("new AI model" OR "AI model update" OR Claude OR Gemini OR Copilot) (capability OR benchmark OR release OR feature)'),
-    ("AI app and game building", '("AI app builder" OR "AI game generator" OR "vibe coding" OR "AI coding") (launch OR demo OR build OR tool)'),
-    ("AI creative 3D and robotics", '("AI 3D" OR "AI animation" OR "AI robotics" OR "generative design") (tool OR model OR project OR research)'),
-    ("Practical AI projects and US technology", '("AI accessibility" OR "AI education" OR "AI prototype" OR "AI automation") (project OR tool OR research OR launch)'),
+    ("AI app game and creative builds", '("AI app builder" OR "AI game generator" OR "vibe coding" OR "AI 3D" OR "AI animation") (launch OR demo OR build OR tool)'),
+    ("AI robotics engineering and inventions", '("AI robotics" OR "AI-designed car" OR "AI aircraft" OR "AI rocket" OR "generative design") (prototype OR simulation OR research OR project)'),
+    ("Human benefit AI projects", '("AI accessibility" OR "AI education" OR "AI healthcare" OR "AI climate") (project OR tool OR research OR launch)'),
 ]
 
 def clean_html(value):
