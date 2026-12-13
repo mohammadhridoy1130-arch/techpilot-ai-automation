@@ -331,6 +331,14 @@ def make_audio_layers(duration,scene_starts,topic=""):
 
 def thumbnail_style(topic,title):
  subject=(str(topic)+" "+str(title)).lower()
+ if any(k in subject for k in ("automation","workflow","zapier","make.com","automate")):
+  return "AUTOMATION",(0,231,190),(0,139,255),"flow"
+ if any(k in subject for k in ("productivity","focus","task","meeting","calendar","note","transcript")):
+  return "PRODUCTIVITY",(255,190,65),(255,105,85),"task"
+ if any(k in subject for k in ("software","app","tool","browser","website","spreadsheet","document")):
+  return "SOFTWARE",(80,190,255),(143,105,255),"window"
+ if any(k in subject for k in ("security","privacy","password","cyber")):
+  return "SECURITY",(70,235,190),(55,135,255),"shield"
  if any(k in subject for k in ("history of ai","ai history","alan turing","john mccarthy","invented ai","created ai","birth of ai")):
   return "AI HISTORY",(255,178,65),(255,75,86),"history"
  if any(k in subject for k in ("future of ai","ai future","humanity","destroy humanity","save humanity","ai risk","ai danger")):
@@ -341,9 +349,7 @@ def thumbnail_style(topic,title):
   return "FUTURE ENGINEERING",(255,157,66),(0,220,255),"robotics"
  if any(k in subject for k in ("game","minecraft","character","cartoon","animation","3d world")):
   return "AI CREATION",(255,88,190),(93,140,255),"creative"
- if any(k in subject for k in ("security","privacy","password","cyber")):
-  return "AI SECURITY",(70,235,190),(55,135,255),"shield"
- return "AI & TECHNOLOGY",(0,220,255),(145,105,255),"chip"
+ return "AI & TECH",(0,220,255),(145,105,255),"chip"
 
 def create_thumbnail(video_path,title,topic="",hero_image_path=None):
  # High-impact topic-specific poster: real subject image + cinematic grade + short mobile-first headline.
