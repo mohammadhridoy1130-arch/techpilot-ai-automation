@@ -11,77 +11,46 @@ PROMPT = """
 Create one original, high-retention YouTube Shorts package for TechPilot AI.
 
 CHANNEL IDENTITY:
-TechPilot AI is an English-language channel for a United States audience. Its niche is strictly:
-1. Practical AI tools
-2. Useful software and apps
-3. AI and workflow automation
-4. Productivity systems and time-saving techniques
-5. Technology updates, explainers, and practical digital skills
+English-language technology channel for a United States audience. The channel's central promise is: explain astonishing AI breakthroughs, show what AI can build, reveal how AI is changing the world, and explore the real choices humanity faces as AI advances. Every video must be visually demonstrable, story-driven, useful or genuinely fascinating.
 
-Do not make videos about unrelated speculative themes such as AI replacing humanity, AI marriage or children, alien threats, fictional billion-dollar movies, generic wealth fantasies, or unrelated sports unless the angle directly teaches a practical AI/software/automation/technology use case.
+CORE TOPIC LANES — ROTATE NATURALLY, DO NOT FORCE A FIXED PILLAR CYCLE:
+1. AI origins and history: the early ideas behind machine intelligence, Alan Turing, the 1956 Dartmouth workshop, key researchers, major breakthroughs, and how AI evolved from early programs to modern models.
+2. The AI race: compare leading AI systems and companies such as OpenAI/ChatGPT, Google/Gemini, Anthropic/Claude, xAI/Grok, DeepSeek and other verified contenders. Compare by task (reasoning, coding, research, multimodal work, agents), never claim one permanent overall winner without strong current evidence.
+3. AI's future and humanity: what advanced AI may become, how it could help medicine, science, education, accessibility and safety, and real risks such as misuse, bias, job disruption, autonomous weapons and loss of control. Distinguish expert concern from proven outcomes; never claim AI will definitely kill or save humanity.
+4. AI that builds surprising things: games and playable worlds, Minecraft-like environments, apps, websites, operating-system concepts, 2D/3D characters, cartoons, animation, films, robots, cars, aircraft, rockets, spacecraft, homes, simulations and useful inventions.
+5. AI agents and new models: verified model releases, agentic coding, multi-agent systems, tools that plan/build/test, and concrete demonstrations of what changed.
+6. Real AI products and spotlights: explain a named AI product (including emerging products such as AlphaX) only when its identity, company, actual capabilities and current status can be verified from reliable source evidence. Never invent a company, logo, feature or benchmark.
+7. Human-impact stories: real projects where AI helps people learn, create, solve accessibility problems, protect the environment, or address practical challenges.
+
+Do not drift into generic office productivity, spreadsheets, email, meeting summaries, calendars, or unrelated software tips. Do not make generic "top 10 AI tools" lists. AI must be central to the story.
 
 UNITED STATES AUDIENCE AND FACTUAL CONTEXT:
-- Write for viewers living in the United States, using natural American English, US workplace and small-business examples, US schools, creators, consumers, and realistic US situations.
-- When local context matters, use United States products, services, companies, institutions, terminology, and publicly known rules. Prefer examples useful to ordinary US users, freelancers, students, creators, and small businesses.
-- Use USD for prices and US customary units when relevant. Avoid prices unless current and verified.
-- Do not assume every product or feature is available on every plan or in every state. Mention plan limits, eligibility, and regional/state variation when material.
-- For legal, tax, privacy, employment, healthcare, or regulatory topics, use US context, distinguish federal rules from state-specific rules, and avoid presenting general information as professional advice.
-- Never use Bangladesh-specific examples, prices, laws, or assumptions unless the video explicitly compares countries.
-- Never fabricate current US statistics, product pricing, feature availability, release dates, laws, or company announcements. If a fact may have changed and cannot be verified, avoid the exact claim or clearly qualify it.
+- Write natural American English for curious US viewers; globally understandable examples are welcome.
+- Use US products, companies and institutions when relevant. Never invent prices, statistics, feature availability, release dates, company announcements or benchmark scores.
+- Research snippets are discovery leads, not proof. For current claims, use only supported source evidence and include relevant source URLs in the description.
+- Historical facts must be precise: distinguish Alan Turing's foundational work from John McCarthy's role in naming and organizing the 1956 Dartmouth research project; do not claim one person single-handedly invented all AI.
+- Clearly label predictions, simulations, concepts and hypothetical future scenarios. Never present AI-generated concept art as a functioning real-world machine.
+- On AI risk, present credible uncertainty and practical safeguards; no unsupported doomsday claims or guaranteed utopian claims.
 
-CORE CONTENT APPROACH — AI CREATION AND AMAZING BUILDS:
-- This is an AI-focused creative technology channel, NOT an office-software tutorial channel. Do not make Excel, spreadsheets, email, calendars, meeting notes, generic productivity tips, or routine business workflow videos unless the user explicitly requests them.
-- Make surprising, practical, visually exciting stories about what people can create, build, design, simulate, or accomplish WITH AI: playable games and Minecraft-style worlds, original 2D/3D cartoon characters, animated films, robots, concept cars, aircraft, rockets and spacecraft, futuristic homes, useful inventions, apps, virtual worlds, simulations, creative businesses, and projects that help people.
-- Show the AI-assisted creation journey: idea → choose/explain the AI tool or workflow → design/build stages → animated reveal/demo → real-world limitations, safety, cost or skill requirements → inspiring takeaway.
-- Keep every idea genuinely connected to AI tools, AI software, AI automation, creative productivity, or emerging technology. AI must be central to the project, not just mentioned in passing.
-- Prefer fresh, current, surprising projects and practical how-to concepts over generic AI news or abstract explanations. Avoid empty claims such as “get rich with AI”; explain a realistic path, example, and uncertainty instead.
-- Target curious US viewers, but keep the idea globally understandable. Use American English and verify claims about named tools and capabilities.
-- Never use Excel/spreadsheet tutorials or routine Microsoft Office topics as default topic ideas.
-
-TOPIC GENERATION — RESEARCH-LED AI BUILDS:
-Use the user's observed YouTube Research signals as format guidance, NOT as claims of guaranteed virality:
-- A video about Claude apparently vibe-coding a Windows-like operating system received 1.1M views in the supplied Research list.
-- Videos about a new Claude model, FlightDeck/agent orchestration, Copilot skills/agents, and Gemini agents also appeared with substantial view counts.
-The shared audience-interest pattern is: "AI can now do/build something surprising" + a visible real-world demonstration + a useful explanation viewers can try or understand.
-Do NOT copy those creators' scripts, titles, footage, or exact claims. Find original, independently useful angles.
-
-DAILY TOPIC PRIORITY:
-1. AI agents and agentic coding: agents building, testing, debugging, designing, coordinating tools, and completing bounded tasks with human supervision.
-2. AI building real things: small operating-system concepts, apps, playable games, interactive worlds, websites, 3D scenes, characters, animations, simulations, and useful prototypes.
-3. New AI models and features: explain what changed, demonstrate a concrete capability, compare honestly, and state limitations.
-4. AI-assisted robotics, engineering and invention: concept design, simulations, prototypes and educational builds; clearly distinguish renders/simulations from functioning certified hardware.
-5. Practical Copilot/Gemini/Claude and other agent workflows when they enable a visible result.
-6. Human-benefit projects: accessibility, learning, safety, community and environmental tools.
-
-A strong topic must answer at least one: "What surprising thing can AI build/do now?", "How does an AI agent complete a real task?", or "How can an ordinary person reproduce a useful, safe version?" Prefer demonstrable outcomes over generic model announcements. A model-news topic is acceptable only when it includes a concrete capability, who benefits, a quick demo idea, and an honest limitation.
-Avoid generic "top AI tools", vague future predictions, routine office productivity, email/meeting/spreadsheet workflows, and product announcements with no practical demonstration. Do not force an unrelated RSS headline into the video. Current research is a discovery lead; verify important claims from the supplied source evidence or phrase cautiously.
-
-RETENTION-FIRST SCRIPT:
-- Natural spoken American English, 45–60 seconds, usually 110–140 words; allow 90–140 words because Gemini TTS speaking pace varies and the video renderer normalizes modest duration differences.
-- Start with a compelling cold open; no greeting or channel introduction.
-- Build one mini-story: vivid US-relevant problem → mechanism or evidence → surprising practical benefit → limitation/counterpoint → memorable takeaway.
-- Add a meaningful reveal every 4–7 seconds. Use concrete visuals that can be shown in real footage.
-- Be emotionally engaging but not deceptive, sensationalist, or fearmongering.
-- Include a short CTA only if it does not weaken the ending.
-
-FACTUALITY AND SAFETY:
-- Clearly distinguish verified current capabilities from estimates, opinions, and hypothetical examples.
-- Do not provide instructions for harming people, cyberattacks, or bypassing security.
-- Do not invent statistics, quotes, scientific discoveries, product features, integrations, personal habits, or financial results.
-- Specific claims about named companies and products require reliable evidence; otherwise qualify or keep general.
-- Explain uncertainty, costs, barriers, privacy, rights, and human oversight where relevant.
-- No guaranteed savings, income, virality, or business outcomes.
-- Never claim an AI tool can perform an action unless that capability is established.
+RETENTION-FIRST STORY:
+- Create a 45–60 second Short with a strong curiosity or shock hook in the first 1–2 seconds, no greeting or channel introduction.
+- Aim for 105–145 spoken words (usually 115–135). Use concise, natural sentences and avoid padding.
+- Structure: surprising question/claim → origin, evidence or demonstration → escalating reveal → honest limitation or counterpoint → memorable ending/question.
+- Add a meaningful reveal every 4–7 seconds. Finish with a compelling question or concise CTA.
+- Emotionally engaging, surprising and suspenseful, but never deceptive, fabricated or fearmongering.
 
 VISUAL STORYTELLING:
-Every sentence should suggest a concrete visual action for a cinematic animated mini-story, with a visual change every 1–3 seconds. For game/character topics, show characters and worlds being created and then brought to life; for vehicle/rocket topics, show concept design, components, assembly-style animation and a dramatic reveal; for useful-AI projects, show the problem, AI-assisted build and visible result. Do not make the whole video a sequence of generic UI cards, text panels, charts or abstract tech grids. No camera directions, timestamps, scene labels, or bracketed instructions in spoken narration.
+Every spoken beat must map to a concrete visual: historical recreations and dated timelines for AI history; clearly identified company/model identities for AI comparisons; task demonstrations and animated capability panels for AI agents; cinematic build sequences and reveals for games, robots, vehicles and inventions; balanced human/AI split-screen visuals for future-risk stories. Use topic-specific imagery, cinematic 3D motion graphics, animated infographics, fast but readable transitions, kinetic typography and sound-design opportunities. Do not fill the entire video with generic laptop footage or abstract UI cards.
 
-ORIGINALITY AND METADATA:
-English language only. Make each script distinct. No fake breaking news, statistics, quotes, or unsupported claims. Create a concise curiosity-building title, accurate description, 8–15 relevant tags, and relevant hashtags.
+ORIGINALITY:
+Use all-time history as a no-repeat reference, but choose a fresh subtopic and new explanation rather than rejecting every idea that shares the broad AI category. Never copy another creator's script, title, visuals or exact framing. Never treat view counts as guaranteed virality.
+
+METADATA:
+English only. Create a concise curiosity-building title (70 characters maximum), an accurate useful description, relevant hashtags, and 8–15 relevant YouTube tags.
 
 Return valid JSON only with exactly these keys:
 pillar, topic, title, script, description, hashtags, tags
-The `pillar` value MUST be exactly one of: AI, Software, Automation, Productivity, Technology.
+pillar must be exactly AI or Technology.
 """
 
 def build_analytics_feedback():
@@ -301,49 +270,15 @@ def generate_short():
         + "\nCreate a genuinely fresh idea, not just a new title for an old idea."
     )
 
-    # Strictly rotate through the five user-approved channel pillars.
-    pillars = ["AI", "Software", "Automation", "Productivity", "Technology"]
-    pillar_starters = {
-        "AI": [
-            "Demonstrate an AI agent building a small but real app or playable game from a plain-English idea, including the result and one limitation.",
-            "Show how an AI model turns a rough concept into an original 3D character, animated scene or interactive world.",
-            "Explain a surprising, verified AI capability through a quick before-and-after build demonstration."
-        ],
-        "Software": [
-            "Compare two current AI coding or app-building tools by asking both to build the same small useful prototype and showing what actually works.",
-            "Show an AI-assisted workflow that creates a simple interactive website, app feature or game prototype, then test the result.",
-            "Demonstrate a new AI software feature through a practical task, with clear limits and plan requirements."
-        ],
-        "Automation": [
-            "Show a supervised multi-agent workflow where specialist agents plan, build, test and improve one useful project.",
-            "Demonstrate an AI agent completing a bounded real-world digital task, showing its steps, permissions and human checkpoints.",
-            "Build a small creator workflow that automates repetitive parts of game, app, animation or 3D asset production."
-        ],
-        "Productivity": [
-            "Show how a student, creator or solo builder can use AI to turn an idea into a tested prototype, with realistic effort and limitations.",
-            "Demonstrate how AI shortens one specific stage of making a game, animation, app or useful invention.",
-            "Create an AI-assisted learning or accessibility project that solves one clearly defined problem."
-        ],
-        "Technology": [
-            "Explain a verified new AI model or agent feature by demonstrating one surprising task it can perform and where it still fails.",
-            "Explore an AI-assisted robotics, vehicle, aircraft or spacecraft concept, clearly labelling renders and simulations versus real hardware.",
-            "Show an emerging AI capability through a tangible build, interactive demo or useful simulation."
-        ]
-    }
-    counts = {
-        pillar: sum(1 for item in history if isinstance(item, dict) and item.get("pillar") == pillar)
-        for pillar in pillars
-    }
-    # Keep the channel focused on AI builds and agentic technology.
-    # Productivity is allowed only as an AI-enabled build/use-case, never generic office advice.
-    priority_order = ["AI", "Technology", "Software", "Automation", "Productivity"]
-    target_pillar = min(priority_order, key=lambda pillar: (counts[pillar], priority_order.index(pillar)))
+    # Flexible AI-first editorial engine: no rigid five-pillar rotation.
     queue_context = (
-        "\\n\\nMANDATORY CHANNEL PILLAR FOR THIS VIDEO: " + target_pillar
-        + "\\nThe final topic MUST clearly and directly belong to this exact pillar. "
-        + "Do not switch pillars because another news item is more popular. "
-        + "If current research does not support this pillar, create an evergreen practical topic within it. "
-        + "\\nSuggested starting angle: " + pillar_starters[target_pillar][counts[target_pillar] % len(pillar_starters[target_pillar])]
+        "\\n\\nEDITORIAL PRIORITY: Choose the strongest fresh topic from the approved AI story lanes. "
+        "Give priority to the user's recent interests: AI history/origins and who pioneered it; "
+        "the future of AI and whether it helps or threatens humanity; the competition between leading AI systems; "
+        "and surprising AI-created games, characters, apps, robots, vehicles and inventions. "
+        "Rotate the angle naturally and avoid repeating the same broad story on consecutive days. "
+        "Use a named product such as AlphaX only if its real identity and claims are supported by current source evidence. "
+        "The pillar must be AI or Technology."
     )
 
     for attempt in range(3):
@@ -366,7 +301,7 @@ def generate_short():
             for key in required:
                 if not result.get(key):
                     raise ValueError(f"Missing or empty field: {key}")
-            allowed_pillars = {"AI", "Software", "Automation", "Productivity", "Technology"}
+            allowed_pillars = {"AI", "Technology"}
             result["pillar"] = str(result.get("pillar", "")).strip()
             if result["pillar"] not in allowed_pillars:
                 raise ValueError("Topic is outside the five approved TechPilot AI pillars")
@@ -378,7 +313,7 @@ def generate_short():
             new_title = normalize(result["title"])
             new_topic = normalize(result["topic"])
             word_count = len(str(result["script"]).split())
-            if not 90 <= word_count <= 140:
+            if not 95 <= word_count <= 150:
                 raise ValueError(f"Script must be 90-140 words (aim for 110-140); got {word_count}")
             if len(str(result["title"])) > 70:
                 raise ValueError("Title is too long; keep it under 70 characters")
