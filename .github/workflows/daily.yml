@@ -216,15 +216,15 @@ jobs:
         if: success()
         run: |
           {
-            echo "## Your YouTube upload package is ready"
-            echo ""
-            echo "**Artifact:** `TechPilot-AI-YouTube-Upload-Package`"
-            echo ""
-            echo "[Click here to open this run's Artifacts section]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID#artifacts)"
-            echo ""
-            echo "On that page, download the artifact ZIP and extract it. The finished Short is `TechPilot_AI_Short.mp4`."
-            echo ""
-            echo "The package also includes the thumbnail, SEO metadata, captions, narration, research sources, analytics feedback (when authorized), and review files."
+            echo '## Your YouTube upload package is ready'
+            echo ''
+            echo '**Artifact:** TechPilot-AI-YouTube-Upload-Package'
+            echo ''
+            echo "[Open this run's Artifacts section]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID#artifacts)"
+            echo ''
+            echo 'Download the artifact ZIP and extract it. The finished Short is TechPilot_AI_Short.mp4.'
+            echo ''
+            echo 'The package includes the thumbnail, SEO metadata, captions, narration, research sources, analytics feedback (when authorized), and review files.'
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Write failure summary
