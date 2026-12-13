@@ -341,7 +341,7 @@ def thumbnail_style(topic,title):
   return "SECURITY",(70,235,190),(55,135,255),"shield"
  if any(k in subject for k in ("history of ai","ai history","alan turing","john mccarthy","invented ai","created ai","birth of ai")):
   return "AI HISTORY",(255,178,65),(255,75,86),"history"
- if any(k in subject for k in ("future of ai","ai future","humanity","destroy humanity","save humanity","ai risk","ai danger")):
+ if any(k in subject for k in ("future of ai","ai future","humanity","destroy humanity","save humanity","ai risk","ai danger","kill humans","kill us","human extinction","humanitys future","ai threat","dangerous ai","ai destroy")):
   return "AI FUTURE",(0,225,255),(255,76,102),"future"
  if any(k in subject for k in ("chatgpt","gemini","claude","grok","deepseek","ai model","ai race","powerful ai")):
   return "AI SHOWDOWN",(92,164,255),(190,94,255),"models"
