@@ -138,5 +138,12 @@
     "pillar": "AI",
     "topic": "Google's new Gemini agent vs. competitor agent systems",
     "script": "Google just completely overhauled its Gemini agent to stay steps ahead of rival systems like Muse and Instinct—but what can it actually do? Rolling out across the Gemini app, this new iteration is designed to move beyond simple chat and independently execute complex multi-step digital tasks. While rivals explore deeper autonomous coding and planning, Google’s latest architecture aims to bridge the gap between everyday convenience and heavy-duty workflow automation. The real test? Whether these autonomous agents can handle unexpected user inputs without stalling out or breaking security guardrails. Are you ready to let an AI agent manage your daily digital workflows? Drop your thoughts below!"
+  },
+  {
+    "date": "2026-12-16T00:53:28.913608+00:00",
+    "title": "Why OpenAI's New 'Skydive' Release Has Developers Freaking Out",
+    "pillar": "AI",
+    "topic": "AI agents and coding",
+    "script": "What happens when an AI coding agent stops just writing code and starts flying through complex terminal systems like Iron Man? OpenAI’s surprise new release, Skydive, is sparking massive buzz and viral memes across developer forums this week. Instead of just answering text prompts, Skydive is built for real-time, high-speed execution across multi-step environments. Early testers are astonished by its raw speed, but security experts warn that autonomous execution at this level leaves zero room for error. Is voice-driven autonomous workflow the ultimate developer shortcut, or a ticking clock? Let us know in the comments."
   }
 ]
