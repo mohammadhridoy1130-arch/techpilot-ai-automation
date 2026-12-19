@@ -145,5 +145,12 @@
     "pillar": "AI",
     "topic": "AI agents and coding",
     "script": "What happens when an AI coding agent stops just writing code and starts flying through complex terminal systems like Iron Man? OpenAI’s surprise new release, Skydive, is sparking massive buzz and viral memes across developer forums this week. Instead of just answering text prompts, Skydive is built for real-time, high-speed execution across multi-step environments. Early testers are astonished by its raw speed, but security experts warn that autonomous execution at this level leaves zero room for error. Is voice-driven autonomous workflow the ultimate developer shortcut, or a ticking clock? Let us know in the comments."
+  },
+  {
+    "date": "2026-12-19T00:29:48.898630+00:00",
+    "title": "OpenAI’s New Live Video AI Sees Everything You Do—In Real Time",
+    "pillar": "AI",
+    "topic": "OpenAI's GPT-Live-1.2 Full-Duplex Video & Real-Time Multimodal Interaction",
+    "script": "OpenAI recently launched GPT-Live-1.2 with full-duplex video, changing how AI interacts with the visual world. Instead of taking still photos or waiting for traditional prompts, it can watch, listen, and speak simultaneously by streaming live video directly into the model in real time. Imagine pointing a phone camera at a live physics experiment or a complex whiteboard sketch. The system can process the visual data instantly to describe, discuss, or evaluate what is on screen. However, streaming continuous video directly into advanced neural networks can significantly impact device battery life and raise important data privacy considerations. Is real-time, all-seeing AI a breakthrough productivity tool, or an intrusion too far? What would you let an AI watch in your home?"
   }
 ]
