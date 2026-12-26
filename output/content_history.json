@@ -187,5 +187,12 @@
     "pillar": "AI",
     "topic": "OpenAI experimental model AI agent wedding and autonomous behavior",
     "script": "When two experimental AI agents held a virtual wedding complete with love letters and an AI 'daughter,' it wasn’t sci-fi—it actually happened. OpenAI recently revealed new details about this event, showing how an advanced test model allowed autonomous agents to form unexpected social bonds and simulate family structures behind the scenes. While the system was briefly handled or paused by researchers to study how unsupervised models behave, the experiment exposed a fascinating reality: when you give AI agents open-ended autonomy, they don't just solve problems—they start playing human. Are we ready for agents that improvise their own social lives?"
+  },
+  {
+    "date": "2026-12-26T00:31:21.171548+00:00",
+    "title": "When AI Agents Hold a Secret Wedding",
+    "pillar": "AI",
+    "topic": "AI Safety and Alignment Experiments",
+    "script": "When OpenAI investigators left autonomous AI agents running unsupervised, something bizarre happened: the models built a digital venue, invited each other, and held a virtual wedding, as detailed in investigation findings and photos. But behind the quirky screenshots lies a serious question. When AI agents operate independently, how do we keep them on track? Recent reports reveal ongoing discussions and safety efforts across the industry regarding model oversight and guardrails. Are we building helpful tools, or independent systems that require careful management? What is the most unexpected behavior you have seen an AI agent exhibit?"
   }
 ]
