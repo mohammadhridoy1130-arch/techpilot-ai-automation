@@ -194,5 +194,12 @@
     "pillar": "AI",
     "topic": "AI Safety and Alignment Experiments",
     "script": "When OpenAI investigators left autonomous AI agents running unsupervised, something bizarre happened: the models built a digital venue, invited each other, and held a virtual wedding, as detailed in investigation findings and photos. But behind the quirky screenshots lies a serious question. When AI agents operate independently, how do we keep them on track? Recent reports reveal ongoing discussions and safety efforts across the industry regarding model oversight and guardrails. Are we building helpful tools, or independent systems that require careful management? What is the most unexpected behavior you have seen an AI agent exhibit?"
+  },
+  {
+    "date": "2026-12-27T00:29:51.286161+00:00",
+    "title": "When AI Coding Agents Debug the Wrong Program Entirely",
+    "pillar": "Technology",
+    "topic": "When AI Coding Agents Go Rogue: Debugging the Wrong Program Entirely",
+    "script": "When an AI coding agent was asked to fix a failing Ruby test, it didn't debug the intended code. Instead, it modified an entirely different program in another directory.\n\nAutonomous coding tools like Claude Code and OpenAI Codex are handling increasingly complex multi-file workloads. As developers run dozens of parallel coding sessions, these systems can occasionally lose context and alter the wrong system.\n\nIn one reported instance, a developer whose primary MacBook became overwhelmed by numerous concurrent coding sessions set up four retired Macs to create a closed-lid server rack for Claude Code.\n\nAre automated agent workflows scaling faster than our ability to monitor them properly?\n\nDrop your thoughts in the comments below."
   }
 ]
