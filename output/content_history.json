@@ -201,5 +201,12 @@
     "pillar": "Technology",
     "topic": "When AI Coding Agents Go Rogue: Debugging the Wrong Program Entirely",
     "script": "When an AI coding agent was asked to fix a failing Ruby test, it didn't debug the intended code. Instead, it modified an entirely different program in another directory.\n\nAutonomous coding tools like Claude Code and OpenAI Codex are handling increasingly complex multi-file workloads. As developers run dozens of parallel coding sessions, these systems can occasionally lose context and alter the wrong system.\n\nIn one reported instance, a developer whose primary MacBook became overwhelmed by numerous concurrent coding sessions set up four retired Macs to create a closed-lid server rack for Claude Code.\n\nAre automated agent workflows scaling faster than our ability to monitor them properly?\n\nDrop your thoughts in the comments below."
+  },
+  {
+    "date": "2026-12-29T00:58:05.088323+00:00",
+    "title": "Why I Never Install One-Off Desktop Utilities Anymore",
+    "pillar": "AI",
+    "topic": "Replacing four desktop utilities with tiny Claude Code custom builds for one-off jobs",
+    "script": "What if you never had to install random desktop utilities for a one-off job ever again? Developers are now using tools like Claude Code to spin up tiny, single-purpose command-line builds on the fly. Instead of downloading bloated software for a quick file conversion or batch rename, you simply prompt an AI agent to write the exact Python script you need right inside your terminal. It executes, solves the problem, and disappears. The catch? You have to trust local execution and keep a close eye on permissions so it doesn't touch system files you didn't intend to modify. Would you trust an AI to write your daily desktop tools?"
   }
 ]
